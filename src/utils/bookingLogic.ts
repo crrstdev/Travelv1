@@ -167,7 +167,7 @@ export function buildWhatsAppBookingUrl(payload: WhatsAppBookingPayload): string
 
 export function formatRupiah(amount: number | null | undefined): string {
   if (amount === null || amount === undefined || Number(amount) <= 0) {
-    return 'Harga diatur admin';
+    return 'Hubungi WhatsApp';
   }
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',
