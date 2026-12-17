@@ -1,0 +1,6 @@
+{
+  "name": "Sahabat Holiday",
+  "description": "Website resmi Sahabat Holiday (sahabatholiday.com) — Rental mobil terpercaya di Malang Kota dengan armada Toyota Avanza, Innova Reborn, Hiace, dan Isuzu Elf Long.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
