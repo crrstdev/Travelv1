@@ -11,16 +11,16 @@ import {
 } from './bookingLogic';
 
 test('calculateRentalDays rejects endDate before startDate', () => {
-  const res = calculateRentalDays('2026-12-25', '2026-12-23');
+  const res = calculateRentalDays('2030-12-25', '2030-12-23');
   assert.equal(res.valid, false);
 });
 
 test('calculateRentalDays counts same-day rental as 1 day and multi-day diff accurately', () => {
-  const sameDay = calculateRentalDays('2026-12-20', '2026-12-20');
+  const sameDay = calculateRentalDays('2030-12-20', '2030-12-20');
   assert.deepEqual(sameDay, { valid: true, days: 1 });
 
-  const multiDay = calculateRentalDays('2026-12-20', '2026-12-23');
-  assert.deepEqual(multiDay, { valid: true, days: 3 });
+  const multiDay = calculateRentalDays('2030-12-20', '2030-12-23');
+  assert.deepEqual(multiDay, { valid: true, days: 4 });
 });
 
 test('doDateRangesOverlap detects overlapping confirmed ranges accurately', () => {

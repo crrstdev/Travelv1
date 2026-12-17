@@ -42,9 +42,10 @@ interface CreatedBookingResponse {
   message: string;
 }
 
-function getTodayIso(): string {
-  const now = new Date();
-  return now.toISOString().slice(0, 10);
+function getTomorrowIso(): string {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  return tomorrow.toISOString().slice(0, 10);
 }
 
 export const BookingModal: React.FC<BookingModalProps> = ({
@@ -62,8 +63,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     initialVehicle?.id || vehicles[0]?.id || 0,
   );
   const [serviceType, setServiceType] = useState<ServiceType>(initialServiceType);
-  const [startDate, setStartDate] = useState(initialStartDate || getTodayIso());
-  const [endDate, setEndDate] = useState(initialEndDate || getTodayIso());
+  const [startDate, setStartDate] = useState(initialStartDate || getTomorrowIso());
+  const [endDate, setEndDate] = useState(initialEndDate || getTomorrowIso());
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
@@ -85,8 +86,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     if (isOpen) {
       setVehicleId(initialVehicle?.id || vehicles[0]?.id || 0);
       setServiceType(initialServiceType);
-      setStartDate(initialStartDate || getTodayIso());
-      setEndDate(initialEndDate || getTodayIso());
+      setStartDate(initialStartDate || getTomorrowIso());
+      setEndDate(initialEndDate || getTomorrowIso());
       setPickupLocation(initialPickupLocation || 'Malang Kota');
       setError(null);
       setResult(null);
@@ -320,6 +321,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     id="booking-start"
                     type="date"
                     required
+                    min={getTomorrowIso()}
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
                     className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 text-sm tabular-nums"
@@ -336,6 +338,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     id="booking-end"
                     type="date"
                     required
+                    min={startDate || getTomorrowIso()}
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
                     className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 text-sm tabular-nums"

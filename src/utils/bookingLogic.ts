@@ -43,6 +43,12 @@ export function parseIsoDate(dateStr: string): Date | null {
   return parsed;
 }
 
+export function getTomorrowIso(): string {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  return tomorrow.toISOString().slice(0, 10);
+}
+
 export function calculateRentalDays(
   startDate: string,
   endDate: string,
@@ -55,6 +61,17 @@ export function calculateRentalDays(
       error: 'Format tanggal mulai dan tanggal selesai harus valid (YYYY-MM-DD).',
     };
   }
+
+  // Prevent booking on past dates or today (must be starting from tomorrow at earliest)
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayDate = parseIsoDate(todayStr);
+  if (todayDate && start.getTime() <= todayDate.getTime()) {
+    return {
+      valid: false,
+      error: 'Pemesanan (booking) minimal dimulai untuk hari esok. Tidak dapat memilih hari ini atau tanggal lampau.',
+    };
+  }
+
   if (end.getTime() < start.getTime()) {
     return {
       valid: false,
@@ -63,8 +80,8 @@ export function calculateRentalDays(
   }
   const diffMs = end.getTime() - start.getTime();
   const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
-  // Sewa harian: tanggal yang sama dihitung 1 hari; selisih hari dihitung sesuai jumlah hari
-  const days = diffDays === 0 ? 1 : diffDays;
+  // Total hari sewa dihitung inklusif (tanggal mulai s.d. tanggal selesai)
+  const days = diffDays + 1;
   return { valid: true, days };
 }
 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Calendar, Car, MapPin, Search } from 'lucide-react';
-import { calculateRentalDays, type VehicleCategory } from '../utils/bookingLogic';
+import { calculateRentalDays, getTomorrowIso, type VehicleCategory } from '../utils/bookingLogic';
 
 export interface SearchFilterCriteria {
   pickupLocation: string;
@@ -121,6 +121,7 @@ export const TrustAndSearchSection: React.FC<TrustAndSearchSectionProps> = ({
               <input
                 id="search-start"
                 type="date"
+                min={getTomorrowIso()}
                 value={startDate}
                 onChange={(e) => {
                   setStartDate(e.target.value);
@@ -141,6 +142,7 @@ export const TrustAndSearchSection: React.FC<TrustAndSearchSectionProps> = ({
               <input
                 id="search-end"
                 type="date"
+                min={startDate || getTomorrowIso()}
                 value={endDate}
                 onChange={(e) => {
                   setEndDate(e.target.value);
