@@ -39,8 +39,22 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    build: {
+      chunkSizeWarningLimit: 1000,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules')) {
+              if (id.includes('leaflet')) return 'vendor-leaflet';
+              if (id.includes('lucide-react')) return 'vendor-lucide';
+              if (id.includes('react')) return 'vendor-react';
+            }
+          },
+        },
+      },
+    },
     server: {
-      port: 3000,
+      port: Number(process.env.PORT || 3000),
       host: '0.0.0.0',
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
