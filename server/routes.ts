@@ -1,8 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import express, { type Request, type Response } from 'express';
-import rateLimit from 'express-rate-limit';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import multer from 'multer';
 import {
   buildWhatsAppBookingUrl,
@@ -105,15 +104,56 @@ const uploadMiddleware = multer({
   },
 });
 
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 12,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: {
-    error: 'Terlalu banyak percobaan login. Silakan coba lagi dalam 15 menit.',
-  },
-});
+interface RateLimitEntry {
+  count: number;
+  resetAt: number;
+}
+
+const AUTH_WINDOW_MS = 15 * 60 * 1000;
+const AUTH_MAX_ATTEMPTS = 12;
+const authRateStore = new Map<string, RateLimitEntry>();
+
+const authSweepTimer = setInterval(() => {
+  const now = Date.now();
+  for (const [key, entry] of authRateStore.entries()) {
+    if (entry.resetAt <= now) {
+      authRateStore.delete(key);
+    }
+  }
+}, AUTH_WINDOW_MS);
+authSweepTimer.unref();
+
+function authLimiter(req: Request, res: Response, next: NextFunction): void {
+  const now = Date.now();
+  const key = req.ip || req.socket.remoteAddress || 'unknown';
+  let entry = authRateStore.get(key);
+
+  if (!entry || entry.resetAt <= now) {
+    if (authRateStore.size > 10000) {
+      authRateStore.clear();
+    }
+    entry = { count: 0, resetAt: now + AUTH_WINDOW_MS };
+    authRateStore.set(key, entry);
+  }
+
+  entry.count += 1;
+  const remaining = Math.max(0, AUTH_MAX_ATTEMPTS - entry.count);
+  const resetSeconds = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+
+  res.setHeader('RateLimit-Limit', String(AUTH_MAX_ATTEMPTS));
+  res.setHeader('RateLimit-Remaining', String(remaining));
+  res.setHeader('RateLimit-Reset', String(resetSeconds));
+
+  if (entry.count > AUTH_MAX_ATTEMPTS) {
+    res.setHeader('Retry-After', String(resetSeconds));
+    res.status(429).json({
+      error: 'Terlalu banyak percobaan login. Silakan coba lagi dalam 15 menit.',
+    });
+    return;
+  }
+
+  next();
+}
 
 async function getSettingsMap(): Promise<Record<string, string>> {
   const rows = await queryAll<{ setting_key: string; setting_value: string }>(
