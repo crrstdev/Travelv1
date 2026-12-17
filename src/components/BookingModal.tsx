@@ -6,15 +6,16 @@ import {
   MessageCircle,
   X,
 } from 'lucide-react';
-import { apiRequest } from '../services/api';
-import type { SiteSettings, VehicleItem } from '../types/rental';
 import {
+  buildWhatsAppBookingUrl,
   calculateEstimatedPrice,
   calculateRentalDays,
   doDateRangesOverlap,
   formatRupiah,
   type ServiceType,
 } from '../utils/bookingLogic';
+
+import type { SiteSettings, VehicleItem } from '../types/rental';
 
 interface BookingModalProps {
   isOpen: boolean;
@@ -26,7 +27,6 @@ interface BookingModalProps {
   initialEndDate: string;
   initialPickupLocation: string;
   onClose: () => void;
-  onBookingCreated: () => void;
 }
 
 interface CreatedBookingResponse {
@@ -50,13 +50,13 @@ function getTodayIso(): string {
 export const BookingModal: React.FC<BookingModalProps> = ({
   isOpen,
   vehicles,
+  settings,
   initialVehicle,
   initialServiceType,
   initialStartDate,
   initialEndDate,
   initialPickupLocation,
   onClose,
-  onBookingCreated,
 }) => {
   const [vehicleId, setVehicleId] = useState<number>(
     initialVehicle?.id || vehicles[0]?.id || 0,
@@ -126,7 +126,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -154,35 +154,36 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     }
 
     setSubmitting(true);
-    try {
-      const response = await apiRequest<CreatedBookingResponse>('/api/bookings', {
-        method: 'POST',
-        body: JSON.stringify({
-          vehicleId: selectedVehicle.id,
-          customerName: customerName.trim(),
-          customerPhone: customerPhone.trim(),
-          customerEmail: customerEmail.trim(),
-          startDate,
-          endDate,
-          pickupLocation: pickupLocation.trim(),
-          serviceType,
-          notes: notes.trim(),
-        }),
-      });
-      setResult(response);
-      onBookingCreated();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal mengirim permintaan booking.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
+    const compactDate = startDate.replace(/-/g, '').slice(2);
+    const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+    const bookingCode = `SH-${compactDate}-${randomSuffix}`;
+    const whatsappUrl = buildWhatsAppBookingUrl({
+      whatsappNumber: settings.whatsapp_number || '6282343717712',
+      customerName: customerName.trim(),
+      vehicleName: selectedVehicle.name,
+      startDate,
+      endDate,
+      durationDays: dayValidation.days,
+      pickupLocation: pickupLocation.trim() || 'Malang Kota',
+      serviceType,
+      estimatedTotal: estimate.totalPrice,
+      bookingCode,
+      notes: notes.trim(),
+    });
 
-  const handleWhatsAppClick = () => {
-    if (!result) return;
-    fetch(`/api/bookings/${encodeURIComponent(result.booking.bookingCode)}/whatsapp-opened`, {
-      method: 'POST',
-    }).catch(() => {});
+    setResult({
+      booking: {
+        id: Date.now(),
+        bookingCode,
+        vehicleName: selectedVehicle.name,
+        durationDays: dayValidation.days,
+        estimatedTotal: estimate.totalPrice,
+        status: 'pending',
+      },
+      whatsappUrl,
+      message: 'Permintaan booking siap dikirim ke WhatsApp resmi Sahabat Holiday.',
+    });
+    setSubmitting(false);
   };
 
   return (
@@ -248,7 +249,6 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   href={result.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={handleWhatsAppClick}
                   className="flex-1 min-h-[48px] px-5 py-3 rounded-xl bg-[#008B72] hover:bg-[#00735E] text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors"
                 >
                   <MessageCircle className="w-5 h-5" />
@@ -493,8 +493,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 className="w-full min-h-[48px] px-6 py-3 rounded-xl bg-[#FFA500] hover:bg-[#E69500] disabled:opacity-50 text-[#20252B] font-bold text-sm transition-colors cursor-pointer"
               >
                 {submitting
-                  ? 'Menyimpan Permintaan Booking...'
-                  : 'Kirim Booking & Lanjut ke WhatsApp'}
+                  ? 'Menyiapkan Pesan Booking...'
+                  : 'Buat Format Booking & Lanjut ke WhatsApp'}
               </button>
             </form>
           )}

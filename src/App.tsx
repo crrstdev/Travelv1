@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BookingModal } from './components/BookingModal';
 import { CtaAndFooter } from './components/CtaAndFooter';
 import { FleetSection } from './components/FleetSection';
@@ -12,23 +12,18 @@ import {
   type SearchFilterCriteria,
 } from './components/TrustAndSearchSection';
 import { VehicleDetailModal } from './components/VehicleDetailModal';
-import { AdminDashboardApp } from './components/admin/AdminDashboardApp';
-import { apiRequest } from './services/api';
-import type { SiteSettings, TestimonialItem, VehicleItem } from './types/rental';
+import {
+  STATIC_SITE_SETTINGS,
+  STATIC_TESTIMONIALS,
+  STATIC_VEHICLES,
+} from './data/staticRentalData';
+import type { VehicleItem } from './types/rental';
 import type { ServiceType, VehicleCategory } from './utils/bookingLogic';
 
-interface BootstrapResponse {
-  vehicles: VehicleItem[];
-  testimonials: TestimonialItem[];
-  settings: SiteSettings;
-}
-
 export default function App() {
-  const [routePath, setRoutePath] = useState<string>(() => window.location.pathname);
-  const [vehicles, setVehicles] = useState<VehicleItem[]>([]);
-  const [testimonials, setTestimonials] = useState<TestimonialItem[]>([]);
-  const [settings, setSettings] = useState<SiteSettings>({});
-  const [loading, setLoading] = useState(true);
+  const vehicles = STATIC_VEHICLES;
+  const testimonials = STATIC_TESTIMONIALS;
+  const settings = STATIC_SITE_SETTINGS;
 
   const [searchFilter, setSearchFilter] = useState<SearchFilterCriteria>({
     pickupLocation: 'Malang Kota',
@@ -37,80 +32,48 @@ export default function App() {
     category: 'ALL',
   });
 
-  const [detailVehicle, setDetailVehicle] = useState<VehicleItem | null>(null);
+  const [detailVehicle, setDetailVehicle] = useState<VehicleItem | null>(() => {
+    const pathname = window.location.pathname;
+    if (pathname.startsWith('/armada/')) {
+      const slug = pathname.replace('/armada/', '').trim();
+      return vehicles.find((v) => v.slug === slug) || null;
+    }
+    return null;
+  });
+
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [bookingVehicle, setBookingVehicle] = useState<VehicleItem | null>(null);
   const [bookingServiceType, setBookingServiceType] =
     useState<ServiceType>('dengan_sopir');
 
-  const fetchPublicData = useCallback(async () => {
-    try {
-      const data = await apiRequest<BootstrapResponse>('/api/public/bootstrap');
-      setVehicles(data.vehicles);
-      setTestimonials(data.testimonials);
-      setSettings(data.settings);
+  useEffect(() => {
+    if (settings.seo_title) {
+      document.title = settings.seo_title;
+    }
+    const descMeta = document.querySelector('meta[name="description"]');
+    if (descMeta && settings.seo_description) {
+      descMeta.setAttribute('content', settings.seo_description);
+    }
 
-      // Update dynamic SEO title & meta description from admin settings
-      if (data.settings.seo_title) {
-        document.title = data.settings.seo_title;
-      }
-      const descMeta = document.querySelector('meta[name="description"]');
-      if (descMeta && data.settings.seo_description) {
-        descMeta.setAttribute('content', data.settings.seo_description);
-      }
-
-      // Open detail modal automatically if URL is /armada/:slug
+    const onPopState = () => {
       const pathname = window.location.pathname;
       if (pathname.startsWith('/armada/')) {
         const slug = pathname.replace('/armada/', '').trim();
-        const matched = data.vehicles.find((v) => v.slug === slug);
-        if (matched) {
-          setDetailVehicle(matched);
-        }
+        setDetailVehicle(vehicles.find((v) => v.slug === slug) || null);
+      } else {
+        setDetailVehicle(null);
       }
-    } catch (err) {
-      console.error('Failed loading public data:', err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchPublicData();
-  }, [fetchPublicData]);
-
-  useEffect(() => {
-    const onPopState = () => setRoutePath(window.location.pathname);
+    };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, []);
-
-  const navigateTo = (path: string) => {
-    if (window.location.pathname !== path) {
-      window.history.pushState({}, '', path);
-      setRoutePath(path);
-    }
-  };
+  }, [settings.seo_description, settings.seo_title, vehicles]);
 
   const scrollToSection = (sectionId: string) => {
-    if (routePath !== '/') {
-      navigateTo('/');
-      setTimeout(() => {
-        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
-      }, 60);
-    } else {
-      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+    if (window.location.pathname !== '/') {
+      window.history.pushState({}, '', '/');
     }
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
   };
-
-  if (routePath.startsWith('/admin')) {
-    return (
-      <AdminDashboardApp
-        onBackHome={() => navigateTo('/')}
-        onPublicDataChanged={fetchPublicData}
-      />
-    );
-  }
 
   const handleOpenDetail = (vehicle: VehicleItem) => {
     setDetailVehicle(vehicle);
@@ -166,7 +129,7 @@ export default function App() {
 
         <FleetSection
           vehicles={vehicles}
-          loading={loading}
+          loading={false}
           searchFilter={searchFilter}
           onSelectCategory={handleSelectCategory}
           onOpenDetail={handleOpenDetail}
@@ -182,7 +145,6 @@ export default function App() {
         settings={settings}
         onQuickBooking={() => handleOpenBooking(vehicles[0] || null, 'dengan_sopir')}
         onNavigateSection={scrollToSection}
-        onOpenAdmin={() => navigateTo('/admin')}
       />
 
       <VehicleDetailModal
@@ -201,7 +163,6 @@ export default function App() {
         initialEndDate={searchFilter.endDate}
         initialPickupLocation={searchFilter.pickupLocation}
         onClose={() => setBookingModalOpen(false)}
-        onBookingCreated={fetchPublicData}
       />
     </div>
   );

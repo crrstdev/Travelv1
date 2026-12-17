@@ -1,5 +1,5 @@
 import React from 'react';
-import { CalendarCheck2, LockKeyhole, MessageCircle, PhoneCall } from 'lucide-react';
+import { CalendarCheck2, MessageCircle, PhoneCall } from 'lucide-react';
 import type { SiteSettings } from '../types/rental';
 import { normalizeWhatsAppNumber } from '../utils/bookingLogic';
 import { BrandMark } from './BrandMark';
@@ -8,14 +8,12 @@ interface CtaAndFooterProps {
   settings: SiteSettings;
   onQuickBooking: () => void;
   onNavigateSection: (id: string) => void;
-  onOpenAdmin: () => void;
 }
 
 export const CtaAndFooter: React.FC<CtaAndFooterProps> = ({
   settings,
   onQuickBooking,
   onNavigateSection,
-  onOpenAdmin,
 }) => {
   const waRaw = settings.whatsapp_number || '6282343717712';
   const waDisplay = settings.whatsapp_display || '0823-4371-7712';
@@ -122,7 +120,7 @@ export const CtaAndFooter: React.FC<CtaAndFooterProps> = ({
             </div>
 
             <div className="space-y-3">
-              <h3 className="text-sm font-bold text-white">Kontak & Portal</h3>
+              <h3 className="text-sm font-bold text-white">Kontak & Pemesanan</h3>
               <div className="space-y-2.5 text-sm text-slate-400">
                 <p className="flex items-center gap-2">
                   <PhoneCall className="w-4 h-4 text-[#FFA500]" aria-hidden="true" />
@@ -131,11 +129,11 @@ export const CtaAndFooter: React.FC<CtaAndFooterProps> = ({
                 <p>{settings.office_city || 'Malang Kota, Jawa Timur'}</p>
                 <button
                   type="button"
-                  onClick={onOpenAdmin}
+                  onClick={onQuickBooking}
                   className="mt-2 inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-white/15 hover:border-white/35 text-xs font-semibold text-white transition-colors cursor-pointer"
                 >
-                  <LockKeyhole className="w-3.5 h-3.5 text-[#FFA500]" aria-hidden="true" />
-                  <span>Dashboard Admin</span>
+                  <CalendarCheck2 className="w-3.5 h-3.5 text-[#FFA500]" aria-hidden="true" />
+                  <span>Form Booking Cepat</span>
                 </button>
               </div>
             </div>
