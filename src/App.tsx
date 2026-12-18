@@ -18,7 +18,7 @@ import {
   STATIC_VEHICLES,
 } from './data/staticRentalData';
 import type { VehicleItem } from './types/rental';
-import type { ServiceType, VehicleCategory } from './utils/bookingLogic';
+import type { VehicleCategory } from './utils/bookingLogic';
 
 export default function App() {
   const vehicles = STATIC_VEHICLES;
@@ -43,8 +43,6 @@ export default function App() {
 
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [bookingVehicle, setBookingVehicle] = useState<VehicleItem | null>(null);
-  const [bookingServiceType, setBookingServiceType] =
-    useState<ServiceType>('dengan_sopir');
 
   useEffect(() => {
     if (settings.seo_title) {
@@ -87,13 +85,12 @@ export default function App() {
     }
   };
 
-  const handleOpenBooking = (vehicle: VehicleItem | null, service: ServiceType) => {
+  const handleOpenBooking = (vehicle: VehicleItem | null) => {
     setDetailVehicle(null);
     if (window.location.pathname.startsWith('/armada/')) {
       window.history.pushState({}, '', '/');
     }
     setBookingVehicle(vehicle || vehicles[0] || null);
-    setBookingServiceType(service);
     setBookingModalOpen(true);
   };
 
@@ -117,7 +114,7 @@ export default function App() {
         <HeroSection
           whatsappNumber={settings.whatsapp_number || '6282343717712'}
           onExploreFleet={() => scrollToSection('armada')}
-          onQuickBooking={() => handleOpenBooking(vehicles[0] || null, 'dengan_sopir')}
+          onQuickBooking={() => handleOpenBooking(vehicles[0] || null)}
         />
 
         <TrustAndSearchSection
@@ -143,14 +140,14 @@ export default function App() {
 
       <CtaAndFooter
         settings={settings}
-        onQuickBooking={() => handleOpenBooking(vehicles[0] || null, 'dengan_sopir')}
+        onQuickBooking={() => handleOpenBooking(vehicles[0] || null)}
         onNavigateSection={scrollToSection}
       />
 
       <VehicleDetailModal
         vehicle={detailVehicle}
         onClose={handleCloseDetail}
-        onProceedBooking={(v, srv) => handleOpenBooking(v, srv)}
+        onProceedBooking={(v) => handleOpenBooking(v)}
       />
 
       <BookingModal
@@ -158,10 +155,8 @@ export default function App() {
         vehicles={vehicles}
         settings={settings}
         initialVehicle={bookingVehicle}
-        initialServiceType={bookingServiceType}
         initialStartDate={searchFilter.startDate}
         initialEndDate={searchFilter.endDate}
-        initialPickupLocation={searchFilter.pickupLocation}
         onClose={() => setBookingModalOpen(false)}
       />
     </div>

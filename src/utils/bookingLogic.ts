@@ -4,28 +4,7 @@ export type VehicleCategory =
   | 'Toyota Hiace'
   | 'Isuzu Elf Long';
 
-export type ServiceType = 'dengan_sopir' | 'lepas_kunci';
-
-export type BookingStatus =
-  | 'pending'
-  | 'confirmed'
-  | 'rejected'
-  | 'completed'
-  | 'cancelled';
-
-export interface PriceEstimateInput {
-  days: number;
-  serviceType: ServiceType;
-  basePrice: number | null;
-  withDriverPrice: number | null;
-  selfDrivePrice: number | null;
-}
-
-export interface PriceEstimateResult {
-  unitPrice: number | null;
-  totalPrice: number | null;
-  priceConfigured: boolean;
-}
+export type ServiceType = 'dengan_sopir';
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -62,13 +41,12 @@ export function calculateRentalDays(
     };
   }
 
-  // Prevent booking on past dates or today (must be starting from tomorrow at earliest)
   const todayStr = new Date().toISOString().slice(0, 10);
   const todayDate = parseIsoDate(todayStr);
   if (todayDate && start.getTime() <= todayDate.getTime()) {
     return {
       valid: false,
-      error: 'Pemesanan (booking) minimal dimulai untuk hari esok. Tidak dapat memilih hari ini atau tanggal lampau.',
+      error: 'Pemesanan minimal dimulai untuk hari esok. Tidak dapat memilih hari ini atau tanggal lampau.',
     };
   }
 
@@ -80,45 +58,44 @@ export function calculateRentalDays(
   }
   const diffMs = end.getTime() - start.getTime();
   const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
-  // Total hari sewa dihitung inklusif (tanggal mulai s.d. tanggal selesai)
   const days = diffDays + 1;
   return { valid: true, days };
 }
 
-export function doDateRangesOverlap(
-  aStart: string,
-  aEnd: string,
-  bStart: string,
-  bEnd: string,
-): boolean {
-  const s1 = parseIsoDate(aStart);
-  const e1 = parseIsoDate(aEnd);
-  const s2 = parseIsoDate(bStart);
-  const e2 = parseIsoDate(bEnd);
-  if (!s1 || !e1 || !s2 || !e2) return false;
-  return s1.getTime() <= e2.getTime() && s2.getTime() <= e1.getTime();
+export interface LocationFeeResult {
+  pickupFee: number;
+  dropoffFee: number;
+  totalFee: number;
+  description: string;
 }
 
-export function calculateEstimatedPrice(input: PriceEstimateInput): PriceEstimateResult {
-  const rawRate =
-    input.serviceType === 'dengan_sopir'
-      ? input.withDriverPrice ?? input.basePrice
-      : input.selfDrivePrice ?? input.basePrice;
+export function calculateLocationFees(
+  pickupRegion: string,
+  dropoffRegion: string,
+): LocationFeeResult {
+  let pickupFee = 0;
+  let dropoffFee = 0;
 
-  if (rawRate === null || rawRate === undefined || Number(rawRate) <= 0 || input.days <= 0) {
-    return {
-      unitPrice: null,
-      totalPrice: null,
-      priceConfigured: false,
-    };
+  if (pickupRegion === 'Kota Batu') {
+    pickupFee = 250000;
+  }
+  if (dropoffRegion === 'Kota Batu') {
+    dropoffFee = 250000;
   }
 
-  const unitPrice = Math.round(Number(rawRate));
-  const totalPrice = unitPrice * input.days;
+  const totalFee = pickupFee + dropoffFee;
+  const parts: string[] = [];
+  if (pickupFee > 0) parts.push('Penjemputan Kota Batu (+Rp 250.000)');
+  if (dropoffFee > 0) parts.push('Pengantaran Kota Batu (+Rp 250.000)');
+  if (pickupRegion === 'Malang Kota' && dropoffRegion === 'Malang Kota') {
+    parts.push('Wilayah Malang Kota (Rp 0)');
+  }
+
   return {
-    unitPrice,
-    totalPrice,
-    priceConfigured: true,
+    pickupFee,
+    dropoffFee,
+    totalFee,
+    description: parts.length > 0 ? parts.join(' | ') : 'Malang Kota (Rp 0)',
   };
 }
 
@@ -134,51 +111,64 @@ export function normalizeWhatsAppNumber(raw: string): string {
   return `62${digits}`;
 }
 
-export interface WhatsAppBookingPayload {
+export interface WhatsAppDirectBookingPayload {
   whatsappNumber: string;
   customerName: string;
+  customerPhone: string;
   vehicleName: string;
   startDate: string;
-  endDate: string;
+  pickupTime: string;
   durationDays: number;
-  pickupLocation: string;
-  serviceType: ServiceType;
-  estimatedTotal?: number | null;
-  bookingCode?: string;
+  passengerCount: number;
+  tripDestination: string;
+  pickupRegion: string;
+  pickupAddress: string;
+  pickupLat?: number;
+  pickupLng?: number;
+  pickupPhotoName?: string;
+  dropoffRegion: string;
+  dropoffAddress: string;
+  dropoffLat?: number;
+  dropoffLng?: number;
+  dropoffPhotoName?: string;
+  dailyRate: number;
+  locationFee: number;
+  estimatedTotal: number;
   notes?: string;
 }
 
-export function buildWhatsAppBookingMessage(payload: WhatsAppBookingPayload): string {
-  const serviceLabel =
-    payload.serviceType === 'dengan_sopir' ? 'Dengan Sopir' : 'Lepas Kunci';
-  const noteParts: string[] = [];
-  if (payload.bookingCode) {
-    noteParts.push(`Kode Permintaan: ${payload.bookingCode}`);
-  }
-  if (payload.estimatedTotal && payload.estimatedTotal > 0) {
-    noteParts.push(`Estimasi Biaya: ${formatRupiah(payload.estimatedTotal)}`);
-  }
-  if (payload.notes && payload.notes.trim()) {
-    noteParts.push(payload.notes.trim());
-  }
-  const combinedNotes = noteParts.length > 0 ? noteParts.join(' | ') : '-';
+export function buildWhatsAppDirectBookingMessage(payload: WhatsAppDirectBookingPayload): string {
+  const pickupCoord = payload.pickupLat && payload.pickupLng ? ` (${payload.pickupLat.toFixed(5)}, ${payload.pickupLng.toFixed(5)}) - https://maps.google.com/?q=${payload.pickupLat},${payload.pickupLng}` : '';
+  const dropoffCoord = payload.dropoffLat && payload.dropoffLng ? ` (${payload.dropoffLat.toFixed(5)}, ${payload.dropoffLng.toFixed(5)}) - https://maps.google.com/?q=${payload.dropoffLat},${payload.dropoffLng}` : '';
+  const pickupPhotoText = payload.pickupPhotoName ? ` (Lampiran foto dipilih: ${payload.pickupPhotoName})` : ' (Belum ada lampiran foto, akan dikirim terpisah di chat)';
+  const dropoffPhotoText = payload.dropoffPhotoName ? ` (Lampiran foto dipilih: ${payload.dropoffPhotoName})` : ' (Belum ada lampiran foto, akan dikirim terpisah di chat)';
 
   return [
-    'Halo Sahabat Holiday, saya ingin booking kendaraan.',
+    'Halo Sahabat Holiday, saya ingin melakukan pemesanan kendaraan dengan sopir.',
     `Nama: ${payload.customerName}`,
+    `No. WhatsApp: ${payload.customerPhone}`,
     `Kendaraan: ${payload.vehicleName}`,
-    `Tanggal mulai: ${payload.startDate}`,
-    `Tanggal selesai: ${payload.endDate}`,
-    `Durasi: ${payload.durationDays} Hari`,
-    `Lokasi penjemputan: ${payload.pickupLocation}`,
-    `Jenis layanan: ${serviceLabel}`,
-    `Catatan: ${combinedNotes}`,
+    `Tanggal Jemput: ${payload.startDate}`,
+    `Jam Jemput: ${payload.pickupTime}`,
+    `Durasi Rental: ${payload.durationDays} Hari`,
+    `Jumlah Penumpang: ${payload.passengerCount} Orang`,
+    `Tujuan Perjalanan: ${payload.tripDestination}`,
+    `Wilayah Penjemputan: ${payload.pickupRegion}`,
+    `Alamat Jemput: ${payload.pickupAddress}${pickupCoord}${pickupPhotoText}`,
+    `Wilayah Pengantaran: ${payload.dropoffRegion}`,
+    `Alamat Drop-off: ${payload.dropoffAddress}${dropoffCoord}${dropoffPhotoText}`,
+    `Tarif Sewa (${payload.durationDays} hari): ${formatRupiah(payload.dailyRate * payload.durationDays)}`,
+    `Biaya Tambahan Wilayah: ${formatRupiah(payload.locationFee)}`,
+    `Total Estimasi Biaya: ${formatRupiah(payload.estimatedTotal)}`,
+    `Catatan Tambahan: ${payload.notes && payload.notes.trim() ? payload.notes.trim() : '-'}`,
+    '',
+    'Catatan: Layanan wajib menggunakan sopir (tidak ada lepas kunci). Foto lokasi penjemputan/pengantaran akan saya lampirkan di chat WhatsApp ini.',
   ].join('\n');
 }
 
-export function buildWhatsAppBookingUrl(payload: WhatsAppBookingPayload): string {
+export function buildWhatsAppDirectBookingUrl(payload: WhatsAppDirectBookingPayload): string {
   const target = normalizeWhatsAppNumber(payload.whatsappNumber);
-  const message = buildWhatsAppBookingMessage(payload);
+  const message = buildWhatsAppDirectBookingMessage(payload);
   return `https://wa.me/${target}?text=${encodeURIComponent(message)}`;
 }
 

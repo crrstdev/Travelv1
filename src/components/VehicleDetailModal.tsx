@@ -6,7 +6,7 @@ import { formatRupiah, type ServiceType } from '../utils/bookingLogic';
 interface VehicleDetailModalProps {
   vehicle: VehicleItem | null;
   onClose: () => void;
-  onProceedBooking: (vehicle: VehicleItem, serviceType: ServiceType) => void;
+  onProceedBooking: (vehicle: VehicleItem) => void;
 }
 
 export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
@@ -15,7 +15,6 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
   onProceedBooking,
 }) => {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-  const [serviceType, setServiceType] = useState<ServiceType>('dengan_sopir');
 
   if (!vehicle) return null;
 
@@ -24,9 +23,6 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
       ? vehicle.gallery.map((g) => g.imageUrl)
       : [vehicle.mainImage];
   const activeImage = galleryImages[selectedImageIndex] || vehicle.mainImage;
-
-  const withDriverRate = vehicle.pricing.withDriverPrice ?? vehicle.pricing.basePrice;
-  const selfDriveRate = vehicle.pricing.selfDrivePrice ?? vehicle.pricing.basePrice;
 
   return (
     <div
@@ -87,23 +83,6 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
                 ))}
               </div>
             )}
-
-            {/* Upcoming confirmed schedule notice */}
-            {vehicle.bookedRanges.length > 0 && (
-              <div className="border border-slate-200 rounded-xl p-4 bg-slate-50 space-y-2">
-                <p className="text-xs font-bold text-[#20252B] flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-[#FFA500]" />
-                  <span>Tanggal Terjadwal (Terkonfirmasi)</span>
-                </p>
-                <div className="flex flex-wrap gap-2 text-xs font-mono-num text-slate-600">
-                  {vehicle.bookedRanges.map((r, i) => (
-                    <span key={i} className="bg-white border border-slate-200 px-2.5 py-1 rounded-lg">
-                      {r.startDate} s/d {r.endDate}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Info & Specs Column */}
@@ -145,48 +124,20 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
               </ul>
             </div>
 
-            {/* Admin Managed Pricing Box */}
-            <div className="border border-slate-200 rounded-2xl p-4 space-y-3 bg-[#F8FAFB]">
-              <p className="text-xs font-bold text-slate-500">Pilihan Tarif Harian Resmi</p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setServiceType('dengan_sopir')}
-                  className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
-                    serviceType === 'dengan_sopir'
-                      ? 'border-[#008B72] bg-white shadow-xs'
-                      : 'border-slate-200 bg-white/70'
-                  }`}
-                >
-                  <p className="text-xs text-slate-500">Dengan Sopir</p>
-                  <p className="text-base font-extrabold text-[#20252B] font-mono-num">
-                    {formatRupiah(withDriverRate)}
-                  </p>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setServiceType('lepas_kunci')}
-                  className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
-                    serviceType === 'lepas_kunci'
-                      ? 'border-[#008B72] bg-white shadow-xs'
-                      : 'border-slate-200 bg-white/70'
-                  }`}
-                >
-                  <p className="text-xs text-slate-500">Lepas Kunci</p>
-                  <p className="text-base font-extrabold text-[#20252B] font-mono-num">
-                    {formatRupiah(selfDriveRate)}
-                  </p>
-                </button>
-              </div>
-              {vehicle.pricing.priceNotes && (
-                <p className="text-xs text-slate-500">{vehicle.pricing.priceNotes}</p>
-              )}
+            {/* Pricing Box */}
+            <div className="border border-slate-200 rounded-2xl p-4 space-y-2 bg-[#F8FAFB]">
+              <p className="text-xs font-bold text-slate-500">Tarif Rental (Sudah Termasuk Sopir)</p>
+              <p className="text-2xl font-extrabold text-[#008B72] font-mono-num">
+                {formatRupiah(vehicle.pricing.dailyRate)}
+                <span className="text-xs font-normal text-slate-500"> / hari</span>
+              </p>
+              <p className="text-xs text-slate-500">{vehicle.pricing.priceNotes}</p>
             </div>
 
             <div className="flex items-center gap-3 pt-2">
               <button
                 type="button"
-                onClick={() => onProceedBooking(vehicle, serviceType)}
+                onClick={() => onProceedBooking(vehicle)}
                 className="flex-1 min-h-[46px] px-5 py-3 rounded-xl bg-[#FFA500] hover:bg-[#E69500] text-[#20252B] font-bold text-sm transition-colors cursor-pointer"
               >
                 Lanjut Booking Sekarang

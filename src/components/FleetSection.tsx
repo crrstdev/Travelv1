@@ -10,12 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import type { VehicleItem } from '../types/rental';
-import {
-  doDateRangesOverlap,
-  formatRupiah,
-  type ServiceType,
-  type VehicleCategory,
-} from '../utils/bookingLogic';
+import { formatRupiah, type VehicleCategory } from '../utils/bookingLogic';
 import type { SearchFilterCriteria } from './TrustAndSearchSection';
 
 interface FleetSectionProps {
@@ -24,7 +19,7 @@ interface FleetSectionProps {
   searchFilter: SearchFilterCriteria;
   onSelectCategory: (cat: 'ALL' | VehicleCategory) => void;
   onOpenDetail: (vehicle: VehicleItem) => void;
-  onOpenBooking: (vehicle: VehicleItem, serviceType: ServiceType) => void;
+  onOpenBooking: (vehicle: VehicleItem) => void;
 }
 
 const CATEGORIES: Array<'ALL' | VehicleCategory> = [
@@ -35,12 +30,6 @@ const CATEGORIES: Array<'ALL' | VehicleCategory> = [
   'Isuzu Elf Long',
 ];
 
-function getDisplayRate(vehicle: VehicleItem, serviceType: ServiceType): number | null {
-  return serviceType === 'dengan_sopir'
-    ? vehicle.pricing.withDriverPrice ?? vehicle.pricing.basePrice
-    : vehicle.pricing.selfDrivePrice ?? vehicle.pricing.basePrice;
-}
-
 export const FleetSection: React.FC<FleetSectionProps> = ({
   vehicles,
   loading,
@@ -50,7 +39,6 @@ export const FleetSection: React.FC<FleetSectionProps> = ({
   onOpenBooking,
 }) => {
   const [spotlightIndex, setSpotlightIndex] = useState(0);
-  const [serviceType, setServiceType] = useState<ServiceType>('dengan_sopir');
 
   const filteredVehicles = useMemo(() => {
     return vehicles.filter((v) => {
@@ -64,24 +52,9 @@ export const FleetSection: React.FC<FleetSectionProps> = ({
   const safeSpotlight =
     vehicles.length > 0 ? vehicles[spotlightIndex % vehicles.length] : null;
 
-  const isVehicleAvailableForSearch = (v: VehicleItem): boolean => {
-    if (v.availabilityStatus === 'maintenance') return false;
-    if (searchFilter.startDate && searchFilter.endDate) {
-      return !v.bookedRanges.some((r) =>
-        doDateRangesOverlap(
-          searchFilter.startDate,
-          searchFilter.endDate,
-          r.startDate,
-          r.endDate,
-        ),
-      );
-    }
-    return v.availabilityStatus === 'available';
-  };
-
   return (
     <section id="armada" className="bg-white">
-      {/* Spotlight Diagonal Emerald & Orange Showcase matching reference */}
+      {/* Spotlight Diagonal Emerald & Orange Showcase */}
       {safeSpotlight && (
         <div
           className="relative overflow-hidden py-14 sm:py-20"
@@ -92,7 +65,7 @@ export const FleetSection: React.FC<FleetSectionProps> = ({
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center text-white space-y-2 mb-8">
               <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
-                Pilih Armada Terbaik Anda
+                Pilih Armada Terbaik Anda (Dengan Sopir)
               </h2>
               <p className="text-sm sm:text-base font-medium text-white/90">
                 {safeSpotlight.name} · {safeSpotlight.category} ({safeSpotlight.year})
@@ -169,17 +142,13 @@ export const FleetSection: React.FC<FleetSectionProps> = ({
               </div>
             </div>
 
-            {/* Floating Action Bar matching reference bottom strip */}
+            {/* Floating Action Bar */}
             <div className="mt-7 max-w-2xl mx-auto bg-white rounded-2xl shadow-lg p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="text-center sm:text-left">
-                <p className="text-xs text-slate-500">
-                  Tarif {serviceType === 'dengan_sopir' ? 'Dengan Sopir' : 'Lepas Kunci'}
-                </p>
+                <p className="text-xs text-slate-500">Tarif Rental (Sudah Termasuk Sopir)</p>
                 <p className="text-lg sm:text-xl font-extrabold text-[#20252B] font-mono-num">
-                  {formatRupiah(getDisplayRate(safeSpotlight, serviceType))}
-                  {getDisplayRate(safeSpotlight, serviceType) ? (
-                    <span className="text-xs font-normal text-slate-500"> / hari</span>
-                  ) : null}
+                  {formatRupiah(safeSpotlight.pricing.dailyRate)}
+                  <span className="text-xs font-normal text-slate-500"> / hari</span>
                 </p>
               </div>
 
@@ -193,7 +162,7 @@ export const FleetSection: React.FC<FleetSectionProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => onOpenBooking(safeSpotlight, serviceType)}
+                  onClick={() => onOpenBooking(safeSpotlight)}
                   className="px-5 py-2.5 rounded-xl bg-[#FFA500] hover:bg-[#E69500] text-sm font-bold text-[#20252B] whitespace-nowrap cursor-pointer"
                 >
                   Booking Sekarang
@@ -212,38 +181,8 @@ export const FleetSection: React.FC<FleetSectionProps> = ({
               Daftar Armada Sahabat Holiday
             </h2>
             <p className="text-sm sm:text-base text-slate-600">
-              Pilih kategori kendaraan sesuai jumlah penumpang dan jenis layanan perjalanan Anda.
+              Seluruh armada disewakan lengkap dengan sopir berpengalaman. Tidak tersedia layanan lepas kunci.
             </p>
-          </div>
-
-          {/* Service Type Switch */}
-          <div
-            role="group"
-            aria-label="Pilih jenis layanan tarif"
-            className="inline-flex items-center p-1 bg-slate-100 rounded-xl self-start"
-          >
-            <button
-              type="button"
-              onClick={() => setServiceType('dengan_sopir')}
-              className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                serviceType === 'dengan_sopir'
-                  ? 'bg-white text-[#008B72] shadow-xs'
-                  : 'text-slate-600 hover:text-[#20252B]'
-              }`}
-            >
-              Dengan Sopir
-            </button>
-            <button
-              type="button"
-              onClick={() => setServiceType('lepas_kunci')}
-              className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                serviceType === 'lepas_kunci'
-                  ? 'bg-white text-[#008B72] shadow-xs'
-                  : 'text-slate-600 hover:text-[#20252B]'
-              }`}
-            >
-              Lepas Kunci
-            </button>
           </div>
         </div>
 
@@ -298,8 +237,6 @@ export const FleetSection: React.FC<FleetSectionProps> = ({
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {filteredVehicles.map((vehicle) => {
-              const rate = getDisplayRate(vehicle, serviceType);
-              const available = isVehicleAvailableForSearch(vehicle);
               return (
                 <article
                   key={vehicle.id}
@@ -323,17 +260,7 @@ export const FleetSection: React.FC<FleetSectionProps> = ({
                           {vehicle.year} · {vehicle.transmission} · {vehicle.passengerCapacity}{' '}
                           Kursi
                         </span>
-                        <span
-                          className={`font-semibold ${
-                            available ? 'text-[#008B72]' : 'text-amber-700'
-                          }`}
-                        >
-                          {available
-                            ? 'Tersedia'
-                            : vehicle.availabilityStatus === 'maintenance'
-                              ? 'Perawatan'
-                              : 'Terjadwal'}
-                        </span>
+                        <span className="font-semibold text-[#008B72]">Dengan Sopir</span>
                       </div>
 
                       <h3 className="text-lg font-bold text-[#20252B]">{vehicle.name}</h3>
@@ -343,16 +270,10 @@ export const FleetSection: React.FC<FleetSectionProps> = ({
                       </p>
 
                       <div className="pt-2 border-t border-slate-100">
-                        <p className="text-xs text-slate-500">
-                          {serviceType === 'dengan_sopir'
-                            ? 'Tarif Dengan Sopir'
-                            : 'Tarif Lepas Kunci'}
-                        </p>
+                        <p className="text-xs text-slate-500">Tarif Sewa + Sopir</p>
                         <p className="text-base font-extrabold text-[#20252B] font-mono-num">
-                          {formatRupiah(rate)}
-                          {rate ? (
-                            <span className="text-xs font-normal text-slate-500"> / hari</span>
-                          ) : null}
+                          {formatRupiah(vehicle.pricing.dailyRate)}
+                          <span className="text-xs font-normal text-slate-500"> / hari</span>
                         </p>
                       </div>
                     </div>
@@ -369,7 +290,7 @@ export const FleetSection: React.FC<FleetSectionProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => onOpenBooking(vehicle, serviceType)}
+                      onClick={() => onOpenBooking(vehicle)}
                       className="flex-1 min-h-[42px] px-3 py-2 rounded-xl bg-[#FFA500] hover:bg-[#E69500] text-xs font-bold text-[#20252B] inline-flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <CalendarCheck2 className="w-3.5 h-3.5" aria-hidden="true" />

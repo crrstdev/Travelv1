@@ -1,4 +1,4 @@
-import type { BookingStatus, ServiceType, VehicleCategory } from '../utils/bookingLogic';
+import type { VehicleCategory, ServiceType } from '../utils/bookingLogic';
 
 export interface VehicleImageItem {
   id: number;
@@ -8,17 +8,9 @@ export interface VehicleImageItem {
 }
 
 export interface VehiclePricing {
-  basePrice: number | null;
-  withDriverPrice: number | null;
-  selfDrivePrice: number | null;
-  overtimePerHour: number | null;
+  dailyRate: number; // Tarif dengan sopir per hari
   currency: string;
   priceNotes: string;
-}
-
-export interface BookedDateRange {
-  startDate: string;
-  endDate: string;
 }
 
 export interface VehicleItem {
@@ -34,10 +26,9 @@ export interface VehicleItem {
   year: number;
   description: string;
   facilities: string[];
-  availabilityStatus: 'available' | 'rented' | 'maintenance';
+  availabilityStatus: 'available';
   isFeatured: boolean;
   pricing: VehiclePricing;
-  bookedRanges: BookedDateRange[];
 }
 
 export interface TestimonialItem {
@@ -53,68 +44,24 @@ export interface TestimonialItem {
 
 export type SiteSettings = Record<string, string>;
 
-export interface BookingItem {
-  id: number;
-  bookingCode: string;
-  vehicleId: number;
-  vehicleName: string;
-  vehicleCategory: string;
-  customerId: number;
+export interface BookingFormState {
   customerName: string;
   customerPhone: string;
+  vehicleId: number;
   startDate: string;
-  endDate: string;
+  pickupTime: string;
   durationDays: number;
-  pickupLocation: string;
-  serviceType: ServiceType;
-  unitPrice: number | null;
-  estimatedTotal: number | null;
+  passengerCount: number;
+  tripDestination: string;
+  pickupRegion: 'Malang Kota' | 'Kota Batu' | 'Lainnya';
+  pickupAddress: string;
+  pickupLat: number;
+  pickupLng: number;
+  pickupPhotoName?: string;
+  dropoffRegion: 'Malang Kota' | 'Kota Batu' | 'Lainnya';
+  dropoffAddress: string;
+  dropoffLat: number;
+  dropoffLng: number;
+  dropoffPhotoName?: string;
   notes: string;
-  status: BookingStatus;
-  whatsappOpenedAt: string | null;
-  confirmedAt: string | null;
-  rejectionReason: string;
-  createdAt: string;
-}
-
-export interface CustomerItem {
-  id: number;
-  fullName: string;
-  phone: string;
-  email: string;
-  city: string;
-  createdAt: string;
-  totalBookings: number;
-  confirmedBookings: number;
-}
-
-export interface AdminUser {
-  id: number;
-  name: string;
-  email: string;
-  role: 'superadmin' | 'admin';
-  isActive?: boolean;
-  lastLoginAt?: string | null;
-  createdAt?: string;
-}
-
-export interface DashboardStats {
-  totalVehicles: number;
-  availableVehicles: number;
-  totalBookings: number;
-  pendingBookings: number;
-  confirmedBookings: number;
-  completedBookings: number;
-  totalCustomers: number;
-  confirmedRevenue: number;
-}
-
-export interface AdminLogItem {
-  id: number;
-  user_email: string | null;
-  action: string;
-  entity_type: string;
-  entity_id: string | null;
-  details: string | null;
-  created_at: string;
 }
