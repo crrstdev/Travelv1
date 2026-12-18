@@ -14,31 +14,41 @@ import {
 } from 'lucide-react';
 import type { SiteSettings, VehicleItem } from '../types/rental';
 import {
+  ApiRequestError,
+  submitBookingToServer,
+  type AuthUser,
+  type SavedBookingItem,
+} from '../services/apiClient';
+import {
   calculateBookingCostSummary,
   calculateRentalDays,
   formatRupiah,
   formatVehicleRateLabel,
   getTomorrowIso,
-  buildWhatsAppDirectBookingUrl,
 } from '../utils/bookingLogic';
 
 interface BookingModalProps {
   isOpen: boolean;
   vehicles: VehicleItem[];
   settings: SiteSettings;
+  authUser: AuthUser | null;
   initialVehicle: VehicleItem | null;
   initialStartDate: string;
   initialEndDate: string;
   onClose: () => void;
+  onBookingSaved?: (booking: SavedBookingItem) => void;
+  onOpenAuth?: () => void;
 }
 
 export const BookingModal: React.FC<BookingModalProps> = ({
   isOpen,
   vehicles,
-  settings,
+  authUser,
   initialVehicle,
   initialStartDate,
   onClose,
+  onBookingSaved,
+  onOpenAuth,
 }) => {
   const [vehicleId, setVehicleId] = useState<number>(
     initialVehicle?.id || vehicles[0]?.id || 1,
@@ -71,18 +81,25 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markerRef = useRef<L.Marker | null>(null);
 
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [generatedWaUrl, setGeneratedWaUrl] = useState<string | null>(null);
+  const [savedBookingCode, setSavedBookingCode] = useState<string | null>(null);
 
   useEffect(() => {
     if (isOpen) {
       setVehicleId(initialVehicle?.id || vehicles[0]?.id || 1);
       setStartDate(initialStartDate || getTomorrowIso());
       setEndDate(initialStartDate || getTomorrowIso());
+      if (authUser) {
+        setCustomerName((prev) => prev || authUser.fullName);
+        setCustomerPhone((prev) => prev || authUser.phone);
+      }
       setError(null);
       setGeneratedWaUrl(null);
+      setSavedBookingCode(null);
     }
-  }, [isOpen, initialVehicle, vehicles, initialStartDate]);
+  }, [isOpen, initialVehicle, vehicles, initialStartDate, authUser]);
 
   const selectedVehicle = vehicles.find((v) => v.id === vehicleId) || vehicles[0];
 
@@ -189,7 +206,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     );
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -206,34 +223,42 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       return;
     }
 
-    const waUrl = buildWhatsAppDirectBookingUrl({
-      whatsappNumber: settings.whatsapp_number || '6282343717712',
-      customerName: customerName.trim(),
-      customerPhone: customerPhone.trim(),
-      vehicleName: selectedVehicle.name,
-      startDate,
-      pickupTime,
-      durationDays: rentalDays,
-      passengerCount: Number(passengerCount) || 4,
-      tripDestination: tripDestination.trim() || 'Malang & Sekitarnya',
-      pickupRegion,
-      pickupAddress: pickupAddress.trim(),
-      pickupLat,
-      pickupLng,
-      pickupPhotoName,
-      dropoffRegion,
-      dropoffAddress: dropoffAddress.trim(),
-      dropoffLat,
-      dropoffLng,
-      dropoffPhotoName,
-      priceMode: selectedVehicle.pricing.priceMode,
-      dailyRate: selectedVehicle.pricing.dailyRate,
-      locationFee: locationFeeInfo.totalFee,
-      estimatedTotal: costSummary.grandTotal,
-      notes: notes.trim(),
-    });
+    setSubmitting(true);
+    try {
+      const res = await submitBookingToServer({
+        customerName: customerName.trim(),
+        customerPhone: customerPhone.trim(),
+        vehicleId: selectedVehicle.id,
+        startDate,
+        pickupTime,
+        durationDays: rentalDays,
+        passengerCount: Number(passengerCount) || 4,
+        tripDestination: tripDestination.trim() || 'Malang & Sekitarnya',
+        pickupRegion,
+        pickupAddress: pickupAddress.trim(),
+        pickupLat,
+        pickupLng,
+        pickupPhotoName,
+        dropoffRegion,
+        dropoffAddress: dropoffAddress.trim(),
+        dropoffLat,
+        dropoffLng,
+        dropoffPhotoName,
+        notes: notes.trim(),
+      });
 
-    setGeneratedWaUrl(waUrl);
+      setSavedBookingCode(res.booking.bookingCode);
+      setGeneratedWaUrl(res.whatsappUrl);
+      onBookingSaved?.(res.booking);
+    } catch (err) {
+      if (err instanceof ApiRequestError) {
+        setError(err.message);
+      } else {
+        setError('Gagal menyimpan pesanan. Silakan periksa kembali data Anda.');
+      }
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -268,11 +293,16 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 <CheckCircle2 className="w-10 h-10" />
               </div>
               <div className="space-y-2">
+                {savedBookingCode && (
+                  <p className="inline-block px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold font-mono-num text-[#008B72]">
+                    Kode Booking Tersimpan: {savedBookingCode}
+                  </p>
+                )}
                 <h3 className="text-xl font-extrabold text-[#20252B]">
-                  Format Pesanan WhatsApp Siap Dikirim!
+                  Booking Tersimpan & Pesanan WhatsApp Siap Dikirim!
                 </h3>
                 <p className="text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
-                  Semua detail pemesanan, rincian biaya, dan koordinat lokasi penjemputan/pengantaran telah disusun otomatis. Silakan klik tombol di bawah untuk membuka WhatsApp resmi Sahabat Holiday.
+                  Data pemesanan Anda telah tersimpan aman di sistem kami dan format konfirmasi WhatsApp sudah disusun otomatis. Silakan klik tombol di bawah untuk melanjutkan ke WhatsApp resmi Sahabat Holiday.
                 </p>
                 <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 text-left">
                   <strong>Catatan Lampiran Foto:</strong> Karena tautan WhatsApp tidak dapat menyertakan file foto secara otomatis, silakan kirimkan foto lokasi jemput/drop-off Anda secara terpisah di dalam chat WhatsApp setelah terbuka.
@@ -300,6 +330,29 @@ export const BookingModal: React.FC<BookingModalProps> = ({
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Account link banner */}
+              <div className="px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                {authUser ? (
+                  <span>
+                    Masuk sebagai <strong className="text-[#20252B]">{authUser.fullName}</strong>{' '}
+                    — booking ini akan tersimpan ke riwayat akun Anda.
+                  </span>
+                ) : (
+                  <>
+                    <span>Masuk atau daftar akun agar riwayat booking tersimpan di profil Anda.</span>
+                    {onOpenAuth && (
+                      <button
+                        type="button"
+                        onClick={onOpenAuth}
+                        className="font-bold text-[#008B72] hover:underline cursor-pointer"
+                      >
+                        Masuk / Daftar
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+
               {/* 1 & 2. Customer Identity */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -692,10 +745,15 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
               <button
                 type="submit"
-                className="w-full min-h-[50px] px-6 py-3.5 rounded-xl bg-[#FFA500] hover:bg-[#E69500] text-[#20252B] font-extrabold text-base transition-colors shadow-md cursor-pointer inline-flex items-center justify-center gap-2"
+                disabled={submitting}
+                className="w-full min-h-[50px] px-6 py-3.5 rounded-xl bg-[#FFA500] hover:bg-[#E69500] disabled:bg-slate-300 text-[#20252B] font-extrabold text-base transition-colors shadow-md cursor-pointer disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
               >
                 <MessageCircle className="w-5 h-5" />
-                <span>Buat Pesanan & Lanjut ke WhatsApp (6282343717712)</span>
+                <span>
+                  {submitting
+                    ? 'Menyimpan Booking...'
+                    : 'Simpan Booking & Lanjut ke WhatsApp (6282343717712)'}
+                </span>
               </button>
             </form>
           )}

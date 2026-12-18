@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { AuthAccountModal } from './components/AuthAccountModal';
 import { BackToTopButton } from './components/BackToTopButton';
 import { BookingModal } from './components/BookingModal';
 import { CtaAndFooter } from './components/CtaAndFooter';
@@ -18,6 +19,12 @@ import {
   STATIC_TESTIMONIALS,
   STATIC_VEHICLES,
 } from './data/staticRentalData';
+import {
+  fetchMyBookings,
+  logoutUser,
+  type AuthUser,
+  type SavedBookingItem,
+} from './services/apiClient';
 import type { VehicleItem } from './types/rental';
 import type { VehicleCategory } from './utils/bookingLogic';
 
@@ -44,6 +51,10 @@ export default function App() {
 
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [bookingVehicle, setBookingVehicle] = useState<VehicleItem | null>(null);
+
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [myBookings, setMyBookings] = useState<SavedBookingItem[]>([]);
 
   useEffect(() => {
     if (settings.seo_title) {
@@ -104,11 +115,40 @@ export default function App() {
     setSearchFilter((prev) => ({ ...prev, category: cat }));
   };
 
+  const handleAuthSuccess = async (user: AuthUser) => {
+    setAuthUser(user);
+    try {
+      const list = await fetchMyBookings();
+      setMyBookings(list);
+    } catch {
+      setMyBookings([]);
+    }
+  };
+
+  const handleLogout = async () => {
+    await logoutUser();
+    setAuthUser(null);
+    setMyBookings([]);
+  };
+
+  const handleBookingSaved = async () => {
+    if (authUser) {
+      try {
+        const list = await fetchMyBookings();
+        setMyBookings(list);
+      } catch {
+        // Ignore transient history refresh errors
+      }
+    }
+  };
+
   return (
     <div className="min-h-screen bg-white text-[#20252B] flex flex-col">
       <Navbar
         whatsappNumber={settings.whatsapp_number || '6282343717712'}
+        authUser={authUser}
         onNavigateSection={scrollToSection}
+        onOpenAccount={() => setAuthModalOpen(true)}
       />
 
       <main className="flex-1">
@@ -155,13 +195,35 @@ export default function App() {
         isOpen={bookingModalOpen}
         vehicles={vehicles}
         settings={settings}
+        authUser={authUser}
         initialVehicle={bookingVehicle}
         initialStartDate={searchFilter.startDate}
         initialEndDate={searchFilter.endDate}
         onClose={() => setBookingModalOpen(false)}
+        onBookingSaved={handleBookingSaved}
+        onOpenAuth={() => {
+          setBookingModalOpen(false);
+          setAuthModalOpen(true);
+        }}
       />
 
-      <BackToTopButton hidden={bookingModalOpen || Boolean(detailVehicle)} />
+      <AuthAccountModal
+        isOpen={authModalOpen}
+        authUser={authUser}
+        bookings={myBookings}
+        onClose={() => setAuthModalOpen(false)}
+        onAuthSuccess={handleAuthSuccess}
+        onLogout={handleLogout}
+        onBookingsUpdated={setMyBookings}
+        onOpenNewBooking={() => {
+          setAuthModalOpen(false);
+          handleOpenBooking(vehicles[0] || null);
+        }}
+      />
+
+      <BackToTopButton
+        hidden={bookingModalOpen || Boolean(detailVehicle) || authModalOpen}
+      />
     </div>
   );
 }
