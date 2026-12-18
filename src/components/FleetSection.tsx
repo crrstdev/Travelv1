@@ -10,7 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import type { VehicleItem } from '../types/rental';
-import { formatRupiah, type VehicleCategory } from '../utils/bookingLogic';
+import { formatRupiah, isCallMePricing, type VehicleCategory } from '../utils/bookingLogic';
 import type { SearchFilterCriteria } from './TrustAndSearchSection';
 
 interface FleetSectionProps {
@@ -145,11 +145,23 @@ export const FleetSection: React.FC<FleetSectionProps> = ({
             {/* Floating Action Bar */}
             <div className="mt-7 max-w-2xl mx-auto bg-white rounded-2xl shadow-lg p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="text-center sm:text-left">
-                <p className="text-xs text-slate-500">Tarif Rental (Sudah Termasuk Sopir)</p>
-                <p className="text-lg sm:text-xl font-extrabold text-[#20252B] font-mono-num">
-                  {formatRupiah(safeSpotlight.pricing.dailyRate)}
-                  <span className="text-xs font-normal text-slate-500"> / hari</span>
-                </p>
+                {isCallMePricing(safeSpotlight.pricing) ? (
+                  <>
+                    <p className="text-xs text-slate-500">Tarif Rental (Sudah Termasuk Sopir)</p>
+                    <p className="text-lg sm:text-xl font-extrabold text-[#008B72]">
+                      Call Me
+                      <span className="text-xs font-normal text-slate-500"> · Hubungi via WhatsApp</span>
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-xs text-slate-500">Estimasi Harga Mulai (Dengan Sopir)</p>
+                    <p className="text-lg sm:text-xl font-extrabold text-[#20252B] font-mono-num">
+                      Mulai {formatRupiah(safeSpotlight.pricing.dailyRate)}
+                      <span className="text-xs font-normal text-slate-500"> / hari</span>
+                    </p>
+                  </>
+                )}
               </div>
 
               <div className="flex items-center gap-2.5 w-full sm:w-auto justify-center">
@@ -270,11 +282,22 @@ export const FleetSection: React.FC<FleetSectionProps> = ({
                       </p>
 
                       <div className="pt-2 border-t border-slate-100">
-                        <p className="text-xs text-slate-500">Tarif Sewa + Sopir</p>
-                        <p className="text-base font-extrabold text-[#20252B] font-mono-num">
-                          {formatRupiah(vehicle.pricing.dailyRate)}
-                          <span className="text-xs font-normal text-slate-500"> / hari</span>
-                        </p>
+                        {isCallMePricing(vehicle.pricing) ? (
+                          <>
+                            <p className="text-xs text-slate-500">Tarif Sewa + Sopir</p>
+                            <p className="text-base font-extrabold text-[#008B72]">
+                              Call Me
+                            </p>
+                          </>
+                        ) : (
+                          <>
+                            <p className="text-xs text-slate-500">Estimasi Harga Mulai</p>
+                            <p className="text-base font-extrabold text-[#20252B] font-mono-num">
+                              Mulai {formatRupiah(vehicle.pricing.dailyRate)}
+                              <span className="text-xs font-normal text-slate-500"> / hari</span>
+                            </p>
+                          </>
+                        )}
                       </div>
                     </div>
                   </div>

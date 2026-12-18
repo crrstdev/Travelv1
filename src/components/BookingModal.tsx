@@ -14,9 +14,10 @@ import {
 } from 'lucide-react';
 import type { SiteSettings, VehicleItem } from '../types/rental';
 import {
-  calculateLocationFees,
+  calculateBookingCostSummary,
   calculateRentalDays,
   formatRupiah,
+  formatVehicleRateLabel,
   getTomorrowIso,
   buildWhatsAppDirectBookingUrl,
 } from '../utils/bookingLogic';
@@ -88,9 +89,14 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   const dayValidation = calculateRentalDays(startDate, endDate);
   const rentalDays = dayValidation.valid ? dayValidation.days : 1;
 
-  const locationFeeInfo = calculateLocationFees(pickupRegion, dropoffRegion);
-  const baseRentalTotal = selectedVehicle.pricing.dailyRate * rentalDays;
-  const grandTotal = baseRentalTotal + locationFeeInfo.totalFee;
+  const costSummary = calculateBookingCostSummary({
+    priceMode: selectedVehicle.pricing.priceMode,
+    dailyRate: selectedVehicle.pricing.dailyRate,
+    durationDays: rentalDays,
+    pickupRegion,
+    dropoffRegion,
+  });
+  const { locationFeeInfo } = costSummary;
 
   // Leaflet map initialization inside modal when map target is active
   useEffect(() => {
@@ -220,9 +226,10 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       dropoffLat,
       dropoffLng,
       dropoffPhotoName,
+      priceMode: selectedVehicle.pricing.priceMode,
       dailyRate: selectedVehicle.pricing.dailyRate,
       locationFee: locationFeeInfo.totalFee,
-      estimatedTotal: grandTotal,
+      estimatedTotal: costSummary.grandTotal,
       notes: notes.trim(),
     });
 
@@ -338,7 +345,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 >
                   {vehicles.map((v) => (
                     <option key={v.id} value={v.id}>
-                      {v.name} ({v.passengerCapacity} Kursi) — {formatRupiah(v.pricing.dailyRate)} / hari
+                      {v.name} ({v.passengerCapacity} Kursi) — {formatVehicleRateLabel(v.pricing)}
                     </option>
                   ))}
                 </select>
@@ -647,21 +654,33 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   Rincian Estimasi Biaya Rental (Dengan Sopir)
                 </p>
                 <div className="space-y-1 text-sm text-slate-700">
-                  <div className="flex justify-between">
-                    <span>Sewa {selectedVehicle.name} ({rentalDays} Hari × {formatRupiah(selectedVehicle.pricing.dailyRate)})</span>
-                    <span className="font-semibold font-mono-num">{formatRupiah(baseRentalTotal)}</span>
+                  <div className="flex justify-between gap-3">
+                    <span>
+                      {costSummary.isCallMe
+                        ? `Sewa ${selectedVehicle.name} (${rentalDays} Hari)`
+                        : `Estimasi Sewa ${selectedVehicle.name} (${rentalDays} Hari × Mulai ${formatRupiah(selectedVehicle.pricing.dailyRate)})`}
+                    </span>
+                    <span className="font-semibold font-mono-num shrink-0">
+                      {costSummary.baseLabel}
+                    </span>
                   </div>
-                  <div className="flex justify-between">
+                  <div className="flex justify-between gap-3">
                     <span>Biaya Wilayah ({locationFeeInfo.description})</span>
-                    <span className="font-semibold font-mono-num">{formatRupiah(locationFeeInfo.totalFee)}</span>
+                    <span className="font-semibold font-mono-num shrink-0">
+                      {costSummary.locationFeeLabel}
+                    </span>
                   </div>
-                  <div className="pt-2 border-t border-emerald-200 flex justify-between text-base font-extrabold text-[#20252B]">
+                  <div className="pt-2 border-t border-emerald-200 flex justify-between gap-3 text-base font-extrabold text-[#20252B]">
                     <span>Total Estimasi Biaya</span>
-                    <span className="text-[#008B72] font-mono-num">{formatRupiah(grandTotal)}</span>
+                    <span className="text-[#008B72] font-mono-num text-right">
+                      {costSummary.totalLabel}
+                    </span>
                   </div>
                 </div>
                 <p className="text-[11px] text-slate-500 italic">
-                  *Belum termasuk BBM, tol, dan parkir. Harga akhir dan ketersediaan dikonfirmasi via WhatsApp.
+                  {costSummary.isCallMe
+                    ? '*Tarif Toyota Hiace & Isuzu Elf Long menyesuaikan rute serta durasi (Call Me). Konfirmasi penawaran akhir melalui WhatsApp.'
+                    : '*Estimasi harga mulai belum termasuk BBM, tol, dan parkir. Harga akhir dan ketersediaan dikonfirmasi via WhatsApp.'}
                 </p>
               </div>
 

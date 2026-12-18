@@ -51,9 +51,11 @@ export const STATIC_VEHICLES: VehicleItem[] = [
     availabilityStatus: 'available',
     isFeatured: true,
     pricing: {
+      priceMode: 'starting_estimate',
       dailyRate: 550000,
       currency: 'IDR',
-      priceNotes: 'Sudah termasuk jasa sopir berpengalaman. Belum termasuk BBM, tol, dan parkir.',
+      priceNotes:
+        'Estimasi harga mulai per hari, sudah termasuk jasa sopir berpengalaman. Belum termasuk BBM, tol, dan parkir.',
     },
   },
   {
@@ -86,9 +88,11 @@ export const STATIC_VEHICLES: VehicleItem[] = [
     availabilityStatus: 'available',
     isFeatured: true,
     pricing: {
+      priceMode: 'starting_estimate',
       dailyRate: 750000,
       currency: 'IDR',
-      priceNotes: 'Sudah termasuk jasa sopir berpengalaman. Belum termasuk BBM, tol, dan parkir.',
+      priceNotes:
+        'Estimasi harga mulai per hari, sudah termasuk jasa sopir berpengalaman. Belum termasuk BBM, tol, dan parkir.',
     },
   },
   {
@@ -121,9 +125,11 @@ export const STATIC_VEHICLES: VehicleItem[] = [
     availabilityStatus: 'available',
     isFeatured: true,
     pricing: {
-      dailyRate: 1200000,
+      priceMode: 'call_me',
+      dailyRate: 0,
       currency: 'IDR',
-      priceNotes: 'Sudah termasuk jasa sopir berpengalaman. Belum termasuk BBM, tol, dan parkir.',
+      priceNotes:
+        'Harga menyesuaikan rute, durasi, dan jadwal perjalanan (Call Me / konfirmasi via WhatsApp). Sudah termasuk jasa sopir berpengalaman.',
     },
   },
   {
@@ -156,9 +162,11 @@ export const STATIC_VEHICLES: VehicleItem[] = [
     availabilityStatus: 'available',
     isFeatured: false,
     pricing: {
-      dailyRate: 1400000,
+      priceMode: 'call_me',
+      dailyRate: 0,
       currency: 'IDR',
-      priceNotes: 'Sudah termasuk jasa sopir berpengalaman. Belum termasuk BBM, tol, dan parkir.',
+      priceNotes:
+        'Harga menyesuaikan rute, durasi, dan jadwal perjalanan (Call Me / konfirmasi via WhatsApp). Sudah termasuk jasa sopir berpengalaman.',
     },
   },
 ];

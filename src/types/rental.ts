@@ -7,8 +7,11 @@ export interface VehicleImageItem {
   sortOrder: number;
 }
 
+export type PriceDisplayMode = 'starting_estimate' | 'call_me';
+
 export interface VehiclePricing {
-  dailyRate: number; // Tarif dengan sopir per hari
+  priceMode: PriceDisplayMode;
+  dailyRate: number; // Estimasi tarif mulai dengan sopir per hari (0 untuk Call Me)
   currency: string;
   priceNotes: string;
 }

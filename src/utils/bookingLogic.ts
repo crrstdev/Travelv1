@@ -131,10 +131,90 @@ export interface WhatsAppDirectBookingPayload {
   dropoffLat?: number;
   dropoffLng?: number;
   dropoffPhotoName?: string;
+  priceMode?: 'starting_estimate' | 'call_me';
   dailyRate: number;
   locationFee: number;
   estimatedTotal: number;
   notes?: string;
+}
+
+export interface BookingCostSummary {
+  isCallMe: boolean;
+  baseTotal: number;
+  locationFeeInfo: LocationFeeResult;
+  grandTotal: number;
+  baseLabel: string;
+  locationFeeLabel: string;
+  totalLabel: string;
+}
+
+export function formatFeeRupiah(amount: number): string {
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return 'Rp 0';
+  }
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+export function isCallMePricing(pricing: {
+  priceMode?: 'starting_estimate' | 'call_me';
+  dailyRate: number;
+}): boolean {
+  return pricing.priceMode === 'call_me' || pricing.dailyRate <= 0;
+}
+
+export function formatVehicleRateLabel(pricing: {
+  priceMode?: 'starting_estimate' | 'call_me';
+  dailyRate: number;
+}): string {
+  if (isCallMePricing(pricing)) {
+    return 'Call Me';
+  }
+  return `Mulai ${formatRupiah(pricing.dailyRate)} / hari`;
+}
+
+export function calculateBookingCostSummary(params: {
+  priceMode?: 'starting_estimate' | 'call_me';
+  dailyRate: number;
+  durationDays: number;
+  pickupRegion: string;
+  dropoffRegion: string;
+}): BookingCostSummary {
+  const locationFeeInfo = calculateLocationFees(params.pickupRegion, params.dropoffRegion);
+  const callMe = isCallMePricing({ priceMode: params.priceMode, dailyRate: params.dailyRate });
+  const locationFeeLabel = formatFeeRupiah(locationFeeInfo.totalFee);
+
+  if (callMe) {
+    return {
+      isCallMe: true,
+      baseTotal: 0,
+      locationFeeInfo,
+      grandTotal: 0,
+      baseLabel: 'Call Me',
+      locationFeeLabel,
+      totalLabel:
+        locationFeeInfo.totalFee > 0
+          ? `Call Me (+ Biaya Wilayah ${locationFeeLabel})`
+          : 'Call Me',
+    };
+  }
+
+  const days = Math.max(1, params.durationDays);
+  const baseTotal = params.dailyRate * days;
+  const grandTotal = baseTotal + locationFeeInfo.totalFee;
+
+  return {
+    isCallMe: false,
+    baseTotal,
+    locationFeeInfo,
+    grandTotal,
+    baseLabel: `Mulai ${formatRupiah(baseTotal)}`,
+    locationFeeLabel,
+    totalLabel: `Mulai ${formatRupiah(grandTotal)}`,
+  };
 }
 
 export function buildWhatsAppDirectBookingMessage(payload: WhatsAppDirectBookingPayload): string {
@@ -142,6 +222,20 @@ export function buildWhatsAppDirectBookingMessage(payload: WhatsAppDirectBooking
   const dropoffCoord = payload.dropoffLat && payload.dropoffLng ? ` (${payload.dropoffLat.toFixed(5)}, ${payload.dropoffLng.toFixed(5)}) - https://maps.google.com/?q=${payload.dropoffLat},${payload.dropoffLng}` : '';
   const pickupPhotoText = payload.pickupPhotoName ? ` (Lampiran foto dipilih: ${payload.pickupPhotoName})` : ' (Belum ada lampiran foto, akan dikirim terpisah di chat)';
   const dropoffPhotoText = payload.dropoffPhotoName ? ` (Lampiran foto dipilih: ${payload.dropoffPhotoName})` : ' (Belum ada lampiran foto, akan dikirim terpisah di chat)';
+
+  const callMe = isCallMePricing({
+    priceMode: payload.priceMode,
+    dailyRate: payload.dailyRate,
+  });
+  const locationFeeText = formatFeeRupiah(payload.locationFee);
+  const rateSummaryLine = callMe
+    ? `Tarif Sewa (${payload.durationDays} hari): Call Me (Konfirmasi via WhatsApp)`
+    : `Estimasi Tarif Sewa (${payload.durationDays} hari): Mulai ${formatRupiah(payload.dailyRate * payload.durationDays)}`;
+  const totalSummaryLine = callMe
+    ? `Total Estimasi Biaya: ${
+        payload.locationFee > 0 ? `Call Me (+ Biaya Wilayah ${locationFeeText})` : 'Call Me'
+      }`
+    : `Total Estimasi Biaya: Mulai ${formatRupiah(payload.estimatedTotal)}`;
 
   return [
     'Halo Sahabat Holiday, saya ingin melakukan pemesanan kendaraan dengan sopir.',
@@ -157,9 +251,9 @@ export function buildWhatsAppDirectBookingMessage(payload: WhatsAppDirectBooking
     `Alamat Jemput: ${payload.pickupAddress}${pickupCoord}${pickupPhotoText}`,
     `Wilayah Pengantaran: ${payload.dropoffRegion}`,
     `Alamat Drop-off: ${payload.dropoffAddress}${dropoffCoord}${dropoffPhotoText}`,
-    `Tarif Sewa (${payload.durationDays} hari): ${formatRupiah(payload.dailyRate * payload.durationDays)}`,
-    `Biaya Tambahan Wilayah: ${formatRupiah(payload.locationFee)}`,
-    `Total Estimasi Biaya: ${formatRupiah(payload.estimatedTotal)}`,
+    rateSummaryLine,
+    `Biaya Tambahan Wilayah: ${locationFeeText}`,
+    totalSummaryLine,
     `Catatan Tambahan: ${payload.notes && payload.notes.trim() ? payload.notes.trim() : '-'}`,
     '',
     'Catatan: Layanan wajib menggunakan sopir (tidak ada lepas kunci). Foto lokasi penjemputan/pengantaran akan saya lampirkan di chat WhatsApp ini.',
@@ -174,7 +268,7 @@ export function buildWhatsAppDirectBookingUrl(payload: WhatsAppDirectBookingPayl
 
 export function formatRupiah(amount: number | null | undefined): string {
   if (amount === null || amount === undefined || Number(amount) <= 0) {
-    return 'Hubungi WhatsApp';
+    return 'Call Me';
   }
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Calendar, CheckCircle2, Fuel, Settings2, Users, X } from 'lucide-react';
 import type { VehicleItem } from '../types/rental';
-import { formatRupiah, type ServiceType } from '../utils/bookingLogic';
+import { formatRupiah, isCallMePricing } from '../utils/bookingLogic';
 
 interface VehicleDetailModalProps {
   vehicle: VehicleItem | null;
@@ -126,11 +126,24 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({
 
             {/* Pricing Box */}
             <div className="border border-slate-200 rounded-2xl p-4 space-y-2 bg-[#F8FAFB]">
-              <p className="text-xs font-bold text-slate-500">Tarif Rental (Sudah Termasuk Sopir)</p>
-              <p className="text-2xl font-extrabold text-[#008B72] font-mono-num">
-                {formatRupiah(vehicle.pricing.dailyRate)}
-                <span className="text-xs font-normal text-slate-500"> / hari</span>
-              </p>
+              {isCallMePricing(vehicle.pricing) ? (
+                <>
+                  <p className="text-xs font-bold text-slate-500">
+                    Tarif Rental (Sudah Termasuk Sopir)
+                  </p>
+                  <p className="text-2xl font-extrabold text-[#008B72]">Call Me</p>
+                </>
+              ) : (
+                <>
+                  <p className="text-xs font-bold text-slate-500">
+                    Estimasi Harga Mulai (Sudah Termasuk Sopir)
+                  </p>
+                  <p className="text-2xl font-extrabold text-[#008B72] font-mono-num">
+                    Mulai {formatRupiah(vehicle.pricing.dailyRate)}
+                    <span className="text-xs font-normal text-slate-500"> / hari</span>
+                  </p>
+                </>
+              )}
               <p className="text-xs text-slate-500">{vehicle.pricing.priceNotes}</p>
             </div>
 
