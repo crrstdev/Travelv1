@@ -1,8 +1,41 @@
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 
-export type AppDatabase = DatabaseSync;
+export interface SqlStatement {
+  get: (...params: unknown[]) => unknown;
+  all: (...params: unknown[]) => unknown[];
+  run: (...params: unknown[]) => {
+    changes: number | bigint;
+    lastInsertRowid: number | bigint;
+  };
+}
+
+export interface AppDatabase {
+  exec: (sql: string) => void;
+  prepare: (sql: string) => SqlStatement;
+  close: () => void;
+}
+
+const require = createRequire(import.meta.url);
+
+function openSqliteConnection(dbPath: string): AppDatabase {
+  try {
+    const nodeSqlite = require('node:sqlite') as {
+      DatabaseSync: new (filename: string) => AppDatabase;
+    };
+    if (nodeSqlite && typeof nodeSqlite.DatabaseSync === 'function') {
+      return new nodeSqlite.DatabaseSync(dbPath);
+    }
+  } catch {
+    // Fallback to bun:sqlite when running under Bun runtimes without node:sqlite
+  }
+
+  const bunSqlite = require('bun:sqlite') as {
+    Database: new (filename: string) => AppDatabase;
+  };
+  return new bunSqlite.Database(dbPath);
+}
 
 export function createDatabase(customPath?: string): AppDatabase {
   const dbPath =
@@ -12,7 +45,7 @@ export function createDatabase(customPath?: string): AppDatabase {
     fs.mkdirSync(path.dirname(dbPath), { recursive: true });
   }
 
-  const db = new DatabaseSync(dbPath);
+  const db = openSqliteConnection(dbPath);
 
   if (dbPath !== ':memory:') {
     db.exec('PRAGMA journal_mode = WAL;');

@@ -2,13 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { createDatabase } from './db.ts';
-import { createApiApp } from './app.ts';
+import { createApiHandler } from './app.ts';
 import { getTomorrowIso } from '../src/utils/bookingLogic.ts';
 
 async function startTestServer() {
   const db = createDatabase(':memory:');
-  const app = createApiApp({ db, sessionSecret: 'test-session-secret-32-bytes-minimum' });
-  const server = http.createServer(app);
+  const handler = createApiHandler({
+    db,
+    sessionSecret: 'test-session-secret-32-bytes-minimum',
+  });
+  const server = http.createServer(handler);
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   const address = server.address();
   if (!address || typeof address === 'string') {
