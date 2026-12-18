@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { BackToTopButton } from './components/BackToTopButton';
 import { BookingModal } from './components/BookingModal';
 import { CtaAndFooter } from './components/CtaAndFooter';
 import { FleetSection } from './components/FleetSection';
@@ -159,6 +160,8 @@ export default function App() {
         initialEndDate={searchFilter.endDate}
         onClose={() => setBookingModalOpen(false)}
       />
+
+      <BackToTopButton hidden={bookingModalOpen || Boolean(detailVehicle)} />
     </div>
   );
 }
