@@ -1,56 +1,50 @@
 import React from 'react';
 
 interface BrandMarkProps {
-  inverted?: boolean;
+  variant?: 'dark' | 'light';
+  className?: string;
 }
 
-export const BrandMark: React.FC<BrandMarkProps> = ({ inverted = false }) => {
+export const BrandMark: React.FC<BrandMarkProps> = ({
+  variant = 'dark',
+  className = '',
+}) => {
+  const stroke = variant === 'light' ? '#FFFFFF' : '#15191D';
+  const fillAccent = variant === 'light' ? '#C9D0D5' : '#303840';
+
   return (
-    <span className="inline-flex items-center gap-3 whitespace-nowrap shrink-0">
-      <span className="relative inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-[#008B72] to-[#006A55] shadow-sm overflow-hidden p-1">
-        <svg
-          viewBox="0 0 36 36"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-          className="w-full h-full drop-shadow-xs"
-        >
-          {/* Curved road underneath */}
-          <path
-            d="M3 26C11 26 19 22 33 20"
-            stroke="#FFFFFF"
-            strokeWidth="3.2"
-            strokeLinecap="round"
-            opacity="0.9"
-          />
-          {/* Car body */}
-          <path
-            d="M7 21C7 18.2386 9.23858 16 12 16H24C26.7614 16 29 18.2386 29 21V22.5H7V21Z"
-            fill="#FFFFFF"
-          />
-          {/* Car roof / windshield */}
-          <path
-            d="M10.5 16L13.2 11.6C13.65 10.9 14.4 10.5 15.2 10.5H20.8C21.6 10.5 22.35 10.9 22.8 11.6L25.5 16H10.5Z"
-            fill="#FFA500"
-          />
-          {/* Wheels */}
-          <circle cx="12.5" cy="23.5" r="2.5" fill="#20252B" />
-          <circle cx="23.5" cy="23.5" r="2.5" fill="#20252B" />
-          <circle cx="12.5" cy="23.5" r="1" fill="#FFFFFF" />
-          <circle cx="23.5" cy="23.5" r="1" fill="#FFFFFF" />
-        </svg>
-      </span>
-      <span className="flex flex-col">
-        <span
-          className={`text-lg font-extrabold tracking-tight leading-tight ${
-            inverted ? 'text-white' : 'text-[#20252B]'
-          }`}
-        >
-          Sahabat <span className="text-[#008B72]">Holiday</span>
-        </span>
-        <span className="text-[10px] font-medium tracking-wider text-slate-500 uppercase leading-none mt-0.5">
-          Perjalanan Terbaik, Sahabat Setia
-        </span>
+    <span className={`inline-flex items-center gap-2.5 select-none ${className}`}>
+      <svg
+        width="30"
+        height="34"
+        viewBox="0 0 30 34"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+        className="shrink-0"
+      >
+        <path
+          d="M3 4.5C3 3.67157 3.67157 3 4.5 3H25.5C26.3284 3 27 3.67157 27 4.5V18.2C27 23.6 22.8 28.4 15 31.2C7.2 28.4 3 23.6 3 18.2V4.5Z"
+          stroke={stroke}
+          strokeWidth="1.7"
+        />
+        <path d="M15 3.5V30.5" stroke={fillAccent} strokeWidth="0.9" strokeOpacity="0.45" />
+        <path d="M3.5 14.5H26.5" stroke={fillAccent} strokeWidth="0.9" strokeOpacity="0.45" />
+        <path
+          d="M8.5 19.5L13.5 9.5H16.5L11.5 19.5H8.5Z"
+          fill={stroke}
+        />
+        <path
+          d="M15.8 19.5L20.8 9.5H22.2L17.2 19.5H15.8Z"
+          fill={fillAccent}
+        />
+      </svg>
+      <span
+        className={`font-display text-[15px] font-semibold tracking-[0.18em] uppercase whitespace-nowrap ${
+          variant === 'light' ? 'text-white' : 'text-[#15191D]'
+        }`}
+      >
+        Sahabat Holiday
       </span>
     </span>
   );

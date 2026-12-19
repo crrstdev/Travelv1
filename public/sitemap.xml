@@ -1,28 +1,120 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:xhtml="http://www.w3.org/1999/xhtml"
+>
   <url>
-    <loc>https://sahabatholiday.com/</loc>
-    <changefreq>daily</changefreq>
+    <loc>https://sahabatholiday.com/id/</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/" />
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://sahabatholiday.com/armada/toyota-avanza-malang</loc>
+    <loc>https://sahabatholiday.com/en/</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/" />
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://sahabatholiday.com/armada/toyota-innova-reborn-malang</loc>
+    <loc>https://sahabatholiday.com/id/armada/</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/" />
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://sahabatholiday.com/armada/toyota-hiace-malang</loc>
+    <loc>https://sahabatholiday.com/en/fleet/</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/" />
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://sahabatholiday.com/armada/isuzu-elf-long-malang</loc>
+    <loc>https://sahabatholiday.com/id/armada/hiace-premio</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/hiace-premio" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/hiace-premio" />
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://sahabatholiday.com/en/fleet/hiace-premio</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/hiace-premio" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/hiace-premio" />
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://sahabatholiday.com/id/armada/avanza</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/avanza" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/avanza" />
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://sahabatholiday.com/en/fleet/avanza</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/avanza" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/avanza" />
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://sahabatholiday.com/id/armada/innova-reborn</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/innova-reborn" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/innova-reborn" />
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://sahabatholiday.com/en/fleet/innova-reborn</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/innova-reborn" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/innova-reborn" />
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://sahabatholiday.com/id/armada/innova-zenix</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/innova-zenix" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/innova-zenix" />
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://sahabatholiday.com/en/fleet/innova-zenix</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/innova-zenix" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/innova-zenix" />
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://sahabatholiday.com/id/armada/hiace-commuter</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/hiace-commuter" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/hiace-commuter" />
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://sahabatholiday.com/en/fleet/hiace-commuter</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/hiace-commuter" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/hiace-commuter" />
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
   </url>
 </urlset>

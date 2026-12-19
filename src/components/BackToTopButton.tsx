@@ -2,50 +2,33 @@ import React, { useEffect, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 
 interface BackToTopButtonProps {
+  label: string;
   hidden?: boolean;
 }
 
-export const BackToTopButton: React.FC<BackToTopButtonProps> = ({ hidden = false }) => {
-  const [isVisible, setIsVisible] = useState(false);
+export const BackToTopButton: React.FC<BackToTopButtonProps> = ({
+  label,
+  hidden = false,
+}) => {
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const updateVisibility = () => {
-      setIsVisible(window.scrollY > 360);
-    };
-
-    updateVisibility();
-    window.addEventListener('scroll', updateVisibility, { passive: true });
-    return () => window.removeEventListener('scroll', updateVisibility);
+    const onScroll = () => setVisible(window.scrollY > 420);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const showButton = isVisible && !hidden;
-
-  const handleScrollToTop = () => {
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    window.scrollTo({
-      top: 0,
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-    });
-  };
+  if (hidden || !visible) return null;
 
   return (
     <button
       type="button"
-      onClick={handleScrollToTop}
-      aria-label="Kembali ke atas"
-      title="Kembali ke atas"
-      aria-hidden={!showButton}
-      tabIndex={showButton ? 0 : -1}
-      className={`fixed bottom-20 right-5 md:bottom-6 md:right-6 z-30 w-12 h-12 rounded-full bg-[#20252B] hover:bg-[#008B72] text-white border border-white/20 shadow-lg shadow-slate-900/25 flex items-center justify-center transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFA500] focus-visible:ring-offset-2 ${
-        showButton
-          ? 'opacity-100 translate-y-0 pointer-events-auto'
-          : 'opacity-0 translate-y-4 pointer-events-none'
-      }`}
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      aria-label={label}
+      className="fixed bottom-20 right-4 lg:bottom-6 lg:right-6 z-40 w-11 h-11 inline-flex items-center justify-center bg-[#303840] hover:bg-[#15191D] text-white border border-white/15 shadow-[0_8px_24px_rgba(21,25,29,0.28)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15191D] focus-visible:ring-offset-2"
     >
-      <ArrowUp className="w-5 h-5" aria-hidden="true" />
+      <ArrowUp className="w-4 h-4" />
     </button>
   );
 };

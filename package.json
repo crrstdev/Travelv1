@@ -8,7 +8,7 @@
     "build": "vite build",
     "start": "node server.ts",
     "preview": "vite preview --port=${PORT:-3000} --host=0.0.0.0",
-    "test": "tsx --test src/utils/bookingLogic.test.ts server/security.test.ts",
+    "test": "tsx --test src/utils/bookingLogic.test.ts",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit"
   },

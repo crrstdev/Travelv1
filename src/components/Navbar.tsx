@@ -1,143 +1,187 @@
-import React, { useState } from 'react';
-import { Menu, MessageCircle, User, X } from 'lucide-react';
-import type { AuthUser } from '../services/apiClient';
-import { normalizeWhatsAppNumber } from '../utils/bookingLogic';
+import React, { useEffect, useState } from 'react';
+import { Menu, MessageCircle, X } from 'lucide-react';
+import { TRANSLATIONS } from '../i18n/translations';
+import type { Locale } from '../types/rental';
 import { BrandMark } from './BrandMark';
 
 interface NavbarProps {
-  whatsappNumber: string;
-  authUser: AuthUser | null;
+  locale: Locale;
+  isHeroOverlay: boolean;
+  onChangeLocale: (next: Locale) => void;
+  onNavigateHome: () => void;
   onNavigateSection: (sectionId: string) => void;
-  onOpenAccount: () => void;
+  onOpenBooking: () => void;
 }
 
-const NAV_LINKS = [
-  { id: 'home', label: 'Home' },
-  { id: 'armada', label: 'Armada' },
-  { id: 'layanan', label: 'Layanan' },
-  { id: 'tentang-kami', label: 'Tentang Kami' },
-  { id: 'kontak', label: 'Kontak' },
-];
-
 export const Navbar: React.FC<NavbarProps> = ({
-  whatsappNumber,
-  authUser,
+  locale,
+  isHeroOverlay,
+  onChangeLocale,
+  onNavigateHome,
   onNavigateSection,
-  onOpenAccount,
+  onOpenBooking,
 }) => {
+  const dict = TRANSLATIONS[locale].nav;
+  const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const waHref = `https://wa.me/${normalizeWhatsAppNumber(
-    whatsappNumber,
-  )}?text=${encodeURIComponent('Halo Sahabat Holiday, saya ingin bertanya tentang sewa mobil di Malang.')}`;
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 36);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-  const handleLinkClick = (id: string) => {
-    setMobileOpen(false);
-    onNavigateSection(id);
-  };
+  const solid = scrolled || !isHeroOverlay || mobileOpen;
 
-  const accountLabel = authUser ? authUser.fullName.split(' ')[0] : 'Masuk / Daftar';
+  const navItems: Array<{ label: string; action: () => void }> = [
+    { label: dict.home, action: onNavigateHome },
+    { label: dict.fleet, action: () => onNavigateSection('fleet') },
+    { label: dict.services, action: () => onNavigateSection('services') },
+    { label: dict.about, action: () => onNavigateSection('about') },
+    { label: dict.contact, action: () => onNavigateSection('contact') },
+  ];
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 lg:gap-8">
+    <header
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+        solid
+          ? 'bg-white/96 backdrop-blur-md border-b border-[#C9D0D5]/70 shadow-[0_1px_16px_rgba(21,25,29,0.06)]'
+          : 'bg-transparent border-b border-transparent'
+      }`}
+    >
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 lg:h-20 flex items-center justify-between gap-4 lg:gap-8">
+        {/* Brand Emblem */}
         <a
-          href="#home"
+          href={`/${locale}/`}
           onClick={(e) => {
             e.preventDefault();
-            handleLinkClick('home');
+            setMobileOpen(false);
+            onNavigateHome();
           }}
-          className="focus-visible:outline-2 focus-visible:outline-[#008B72] rounded-md shrink-0"
+          className="shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#303840]"
+          aria-label="Sahabat Holiday"
         >
-          <BrandMark />
+          <BrandMark variant="dark" />
         </a>
 
+        {/* Minimal single-line navigation */}
         <nav
-          aria-label="Navigasi utama"
-          className="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-medium text-slate-600"
+          aria-label={dict.home}
+          className="hidden lg:flex items-center gap-7"
         >
-          {NAV_LINKS.map((item) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              onClick={(e) => {
-                e.preventDefault();
-                handleLinkClick(item.id);
-              }}
-              className="hover:text-[#008B72] transition-colors whitespace-nowrap shrink-0 py-1"
+          {navItems.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={item.action}
+              className={`text-[12px] font-medium tracking-[0.12em] uppercase whitespace-nowrap shrink-0 py-1 border-b border-transparent transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#303840] ${
+                solid
+                  ? 'text-[#303840] hover:text-[#15191D] hover:border-[#15191D]'
+                  : 'text-[#15191D] hover:text-[#303840] hover:border-[#15191D]'
+              }`}
             >
               {item.label}
-            </a>
+            </button>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        {/* Right Controls: Language Switcher + WhatsApp Booking */}
+        <div className="hidden lg:flex items-center gap-4 shrink-0">
+          <div
+            role="group"
+            aria-label={dict.languageLabel}
+            className="flex items-center border border-[#303840]/30 bg-white/80 backdrop-blur-sm"
+          >
+            {(['id', 'en'] as const).map((langOption) => (
+              <button
+                key={langOption}
+                type="button"
+                onClick={() => onChangeLocale(langOption)}
+                aria-pressed={locale === langOption}
+                className={`px-2.5 py-1.5 text-[11px] font-semibold tracking-[0.1em] uppercase transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#303840] ${
+                  locale === langOption
+                    ? 'bg-[#15191D] text-white'
+                    : 'text-[#303840] hover:bg-[#C9D0D5]/50'
+                }`}
+              >
+                {langOption.toUpperCase()}
+              </button>
+            ))}
+          </div>
+
           <button
             type="button"
-            onClick={onOpenAccount}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-slate-200 hover:border-[#008B72] hover:text-[#008B72] text-[#20252B] font-semibold text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            onClick={onOpenBooking}
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#15191D] hover:bg-[#303840] text-white text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#303840]"
           >
-            <User className="w-4 h-4 text-[#008B72]" aria-hidden="true" />
-            <span>{accountLabel}</span>
+            <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+            <span>{dict.whatsappBooking}</span>
           </button>
+        </div>
 
-          <a
-            href={waHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#FFA500] hover:bg-[#E69500] text-[#20252B] font-semibold text-sm transition-colors whitespace-nowrap shrink-0 shadow-xs"
+        {/* Mobile Controls */}
+        <div className="flex lg:hidden items-center gap-2 shrink-0">
+          <div
+            role="group"
+            aria-label={dict.languageLabel}
+            className="flex items-center border border-[#303840]/30 bg-white/90"
           >
-            <MessageCircle className="w-4 h-4" aria-hidden="true" />
-            <span>WhatsApp</span>
-          </a>
-
+            {(['id', 'en'] as const).map((langOption) => (
+              <button
+                key={langOption}
+                type="button"
+                onClick={() => onChangeLocale(langOption)}
+                aria-pressed={locale === langOption}
+                className={`px-2 py-1.5 text-[11px] font-semibold tracking-[0.08em] uppercase cursor-pointer ${
+                  locale === langOption ? 'bg-[#15191D] text-white' : 'text-[#303840]'
+                }`}
+              >
+                {langOption.toUpperCase()}
+              </button>
+            ))}
+          </div>
           <button
             type="button"
-            aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-            aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-slate-200 text-[#20252B] hover:bg-slate-50"
+            aria-label={mobileOpen ? dict.closeMenu : dict.openMenu}
+            aria-expanded={mobileOpen}
+            className="w-10 h-10 inline-flex items-center justify-center bg-white/90 border border-[#303840]/20 text-[#15191D] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#303840]"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
+      {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-slate-100 bg-white px-4 py-4 space-y-2 shadow-lg">
-          {NAV_LINKS.map((item) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              onClick={(e) => {
-                e.preventDefault();
-                handleLinkClick(item.id);
-              }}
-              className="block px-3 py-2.5 rounded-lg text-sm font-semibold text-[#20252B] hover:bg-slate-50 hover:text-[#008B72]"
-            >
-              {item.label}
-            </a>
-          ))}
+        <div className="lg:hidden bg-white border-t border-[#C9D0D5]/70 px-5 py-5 space-y-4">
+          <nav className="flex flex-col divide-y divide-[#C9D0D5]/50">
+            {navItems.map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  item.action();
+                }}
+                className="py-3.5 text-left text-[13px] font-medium tracking-[0.12em] uppercase text-[#15191D] hover:text-[#303840] cursor-pointer"
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
           <button
             type="button"
             onClick={() => {
               setMobileOpen(false);
-              onOpenAccount();
+              onOpenBooking();
             }}
-            className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-lg border border-slate-200 text-[#20252B] font-semibold text-sm cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 bg-[#15191D] text-white text-[12px] font-semibold tracking-[0.12em] uppercase cursor-pointer"
           >
-            <User className="w-4 h-4 text-[#008B72]" aria-hidden="true" />
-            <span>{authUser ? `Akun (${authUser.fullName})` : 'Masuk / Daftar Akun'}</span>
+            <MessageCircle className="w-4 h-4" />
+            <span>{dict.whatsappBooking}</span>
           </button>
-          <a
-            href={waHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-2 flex items-center justify-center gap-2 w-full px-4 py-3 rounded-lg bg-[#008B72] text-white font-semibold text-sm"
-          >
-            <MessageCircle className="w-4 h-4" aria-hidden="true" />
-            <span>Hubungi WhatsApp</span>
-          </a>
         </div>
       )}
     </header>

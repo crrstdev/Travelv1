@@ -2,8 +2,6 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { createServer as createViteServer } from 'vite';
-import { applySecurityHeaders, createApiHandler } from './server/app.ts';
-import { createDatabase } from './server/db.ts';
 
 const MIME_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -16,11 +14,22 @@ const MIME_TYPES: Record<string, string> = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.avif': 'image/avif',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
   '.woff2': 'font/woff2',
 };
+
+function applySecurityHeaders(res: http.ServerResponse): void {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader(
+    'Permissions-Policy',
+    'geolocation=(self), camera=(), microphone=(), payment=()',
+  );
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+}
 
 function serveStaticDist(
   req: http.IncomingMessage,
@@ -40,7 +49,7 @@ function serveStaticDist(
   const relativePath = decodedPath.replace(/^\/+/, '');
   const candidatePath = path.resolve(distDir, relativePath || 'index.html');
 
-  // Strict path-traversal confinement check
+  // Confinement check against path traversal
   if (candidatePath !== distDir && !candidatePath.startsWith(distDir + path.sep)) {
     res.statusCode = 403;
     res.end('Forbidden');
@@ -48,7 +57,14 @@ function serveStaticDist(
   }
 
   let fileToServe = candidatePath;
+  const hasFileExt = path.extname(relativePath) !== '';
+
   if (!fs.existsSync(fileToServe) || fs.statSync(fileToServe).isDirectory()) {
+    if (hasFileExt) {
+      res.statusCode = 404;
+      res.end('Not Found');
+      return;
+    }
     fileToServe = path.resolve(distDir, 'index.html');
   }
 
@@ -61,20 +77,25 @@ function serveStaticDist(
   const ext = path.extname(fileToServe).toLowerCase();
   res.statusCode = 200;
   res.setHeader('Content-Type', MIME_TYPES[ext] || 'application/octet-stream');
+  if (ext === '.webp' || ext === '.avif' || ext === '.jpg' || ext === '.png' || ext === '.woff2') {
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  } else if (ext === '.html') {
+    res.setHeader('Cache-Control', 'no-cache');
+  }
   fs.createReadStream(fileToServe).pipe(res);
 }
 
 async function startServer() {
-  const db = createDatabase();
-  const handleApiRequest = createApiHandler({ db });
   const port = Number(process.env.PORT || 3000);
   const isProd = process.env.NODE_ENV === 'production';
 
-  let viteMiddlewares: ((
-    req: http.IncomingMessage,
-    res: http.ServerResponse,
-    next: () => void,
-  ) => void) | null = null;
+  let viteMiddlewares:
+    | ((
+        req: http.IncomingMessage,
+        res: http.ServerResponse,
+        next: () => void,
+      ) => void)
+    | null = null;
 
   if (!isProd) {
     const vite = await createViteServer({
@@ -90,23 +111,8 @@ async function startServer() {
 
   const distDir = path.resolve(process.cwd(), 'dist');
 
-  const server = http.createServer(async (req, res) => {
+  const server = http.createServer((req, res) => {
     applySecurityHeaders(res);
-    const pathname = new URL(req.url || '/', 'http://localhost').pathname;
-
-    if (pathname === '/api' || pathname.startsWith('/api/')) {
-      try {
-        await handleApiRequest(req, res);
-      } catch (err) {
-        console.error('API error:', err);
-        if (!res.headersSent) {
-          res.statusCode = 500;
-          res.setHeader('Content-Type', 'application/json; charset=utf-8');
-          res.end(JSON.stringify({ error: 'Terjadi kesalahan internal pada server.' }));
-        }
-      }
-      return;
-    }
 
     if (viteMiddlewares) {
       viteMiddlewares(req, res, () => {
@@ -122,7 +128,7 @@ async function startServer() {
   });
 
   server.listen(port, '0.0.0.0', () => {
-    console.log(`Sahabat Holiday server running on http://0.0.0.0:${port}`);
+    console.log(`Sahabat Holiday running on http://0.0.0.0:${port}`);
   });
 }
 

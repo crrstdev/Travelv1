@@ -1,229 +1,198 @@
 import React, { useEffect, useState } from 'react';
-import { AuthAccountModal } from './components/AuthAccountModal';
 import { BackToTopButton } from './components/BackToTopButton';
-import { BookingModal } from './components/BookingModal';
-import { CtaAndFooter } from './components/CtaAndFooter';
-import { FleetSection } from './components/FleetSection';
-import { HeroSection } from './components/HeroSection';
-import { LocationSection } from './components/LocationSection';
+import { BookingSection } from './components/BookingSection';
+import { ContactAndFooter } from './components/ContactAndFooter';
+import { ExperienceSections } from './components/ExperienceSections';
+import { FleetGallerySection } from './components/FleetGallerySection';
+import { HeroShowcase } from './components/HeroShowcase';
 import { Navbar } from './components/Navbar';
-import { ServicesSection } from './components/ServicesSection';
-import { TestimonialsSection } from './components/TestimonialsSection';
-import {
-  TrustAndSearchSection,
-  type SearchFilterCriteria,
-} from './components/TrustAndSearchSection';
-import { VehicleDetailModal } from './components/VehicleDetailModal';
-import {
-  STATIC_SITE_SETTINGS,
-  STATIC_TESTIMONIALS,
-  STATIC_VEHICLES,
-} from './data/staticRentalData';
-import {
-  fetchMyBookings,
-  logoutUser,
-  type AuthUser,
-  type SavedBookingItem,
-} from './services/apiClient';
-import type { VehicleItem } from './types/rental';
-import type { VehicleCategory } from './utils/bookingLogic';
+import { VehicleDetailPage } from './components/VehicleDetailPage';
+import { FLEET_VEHICLES } from './data/fleetData';
+import { TRANSLATIONS } from './i18n/translations';
+import type { AppRoute, FleetVehicle, Locale, VehicleSlug } from './types/rental';
+import { buildAppRoute, parseAppRoute } from './utils/bookingLogic';
+import { applySeoMetadata } from './utils/seo';
+
+const LANG_STORAGE_KEY = 'sahabat_holiday_lang';
+
+function resolveInitialRoute(): AppRoute {
+  let savedLang: Locale = 'id';
+  try {
+    const stored = window.localStorage.getItem(LANG_STORAGE_KEY);
+    if (stored === 'en' || stored === 'id') {
+      savedLang = stored;
+    }
+  } catch {
+    // Ignore storage errors in restricted browser contexts
+  }
+  return parseAppRoute(window.location.pathname, savedLang);
+}
 
 export default function App() {
-  const vehicles = STATIC_VEHICLES;
-  const testimonials = STATIC_TESTIMONIALS;
-  const settings = STATIC_SITE_SETTINGS;
+  const [route, setRoute] = useState<AppRoute>(() => resolveInitialRoute());
+  const [heroSlug, setHeroSlug] = useState<VehicleSlug>(FLEET_VEHICLES[0].slug);
+  const [bookingSlug, setBookingSlug] = useState<VehicleSlug>(FLEET_VEHICLES[0].slug);
 
-  const [searchFilter, setSearchFilter] = useState<SearchFilterCriteria>({
-    pickupLocation: 'Malang Kota',
-    startDate: '',
-    endDate: '',
-    category: 'ALL',
-  });
+  const activeVehicle: FleetVehicle | null =
+    route.view === 'vehicle' && route.vehicleSlug
+      ? FLEET_VEHICLES.find((v) => v.slug === route.vehicleSlug) || null
+      : null;
 
-  const [detailVehicle, setDetailVehicle] = useState<VehicleItem | null>(() => {
-    const pathname = window.location.pathname;
-    if (pathname.startsWith('/armada/')) {
-      const slug = pathname.replace('/armada/', '').trim();
-      return vehicles.find((v) => v.slug === slug) || null;
-    }
-    return null;
-  });
-
-  const [bookingModalOpen, setBookingModalOpen] = useState(false);
-  const [bookingVehicle, setBookingVehicle] = useState<VehicleItem | null>(null);
-
-  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [myBookings, setMyBookings] = useState<SavedBookingItem[]>([]);
-
+  // Keep SEO metadata, canonical, hreflang, and JSON-LD synced with current route & locale
   useEffect(() => {
-    if (settings.seo_title) {
-      document.title = settings.seo_title;
+    applySeoMetadata(route, activeVehicle);
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, route.lang);
+    } catch {
+      // Ignore storage errors
     }
-    const descMeta = document.querySelector('meta[name="description"]');
-    if (descMeta && settings.seo_description) {
-      descMeta.setAttribute('content', settings.seo_description);
-    }
+  }, [route, activeVehicle]);
 
+  // Normalize initial bare '/' path to '/id/' or '/en/' cleanly for SEO URLs
+  useEffect(() => {
+    const currentPath = window.location.pathname;
+    if (currentPath === '/' || currentPath === '') {
+      const target = buildAppRoute(route.lang, 'home');
+      window.history.replaceState({}, '', target);
+    }
+  }, []);
+
+  // Listen to browser back/forward navigation
+  useEffect(() => {
     const onPopState = () => {
-      const pathname = window.location.pathname;
-      if (pathname.startsWith('/armada/')) {
-        const slug = pathname.replace('/armada/', '').trim();
-        setDetailVehicle(vehicles.find((v) => v.slug === slug) || null);
-      } else {
-        setDetailVehicle(null);
-      }
+      setRoute(resolveInitialRoute());
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [settings.seo_description, settings.seo_title, vehicles]);
+  }, []);
 
-  const scrollToSection = (sectionId: string) => {
-    if (window.location.pathname !== '/') {
-      window.history.pushState({}, '', '/');
+  const navigate = (nextRoute: AppRoute, scrollTarget?: string) => {
+    const path = buildAppRoute(nextRoute.lang, nextRoute.view, nextRoute.vehicleSlug);
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
     }
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
-  };
+    setRoute(nextRoute);
 
-  const handleOpenDetail = (vehicle: VehicleItem) => {
-    setDetailVehicle(vehicle);
-    window.history.pushState({}, '', `/armada/${vehicle.slug}`);
-  };
-
-  const handleCloseDetail = () => {
-    setDetailVehicle(null);
-    if (window.location.pathname.startsWith('/armada/')) {
-      window.history.pushState({}, '', '/');
+    if (scrollTarget) {
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          document.getElementById(scrollTarget)?.scrollIntoView({ behavior: 'smooth' });
+        }, 40);
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
-  const handleOpenBooking = (vehicle: VehicleItem | null) => {
-    setDetailVehicle(null);
-    if (window.location.pathname.startsWith('/armada/')) {
-      window.history.pushState({}, '', '/');
-    }
-    setBookingVehicle(vehicle || vehicles[0] || null);
-    setBookingModalOpen(true);
-  };
-
-  const handleApplySearch = (criteria: SearchFilterCriteria) => {
-    setSearchFilter(criteria);
-    scrollToSection('armada');
-  };
-
-  const handleSelectCategory = (cat: 'ALL' | VehicleCategory) => {
-    setSearchFilter((prev) => ({ ...prev, category: cat }));
-  };
-
-  const handleAuthSuccess = async (user: AuthUser) => {
-    setAuthUser(user);
+  const handleChangeLocale = (nextLang: Locale) => {
+    if (nextLang === route.lang) return;
     try {
-      const list = await fetchMyBookings();
-      setMyBookings(list);
+      window.localStorage.setItem(LANG_STORAGE_KEY, nextLang);
     } catch {
-      setMyBookings([]);
+      // Ignore storage errors
     }
+    const nextRoute: AppRoute = {
+      lang: nextLang,
+      view: route.view,
+      vehicleSlug: route.vehicleSlug,
+    };
+    const path = buildAppRoute(nextRoute.lang, nextRoute.view, nextRoute.vehicleSlug);
+    window.history.pushState({}, '', path);
+    setRoute(nextRoute);
   };
 
-  const handleLogout = async () => {
-    await logoutUser();
-    setAuthUser(null);
-    setMyBookings([]);
+  const handleNavigateHome = () => {
+    navigate({ lang: route.lang, view: 'home', vehicleSlug: null });
   };
 
-  const handleBookingSaved = async () => {
-    if (authUser) {
-      try {
-        const list = await fetchMyBookings();
-        setMyBookings(list);
-      } catch {
-        // Ignore transient history refresh errors
-      }
+  const handleNavigateSection = (sectionId: string) => {
+    if (sectionId === 'fleet') {
+      navigate({ lang: route.lang, view: 'fleet', vehicleSlug: null }, 'fleet');
+      return;
     }
+    navigate({ lang: route.lang, view: 'home', vehicleSlug: null }, sectionId);
   };
+
+  const handleOpenVehicleDetail = (vehicle: FleetVehicle) => {
+    setHeroSlug(vehicle.slug);
+    setBookingSlug(vehicle.slug);
+    navigate({ lang: route.lang, view: 'vehicle', vehicleSlug: vehicle.slug });
+  };
+
+  const handleBookVehicle = (vehicle: FleetVehicle) => {
+    setBookingSlug(vehicle.slug);
+    navigate({ lang: route.lang, view: 'home', vehicleSlug: null }, 'booking');
+  };
+
+  const isHeroOverlay = route.view !== 'vehicle';
 
   return (
-    <div className="min-h-screen bg-white text-[#20252B] flex flex-col">
+    <div className="min-h-screen bg-white text-[#15191D] flex flex-col overflow-x-hidden">
       <Navbar
-        whatsappNumber={settings.whatsapp_number || '6282343717712'}
-        authUser={authUser}
-        onNavigateSection={scrollToSection}
-        onOpenAccount={() => setAuthModalOpen(true)}
+        locale={route.lang}
+        isHeroOverlay={isHeroOverlay}
+        onChangeLocale={handleChangeLocale}
+        onNavigateHome={handleNavigateHome}
+        onNavigateSection={handleNavigateSection}
+        onOpenBooking={() => handleNavigateSection('booking')}
       />
 
       <main className="flex-1">
-        <HeroSection
-          whatsappNumber={settings.whatsapp_number || '6282343717712'}
-          onExploreFleet={() => scrollToSection('armada')}
-          onQuickBooking={() => handleOpenBooking(vehicles[0] || null)}
-        />
-
-        <TrustAndSearchSection
-          initialFilter={searchFilter}
-          onApplySearch={handleApplySearch}
-        />
-
-        <ServicesSection />
-
-        <FleetSection
-          vehicles={vehicles}
-          loading={false}
-          searchFilter={searchFilter}
-          onSelectCategory={handleSelectCategory}
-          onOpenDetail={handleOpenDetail}
-          onOpenBooking={handleOpenBooking}
-        />
-
-        <TestimonialsSection testimonials={testimonials} />
-
-        <LocationSection settings={settings} />
+        {route.view === 'vehicle' && activeVehicle ? (
+          <>
+            <VehicleDetailPage
+              locale={route.lang}
+              vehicle={activeVehicle}
+              allVehicles={FLEET_VEHICLES}
+              onBackToFleet={() => handleNavigateSection('fleet')}
+              onSelectVehicle={handleOpenVehicleDetail}
+              onBookVehicle={handleBookVehicle}
+            />
+            <BookingSection
+              locale={route.lang}
+              vehicles={FLEET_VEHICLES}
+              selectedVehicleSlug={bookingSlug}
+              onVehicleSlugChange={setBookingSlug}
+            />
+          </>
+        ) : (
+          <>
+            <HeroShowcase
+              locale={route.lang}
+              vehicles={FLEET_VEHICLES}
+              activeSlug={heroSlug}
+              onChangeActiveSlug={setHeroSlug}
+              onOpenVehicleDetail={handleOpenVehicleDetail}
+              onExploreFleet={() => handleNavigateSection('fleet')}
+              onBookVehicle={handleBookVehicle}
+            />
+            <FleetGallerySection
+              locale={route.lang}
+              vehicles={FLEET_VEHICLES}
+              onOpenDetail={handleOpenVehicleDetail}
+              onBookVehicle={handleBookVehicle}
+            />
+            <ExperienceSections locale={route.lang} />
+            <BookingSection
+              locale={route.lang}
+              vehicles={FLEET_VEHICLES}
+              selectedVehicleSlug={bookingSlug}
+              onVehicleSlugChange={setBookingSlug}
+            />
+          </>
+        )}
       </main>
 
-      <CtaAndFooter
-        settings={settings}
-        onQuickBooking={() => handleOpenBooking(vehicles[0] || null)}
-        onNavigateSection={scrollToSection}
+      <ContactAndFooter
+        locale={route.lang}
+        vehicles={FLEET_VEHICLES}
+        onChangeLocale={handleChangeLocale}
+        onNavigateHome={handleNavigateHome}
+        onNavigateSection={handleNavigateSection}
+        onSelectVehicle={handleOpenVehicleDetail}
       />
 
-      <VehicleDetailModal
-        vehicle={detailVehicle}
-        onClose={handleCloseDetail}
-        onProceedBooking={(v) => handleOpenBooking(v)}
-      />
-
-      <BookingModal
-        isOpen={bookingModalOpen}
-        vehicles={vehicles}
-        settings={settings}
-        authUser={authUser}
-        initialVehicle={bookingVehicle}
-        initialStartDate={searchFilter.startDate}
-        initialEndDate={searchFilter.endDate}
-        onClose={() => setBookingModalOpen(false)}
-        onBookingSaved={handleBookingSaved}
-        onOpenAuth={() => {
-          setBookingModalOpen(false);
-          setAuthModalOpen(true);
-        }}
-      />
-
-      <AuthAccountModal
-        isOpen={authModalOpen}
-        authUser={authUser}
-        bookings={myBookings}
-        onClose={() => setAuthModalOpen(false)}
-        onAuthSuccess={handleAuthSuccess}
-        onLogout={handleLogout}
-        onBookingsUpdated={setMyBookings}
-        onOpenNewBooking={() => {
-          setAuthModalOpen(false);
-          handleOpenBooking(vehicles[0] || null);
-        }}
-      />
-
-      <BackToTopButton
-        hidden={bookingModalOpen || Boolean(detailVehicle) || authModalOpen}
-      />
+      <BackToTopButton label={TRANSLATIONS[route.lang].footer.backToTop} />
     </div>
   );
 }

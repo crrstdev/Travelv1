@@ -3,86 +3,108 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sahabat Holiday – Rental Mobil Malang Kota Terpercaya</title>
+    <title>Sahabat Holiday – Rental Mobil Malang Dengan Sopir Profesional</title>
     <meta
       name="description"
-      content="Sewa mobil di Malang Kota terpercaya bersama Sahabat Holiday. Tersedia Toyota Avanza, Innova Reborn, Hiace, dan Isuzu Elf Long lepas kunci atau dengan sopir berpengalaman."
+      content="Rental mobil premium di Malang Kota dan Batu dengan sopir profesional. Armada Toyota Hiace Premio, Innova Zenix, Innova Reborn, Avanza, dan Hiace Commuter. Pesan via WhatsApp."
     />
     <meta
       name="keywords"
-      content="Rental Mobil Malang Kota, Sewa Mobil Malang, Rental Avanza Malang, Rental Innova Reborn Malang, Rental Hiace Malang, Rental Elf Malang, Sahabat Holiday"
+      content="Rental Mobil Malang, Sewa Mobil Malang, Rental Mobil Malang Dengan Sopir, Rental Hiace Malang, Rental Hiace Premio Malang, Rental Innova Reborn Malang, Rental Innova Zenix Malang, Rental Avanza Malang, Rental Mobil Batu"
     />
-    <link rel="canonical" href="https://sahabatholiday.com/" />
+    <link rel="canonical" href="https://sahabatholiday.com/id/" />
+    <link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/" />
+    <link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/" />
     <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#303840" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Sahabat Holiday" />
     <meta property="og:locale" content="id_ID" />
-    <meta property="og:url" content="https://sahabatholiday.com/" />
-    <meta property="og:title" content="Sahabat Holiday – Rental Mobil Malang Kota Terpercaya" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:url" content="https://sahabatholiday.com/id/" />
+    <meta property="og:title" content="Sahabat Holiday – Rental Mobil Malang Dengan Sopir Profesional" />
     <meta
       property="og:description"
-      content="Temukan perjalanan terbaik di Malang Raya dan Jawa Timur dengan armada Toyota Avanza, Innova Reborn, Hiace, dan Isuzu Elf Long terawat."
+      content="Armada Toyota Hiace Premio, Innova Zenix, Innova Reborn, Avanza, dan Hiace Commuter lengkap dengan sopir berpengalaman di Malang Kota dan Kota Batu."
     />
+    <meta property="og:image" content="https://sahabatholiday.com/src/assets/vehicles/hiace-premio-side.webp" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Sahabat Holiday – Rental Mobil Malang Kota Terpercaya" />
+    <meta name="twitter:title" content="Sahabat Holiday – Rental Mobil Malang Dengan Sopir Profesional" />
     <meta
       name="twitter:description"
-      content="Rental mobil profesional di Malang Kota lepas kunci & dengan sopir. Booking cepat via WhatsApp."
+      content="Layanan rental mobil dengan sopir profesional di Malang Kota & Batu. Pemesanan langsung melalui WhatsApp."
     />
+    <meta name="twitter:image" content="https://sahabatholiday.com/src/assets/vehicles/hiace-premio-side.webp" />
 
-    <!-- Fonts: Plus Jakarta Sans + JetBrains Mono -->
+    <!-- Fonts: Urbanist (Display) + Manrope (Body) + JetBrains Mono (Tabular Specs) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Urbanist:wght@200;300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
-    <!-- Schema.org CarRental & LocalBusiness -->
-    <script type="application/ld+json">
+    <!-- Base Structured Data JSON-LD (LocalBusiness & CarRental) -->
+    <script id="sahabat-base-schema" type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": ["CarRental", "LocalBusiness"],
-        "name": "Sahabat Holiday",
-        "url": "https://sahabatholiday.com",
-        "telephone": "+6282343717712",
-        "priceRange": "$$",
-        "areaServed": [
-          "Malang Kota",
-          "Kabupaten Malang",
-          "Kota Batu",
-          "Bandara Abdulrachman Saleh",
-          "Stasiun Malang Kota Baru",
-          "Gunung Bromo"
-        ],
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Malang",
-          "addressRegion": "Jawa Timur",
-          "addressCountry": "ID"
-        },
-        "openingHoursSpecification": {
-          "@type": "OpeningHoursSpecification",
-          "dayOfWeek": [
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday",
-            "Saturday",
-            "Sunday"
-          ],
-          "opens": "00:00",
-          "closes": "23:59"
-        }
+        "@graph": [
+          {
+            "@type": ["CarRental", "LocalBusiness"],
+            "@id": "https://sahabatholiday.com/#business",
+            "name": "Sahabat Holiday",
+            "url": "https://sahabatholiday.com/id/",
+            "telephone": "+6282343717712",
+            "priceRange": "$$",
+            "image": "https://sahabatholiday.com/src/assets/vehicles/hiace-premio-side.webp",
+            "description": "Seluruh armada Sahabat Holiday tersedia dengan layanan sopir profesional di Malang Kota dan Kota Batu. Tidak tersedia layanan lepas kunci.",
+            "areaServed": [
+              { "@type": "City", "name": "Malang" },
+              { "@type": "City", "name": "Batu" },
+              { "@type": "AdministrativeArea", "name": "East Java" }
+            ],
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Malang",
+              "addressRegion": "Jawa Timur",
+              "addressCountry": "ID"
+            },
+            "geo": {
+              "@type": "GeoCoordinates",
+              "latitude": -7.9797,
+              "longitude": 112.6304
+            },
+            "openingHoursSpecification": {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday",
+                "Saturday",
+                "Sunday"
+              ],
+              "opens": "00:00",
+              "closes": "23:59"
+            },
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "telephone": "+6282343717712",
+              "contactType": "reservations",
+              "availableLanguage": ["Indonesian", "English"]
+            }
+          }
+        ]
       }
     </script>
   </head>
-  <body class="bg-white text-[#20252B] antialiased">
+  <body class="bg-[#FFFFFF] text-[#15191D] antialiased selection:bg-[#303840] selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
