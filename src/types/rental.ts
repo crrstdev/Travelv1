@@ -114,9 +114,11 @@ export interface ServiceStandardItem {
   description: LocalizedText;
 }
 
+export type PageView = 'home' | 'fleet' | 'vehicle' | 'booking' | 'about' | 'contact';
+
 export interface AppRoute {
   lang: Locale;
-  view: 'home' | 'fleet' | 'vehicle';
+  view: PageView;
   vehicleSlug: VehicleSlug | null;
 }
 

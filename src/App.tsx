@@ -1,15 +1,24 @@
 import React, { useEffect, useState } from 'react';
+import { AboutPage } from './components/AboutPage';
 import { BackToTopButton } from './components/BackToTopButton';
 import { BookingSection } from './components/BookingSection';
-import { ContactAndFooter } from './components/ContactAndFooter';
-import { ExperienceSections } from './components/ExperienceSections';
+import { ContactPage } from './components/ContactPage';
 import { FleetGallerySection } from './components/FleetGallerySection';
-import { HeroShowcase } from './components/HeroShowcase';
+import { HomePage } from './components/HomePage';
 import { Navbar } from './components/Navbar';
+import { PageHeader } from './components/PageHeader';
+import { SiteFooter } from './components/SiteFooter';
 import { VehicleDetailPage } from './components/VehicleDetailPage';
 import { FLEET_VEHICLES } from './data/fleetData';
 import { TRANSLATIONS } from './i18n/translations';
-import type { AppRoute, FleetVehicle, Locale, VehicleSlug } from './types/rental';
+import type {
+  AppRoute,
+  FleetVehicle,
+  Locale,
+  PageView,
+  TripServiceType,
+  VehicleSlug,
+} from './types/rental';
 import { buildAppRoute, isVehicleComingSoon, parseAppRoute } from './utils/bookingLogic';
 import { applySeoMetadata } from './utils/seo';
 
@@ -32,6 +41,9 @@ export default function App() {
   const [route, setRoute] = useState<AppRoute>(() => resolveInitialRoute());
   const [heroSlug, setHeroSlug] = useState<VehicleSlug>(FLEET_VEHICLES[0].slug);
   const [bookingSlug, setBookingSlug] = useState<VehicleSlug>(FLEET_VEHICLES[0].slug);
+  const [bookingServicePreset, setBookingServicePreset] = useState<TripServiceType | undefined>(
+    undefined,
+  );
 
   const activeVehicle: FleetVehicle | null =
     route.view === 'vehicle' && route.vehicleSlug
@@ -66,22 +78,20 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  const navigate = (nextRoute: AppRoute, scrollTarget?: string) => {
+  const navigate = (nextRoute: AppRoute) => {
     const path = buildAppRoute(nextRoute.lang, nextRoute.view, nextRoute.vehicleSlug);
     if (window.location.pathname !== path) {
       window.history.pushState({}, '', path);
     }
     setRoute(nextRoute);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
-    if (scrollTarget) {
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          document.getElementById(scrollTarget)?.scrollIntoView({ behavior: 'smooth' });
-        }, 40);
-      });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+  const handleNavigateView = (view: PageView, presetService?: TripServiceType) => {
+    if (view === 'booking') {
+      setBookingServicePreset(presetService);
     }
+    navigate({ lang: route.lang, view, vehicleSlug: null });
   };
 
   const handleChangeLocale = (nextLang: Locale) => {
@@ -101,18 +111,6 @@ export default function App() {
     setRoute(nextRoute);
   };
 
-  const handleNavigateHome = () => {
-    navigate({ lang: route.lang, view: 'home', vehicleSlug: null });
-  };
-
-  const handleNavigateSection = (sectionId: string) => {
-    if (sectionId === 'fleet') {
-      navigate({ lang: route.lang, view: 'fleet', vehicleSlug: null }, 'fleet');
-      return;
-    }
-    navigate({ lang: route.lang, view: 'home', vehicleSlug: null }, sectionId);
-  };
-
   const handleOpenVehicleDetail = (vehicle: FleetVehicle) => {
     setHeroSlug(vehicle.slug);
     if (!isVehicleComingSoon(vehicle)) {
@@ -127,50 +125,46 @@ export default function App() {
       return;
     }
     setBookingSlug(vehicle.slug);
-    navigate({ lang: route.lang, view: 'home', vehicleSlug: null }, 'booking');
+    setBookingServicePreset('daily_rental');
+    navigate({ lang: route.lang, view: 'booking', vehicleSlug: null });
   };
 
-  const isHeroOverlay = route.view !== 'vehicle';
+  const dict = TRANSLATIONS[route.lang];
+  const isHeroOverlay = route.view === 'home';
 
   return (
     <div className="min-h-screen bg-white text-[#15191D] flex flex-col overflow-x-hidden">
       <Navbar
         locale={route.lang}
+        activeView={route.view}
         isHeroOverlay={isHeroOverlay}
         onChangeLocale={handleChangeLocale}
-        onNavigateHome={handleNavigateHome}
-        onNavigateSection={handleNavigateSection}
-        onOpenBooking={() => handleNavigateSection('booking')}
+        onNavigateView={handleNavigateView}
       />
 
       <main className="flex-1">
-        {route.view === 'vehicle' && activeVehicle ? (
+        {route.view === 'home' && (
+          <HomePage
+            locale={route.lang}
+            vehicles={FLEET_VEHICLES}
+            heroSlug={heroSlug}
+            onChangeHeroSlug={setHeroSlug}
+            onOpenVehicleDetail={handleOpenVehicleDetail}
+            onBookVehicle={handleBookVehicle}
+            onNavigateView={handleNavigateView}
+          />
+        )}
+
+        {route.view === 'fleet' && (
           <>
-            <VehicleDetailPage
+            <PageHeader
               locale={route.lang}
-              vehicle={activeVehicle}
-              allVehicles={FLEET_VEHICLES}
-              onBackToFleet={() => handleNavigateSection('fleet')}
-              onSelectVehicle={handleOpenVehicleDetail}
-              onBookVehicle={handleBookVehicle}
-            />
-            <BookingSection
-              locale={route.lang}
-              vehicles={FLEET_VEHICLES}
-              selectedVehicleSlug={bookingSlug}
-              onVehicleSlugChange={setBookingSlug}
-            />
-          </>
-        ) : (
-          <>
-            <HeroShowcase
-              locale={route.lang}
-              vehicles={FLEET_VEHICLES}
-              activeSlug={heroSlug}
-              onChangeActiveSlug={setHeroSlug}
-              onOpenVehicleDetail={handleOpenVehicleDetail}
-              onExploreFleet={() => handleNavigateSection('fleet')}
-              onBookVehicle={handleBookVehicle}
+              kicker={dict.fleet.kicker}
+              title={dict.fleet.title}
+              subtitle={dict.fleet.subtitle}
+              currentLabel={route.lang === 'id' ? 'Armada' : 'Fleet'}
+              variant="silver"
+              onNavigateHome={() => handleNavigateView('home')}
             />
             <FleetGallerySection
               locale={route.lang}
@@ -178,27 +172,61 @@ export default function App() {
               onOpenDetail={handleOpenVehicleDetail}
               onBookVehicle={handleBookVehicle}
             />
-            <ExperienceSections locale={route.lang} />
+          </>
+        )}
+
+        {route.view === 'vehicle' && activeVehicle && (
+          <VehicleDetailPage
+            locale={route.lang}
+            vehicle={activeVehicle}
+            allVehicles={FLEET_VEHICLES}
+            onNavigateHome={() => handleNavigateView('home')}
+            onBackToFleet={() => handleNavigateView('fleet')}
+            onSelectVehicle={handleOpenVehicleDetail}
+            onBookVehicle={handleBookVehicle}
+          />
+        )}
+
+        {route.view === 'booking' && (
+          <>
+            <PageHeader
+              locale={route.lang}
+              kicker={dict.booking.kicker}
+              title={dict.booking.title}
+              subtitle={dict.booking.subtitle}
+              currentLabel="Booking"
+              variant="charcoal"
+              onNavigateHome={() => handleNavigateView('home')}
+            />
             <BookingSection
               locale={route.lang}
               vehicles={FLEET_VEHICLES}
               selectedVehicleSlug={bookingSlug}
               onVehicleSlugChange={setBookingSlug}
+              initialServiceType={bookingServicePreset}
             />
           </>
         )}
+
+        {route.view === 'about' && (
+          <AboutPage locale={route.lang} onNavigateView={handleNavigateView} />
+        )}
+
+        {route.view === 'contact' && (
+          <ContactPage locale={route.lang} onNavigateView={handleNavigateView} />
+        )}
       </main>
 
-      <ContactAndFooter
+      <SiteFooter
         locale={route.lang}
+        activeView={route.view}
         vehicles={FLEET_VEHICLES}
         onChangeLocale={handleChangeLocale}
-        onNavigateHome={handleNavigateHome}
-        onNavigateSection={handleNavigateSection}
+        onNavigateView={handleNavigateView}
         onSelectVehicle={handleOpenVehicleDetail}
       />
 
-      <BackToTopButton label={TRANSLATIONS[route.lang].footer.backToTop} />
+      <BackToTopButton label={dict.footer.backToTop} />
     </div>
   );
 }

@@ -3,12 +3,12 @@
   xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml"
 >
+  <!-- Home Pages -->
   <url>
     <loc>https://sahabatholiday.com/id/</loc>
     <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/" />
-    <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -17,124 +17,174 @@
     <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/" />
-    <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <priority>0.9</priority>
   </url>
+
+  <!-- Fleet Catalog Pages -->
   <url>
     <loc>https://sahabatholiday.com/id/armada/</loc>
     <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/armada/" />
-    <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <priority>0.95</priority>
   </url>
   <url>
     <loc>https://sahabatholiday.com/en/fleet/</loc>
     <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/armada/" />
-    <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
+
+  <!-- Booking Pages -->
+  <url>
+    <loc>https://sahabatholiday.com/id/booking/</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/booking/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/booking/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/booking/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://sahabatholiday.com/en/booking/</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/booking/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/booking/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/booking/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
+  <!-- About Us Pages -->
+  <url>
+    <loc>https://sahabatholiday.com/id/tentang-kami/</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/tentang-kami/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/about-us/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/tentang-kami/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://sahabatholiday.com/en/about-us/</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/tentang-kami/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/about-us/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/tentang-kami/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+
+  <!-- Contact Pages -->
+  <url>
+    <loc>https://sahabatholiday.com/id/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/contact/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/contact/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/contact/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://sahabatholiday.com/en/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/contact/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/contact/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/contact/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+
+  <!-- Active Vehicle Detail Pages (5 models x 2 locales) -->
   <url>
     <loc>https://sahabatholiday.com/id/armada/hiace-premio/</loc>
     <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/hiace-premio/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/hiace-premio/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/armada/hiace-premio/" />
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://sahabatholiday.com/en/fleet/hiace-premio/</loc>
     <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/hiace-premio/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/hiace-premio/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/armada/hiace-premio/" />
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
+
   <url>
     <loc>https://sahabatholiday.com/id/armada/avanza/</loc>
     <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/avanza/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/avanza/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/armada/avanza/" />
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://sahabatholiday.com/en/fleet/avanza/</loc>
     <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/avanza/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/avanza/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/armada/avanza/" />
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
+
   <url>
     <loc>https://sahabatholiday.com/id/armada/innova-reborn/</loc>
     <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/innova-reborn/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/innova-reborn/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/armada/innova-reborn/" />
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://sahabatholiday.com/en/fleet/innova-reborn/</loc>
     <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/innova-reborn/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/innova-reborn/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/armada/innova-reborn/" />
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
+
   <url>
     <loc>https://sahabatholiday.com/id/armada/innova-zenix/</loc>
     <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/innova-zenix/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/innova-zenix/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/armada/innova-zenix/" />
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://sahabatholiday.com/en/fleet/innova-zenix/</loc>
     <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/innova-zenix/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/innova-zenix/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/armada/innova-zenix/" />
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
+
   <url>
     <loc>https://sahabatholiday.com/id/armada/hiace-commuter/</loc>
     <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/hiace-commuter/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/hiace-commuter/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/armada/hiace-commuter/" />
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://sahabatholiday.com/en/fleet/hiace-commuter/</loc>
     <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/hiace-commuter/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/hiace-commuter/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/armada/hiace-commuter/" />
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
+    <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
+
+  <!-- Upcoming / Coming Soon Vehicle Detail Pages (2 models x 2 locales) -->
   <url>
     <loc>https://sahabatholiday.com/id/armada/alphard/</loc>
     <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/alphard/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/alphard/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/armada/alphard/" />
-    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
@@ -143,16 +193,15 @@
     <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/alphard/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/alphard/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/armada/alphard/" />
-    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
+    <priority>0.7</priority>
   </url>
+
   <url>
     <loc>https://sahabatholiday.com/id/armada/fortuner/</loc>
     <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/fortuner/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/fortuner/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/armada/fortuner/" />
-    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
@@ -161,8 +210,7 @@
     <xhtml:link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/armada/fortuner/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/fleet/fortuner/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/armada/fortuner/" />
-    <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
+    <priority>0.7</priority>
   </url>
 </urlset>

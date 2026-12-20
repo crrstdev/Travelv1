@@ -4,6 +4,7 @@ import type {
   AppRoute,
   FleetVehicle,
   Locale,
+  PageView,
   PickupDropoffArea,
   PriceDisplayMode,
   TripServiceType,
@@ -46,8 +47,22 @@ export function isKnownPublicPath(pathname: string): boolean {
     return true;
   }
   if (parts.length === 2) {
-    if (parts[0] === 'id' && parts[1] === 'armada') return true;
-    if (parts[0] === 'en' && parts[1] === 'fleet') return true;
+    if (parts[0] === 'id') {
+      return (
+        parts[1] === 'armada' ||
+        parts[1] === 'booking' ||
+        parts[1] === 'tentang-kami' ||
+        parts[1] === 'contact'
+      );
+    }
+    if (parts[0] === 'en') {
+      return (
+        parts[1] === 'fleet' ||
+        parts[1] === 'booking' ||
+        parts[1] === 'about-us' ||
+        parts[1] === 'contact'
+      );
+    }
   }
   if (parts.length === 3) {
     if (parts[0] === 'id' && parts[1] === 'armada' && isValidVehicleSlug(parts[2])) {
@@ -69,29 +84,43 @@ export function parseAppRoute(pathname: string, fallbackLocale: Locale = 'id'): 
   }
 
   const first = parts[0].toLowerCase();
+  const second = (parts[1] || '').toLowerCase();
+
   if (first === 'id') {
     if (parts.length === 1) return { lang: 'id', view: 'home', vehicleSlug: null };
-    if (parts[1] === 'armada') {
+    if (second === 'armada') {
       if (parts[2] && isValidVehicleSlug(parts[2])) {
         return { lang: 'id', view: 'vehicle', vehicleSlug: parts[2] };
       }
       return { lang: 'id', view: 'fleet', vehicleSlug: null };
+    }
+    if (second === 'booking') return { lang: 'id', view: 'booking', vehicleSlug: null };
+    if (second === 'tentang-kami' || second === 'about-us') {
+      return { lang: 'id', view: 'about', vehicleSlug: null };
+    }
+    if (second === 'contact' || second === 'kontak') {
+      return { lang: 'id', view: 'contact', vehicleSlug: null };
     }
     return { lang: 'id', view: 'home', vehicleSlug: null };
   }
 
   if (first === 'en') {
     if (parts.length === 1) return { lang: 'en', view: 'home', vehicleSlug: null };
-    if (parts[1] === 'fleet') {
+    if (second === 'fleet') {
       if (parts[2] && isValidVehicleSlug(parts[2])) {
         return { lang: 'en', view: 'vehicle', vehicleSlug: parts[2] };
       }
       return { lang: 'en', view: 'fleet', vehicleSlug: null };
     }
+    if (second === 'booking') return { lang: 'en', view: 'booking', vehicleSlug: null };
+    if (second === 'about-us' || second === 'tentang-kami') {
+      return { lang: 'en', view: 'about', vehicleSlug: null };
+    }
+    if (second === 'contact') return { lang: 'en', view: 'contact', vehicleSlug: null };
     return { lang: 'en', view: 'home', vehicleSlug: null };
   }
 
-  // Legacy support for bare /armada/:slug or /fleet/:slug
+  // Legacy support for bare paths without locale prefix
   if (first === 'armada') {
     if (parts[1] && isValidVehicleSlug(parts[1])) {
       return { lang: 'id', view: 'vehicle', vehicleSlug: parts[1] };
@@ -104,13 +133,25 @@ export function parseAppRoute(pathname: string, fallbackLocale: Locale = 'id'): 
     }
     return { lang: 'en', view: 'fleet', vehicleSlug: null };
   }
+  if (first === 'booking') {
+    return { lang: fallbackLocale, view: 'booking', vehicleSlug: null };
+  }
+  if (first === 'tentang-kami') {
+    return { lang: 'id', view: 'about', vehicleSlug: null };
+  }
+  if (first === 'about-us') {
+    return { lang: 'en', view: 'about', vehicleSlug: null };
+  }
+  if (first === 'contact') {
+    return { lang: fallbackLocale, view: 'contact', vehicleSlug: null };
+  }
 
   return { lang: fallbackLocale, view: 'home', vehicleSlug: null };
 }
 
 export function buildAppRoute(
   lang: Locale,
-  view: 'home' | 'fleet' | 'vehicle',
+  view: PageView,
   vehicleSlug?: VehicleSlug | null,
 ): string {
   const fleetSegment = lang === 'id' ? 'armada' : 'fleet';
@@ -119,6 +160,15 @@ export function buildAppRoute(
   }
   if (view === 'fleet') {
     return `/${lang}/${fleetSegment}/`;
+  }
+  if (view === 'booking') {
+    return `/${lang}/booking/`;
+  }
+  if (view === 'about') {
+    return lang === 'id' ? '/id/tentang-kami/' : '/en/about-us/';
+  }
+  if (view === 'contact') {
+    return `/${lang}/contact/`;
   }
   return `/${lang}/`;
 }

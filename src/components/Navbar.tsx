@@ -1,25 +1,24 @@
 import React, { useEffect, useState } from 'react';
 import { Menu, MessageCircle, X } from 'lucide-react';
 import { TRANSLATIONS } from '../i18n/translations';
-import type { Locale } from '../types/rental';
+import type { Locale, PageView } from '../types/rental';
+import { buildAppRoute } from '../utils/bookingLogic';
 import { BrandMark } from './BrandMark';
 
 interface NavbarProps {
   locale: Locale;
+  activeView: PageView;
   isHeroOverlay: boolean;
   onChangeLocale: (next: Locale) => void;
-  onNavigateHome: () => void;
-  onNavigateSection: (sectionId: string) => void;
-  onOpenBooking: () => void;
+  onNavigateView: (view: PageView) => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   locale,
+  activeView,
   isHeroOverlay,
   onChangeLocale,
-  onNavigateHome,
-  onNavigateSection,
-  onOpenBooking,
+  onNavigateView,
 }) => {
   const dict = TRANSLATIONS[locale].nav;
   const [scrolled, setScrolled] = useState(false);
@@ -34,13 +33,21 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const solid = scrolled || !isHeroOverlay || mobileOpen;
 
-  const navItems: Array<{ label: string; action: () => void }> = [
-    { label: dict.home, action: onNavigateHome },
-    { label: dict.fleet, action: () => onNavigateSection('fleet') },
-    { label: dict.services, action: () => onNavigateSection('services') },
-    { label: dict.about, action: () => onNavigateSection('about') },
-    { label: dict.contact, action: () => onNavigateSection('contact') },
+  const isActive = (view: PageView) => {
+    if (view === 'fleet') return activeView === 'fleet' || activeView === 'vehicle';
+    return activeView === view;
+  };
+
+  const navItems: Array<{ view: PageView; label: string }> = [
+    { view: 'home', label: locale === 'id' ? 'Beranda' : 'Home' },
+    { view: 'fleet', label: locale === 'id' ? 'Armada' : 'Fleet' },
+    { view: 'booking', label: dict.booking },
+    { view: 'about', label: locale === 'id' ? 'Tentang Kami' : 'About Us' },
+    { view: 'contact', label: locale === 'id' ? 'Kontak' : 'Contact' },
   ];
+
+  const bookingLabel = locale === 'id' ? 'Pesan WhatsApp' : 'WhatsApp Booking';
+  const bookingHref = buildAppRoute(locale, 'booking');
 
   return (
     <header
@@ -53,11 +60,11 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 lg:h-20 flex items-center justify-between gap-4 lg:gap-8">
         {/* Brand Emblem */}
         <a
-          href={`/${locale}/`}
+          href={buildAppRoute(locale, 'home')}
           onClick={(e) => {
             e.preventDefault();
             setMobileOpen(false);
-            onNavigateHome();
+            onNavigateView('home');
           }}
           className="shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#303840]"
           aria-label="Sahabat Holiday"
@@ -65,28 +72,33 @@ export const Navbar: React.FC<NavbarProps> = ({
           <BrandMark variant="dark" />
         </a>
 
-        {/* Minimal single-line navigation */}
-        <nav
-          aria-label={dict.home}
-          className="hidden lg:flex items-center gap-7"
-        >
-          {navItems.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              onClick={item.action}
-              className={`text-[12px] font-medium tracking-[0.12em] uppercase whitespace-nowrap shrink-0 py-1 border-b border-transparent transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#303840] ${
-                solid
-                  ? 'text-[#303840] hover:text-[#15191D] hover:border-[#15191D]'
-                  : 'text-[#15191D] hover:text-[#303840] hover:border-[#15191D]'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+        {/* Multi-page navigation links with active indicator */}
+        <nav aria-label={locale === 'id' ? 'Navigasi Utama' : 'Primary Navigation'} className="hidden lg:flex items-center gap-7">
+          {navItems.map((item) => {
+            const active = isActive(item.view);
+            const href = buildAppRoute(locale, item.view);
+            return (
+              <a
+                key={item.view}
+                href={href}
+                aria-current={active ? 'page' : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigateView(item.view);
+                }}
+                className={`text-[12px] font-medium tracking-[0.12em] uppercase whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#303840] ${
+                  active
+                    ? 'border-[#15191D] text-[#15191D] font-semibold'
+                    : 'border-transparent text-[#303840] hover:text-[#15191D] hover:border-[#303840]/40'
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })}
         </nav>
 
-        {/* Right Controls: Language Switcher + WhatsApp Booking */}
+        {/* Right Controls: Language Switcher + Booking CTA */}
         <div className="hidden lg:flex items-center gap-4 shrink-0">
           <div
             role="group"
@@ -97,6 +109,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 key={langOption}
                 type="button"
+                data-lang-switch={langOption}
                 onClick={() => onChangeLocale(langOption)}
                 aria-pressed={locale === langOption}
                 className={`px-2.5 py-1.5 text-[11px] font-semibold tracking-[0.1em] uppercase transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#303840] ${
@@ -110,14 +123,17 @@ export const Navbar: React.FC<NavbarProps> = ({
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenBooking}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#15191D] hover:bg-[#303840] text-white text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#303840]"
+          <a
+            href={bookingHref}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigateView('booking');
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#15191D] hover:bg-[#303840] text-white text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#303840]"
           >
             <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-            <span>{dict.whatsappBooking}</span>
-          </button>
+            <span>{bookingLabel}</span>
+          </a>
         </div>
 
         {/* Mobile Controls */}
@@ -131,6 +147,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 key={langOption}
                 type="button"
+                data-lang-switch-mobile={langOption}
                 onClick={() => onChangeLocale(langOption)}
                 aria-pressed={locale === langOption}
                 className={`px-2 py-1.5 text-[11px] font-semibold tracking-[0.08em] uppercase cursor-pointer ${
@@ -157,31 +174,40 @@ export const Navbar: React.FC<NavbarProps> = ({
       {mobileOpen && (
         <div className="lg:hidden bg-white border-t border-[#C9D0D5]/70 px-5 py-5 space-y-4">
           <nav className="flex flex-col divide-y divide-[#C9D0D5]/50">
-            {navItems.map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  item.action();
-                }}
-                className="py-3.5 text-left text-[13px] font-medium tracking-[0.12em] uppercase text-[#15191D] hover:text-[#303840] cursor-pointer"
-              >
-                {item.label}
-              </button>
-            ))}
+            {navItems.map((item) => {
+              const active = isActive(item.view);
+              return (
+                <a
+                  key={item.view}
+                  href={buildAppRoute(locale, item.view)}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setMobileOpen(false);
+                    onNavigateView(item.view);
+                  }}
+                  className={`py-3.5 text-left text-[13px] tracking-[0.12em] uppercase flex items-center justify-between ${
+                    active ? 'font-bold text-[#15191D]' : 'font-medium text-[#303840]'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {active && <span className="w-1.5 h-1.5 bg-[#15191D]" />}
+                </a>
+              );
+            })}
           </nav>
-          <button
-            type="button"
-            onClick={() => {
+          <a
+            href={bookingHref}
+            onClick={(e) => {
+              e.preventDefault();
               setMobileOpen(false);
-              onOpenBooking();
+              onNavigateView('booking');
             }}
-            className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 bg-[#15191D] text-white text-[12px] font-semibold tracking-[0.12em] uppercase cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 bg-[#15191D] text-white text-[12px] font-semibold tracking-[0.12em] uppercase"
           >
             <MessageCircle className="w-4 h-4" />
-            <span>{dict.whatsappBooking}</span>
-          </button>
+            <span>{bookingLabel}</span>
+          </a>
         </div>
       )}
     </header>

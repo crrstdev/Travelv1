@@ -24,6 +24,7 @@ interface VehicleDetailPageProps {
   locale: Locale;
   vehicle: FleetVehicle;
   allVehicles: FleetVehicle[];
+  onNavigateHome: () => void;
   onBackToFleet: () => void;
   onSelectVehicle: (vehicle: FleetVehicle) => void;
   onBookVehicle: (vehicle: FleetVehicle) => void;
@@ -33,6 +34,7 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
   locale,
   vehicle,
   allVehicles,
+  onNavigateHome,
   onBackToFleet,
   onSelectVehicle,
   onBookVehicle,
@@ -70,7 +72,7 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
               href={homeHref}
               onClick={(e) => {
                 e.preventDefault();
-                onBackToFleet();
+                onNavigateHome();
               }}
               className="hover:text-[#15191D]"
             >

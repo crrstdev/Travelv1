@@ -17,11 +17,18 @@ import {
 } from './bookingLogic';
 import { buildVehicleJsonLd } from './seo';
 
-test('parseAppRoute, buildAppRoute, and isKnownPublicPath resolve all 18 ID and EN SEO URLs accurately', () => {
+test('parseAppRoute, buildAppRoute, and isKnownPublicPath resolve all 24 ID and EN multi-page SEO URLs accurately', () => {
   assert.deepEqual(parseAppRoute('/id/'), { lang: 'id', view: 'home', vehicleSlug: null });
   assert.deepEqual(parseAppRoute('/en/'), { lang: 'en', view: 'home', vehicleSlug: null });
   assert.deepEqual(parseAppRoute('/id/armada/'), { lang: 'id', view: 'fleet', vehicleSlug: null });
   assert.deepEqual(parseAppRoute('/en/fleet/'), { lang: 'en', view: 'fleet', vehicleSlug: null });
+  assert.deepEqual(parseAppRoute('/id/booking/'), { lang: 'id', view: 'booking', vehicleSlug: null });
+  assert.deepEqual(parseAppRoute('/en/booking/'), { lang: 'en', view: 'booking', vehicleSlug: null });
+  assert.deepEqual(parseAppRoute('/id/tentang-kami/'), { lang: 'id', view: 'about', vehicleSlug: null });
+  assert.deepEqual(parseAppRoute('/en/about-us/'), { lang: 'en', view: 'about', vehicleSlug: null });
+  assert.deepEqual(parseAppRoute('/id/contact/'), { lang: 'id', view: 'contact', vehicleSlug: null });
+  assert.deepEqual(parseAppRoute('/en/contact/'), { lang: 'en', view: 'contact', vehicleSlug: null });
+
   assert.deepEqual(parseAppRoute('/id/armada/alphard/'), {
     lang: 'id',
     view: 'vehicle',
@@ -32,13 +39,47 @@ test('parseAppRoute, buildAppRoute, and isKnownPublicPath resolve all 18 ID and 
     view: 'vehicle',
     vehicleSlug: 'fortuner',
   });
+
+  // Legacy bare-path checks
+  assert.deepEqual(parseAppRoute('/booking'), { lang: 'id', view: 'booking', vehicleSlug: null });
+  assert.deepEqual(parseAppRoute('/tentang-kami/'), { lang: 'id', view: 'about', vehicleSlug: null });
+  assert.deepEqual(parseAppRoute('/about-us/'), { lang: 'en', view: 'about', vehicleSlug: null });
+  assert.deepEqual(parseAppRoute('/contact/'), { lang: 'id', view: 'contact', vehicleSlug: null });
+
+  assert.equal(buildAppRoute('id', 'booking'), '/id/booking/');
+  assert.equal(buildAppRoute('en', 'booking'), '/en/booking/');
+  assert.equal(buildAppRoute('id', 'about'), '/id/tentang-kami/');
+  assert.equal(buildAppRoute('en', 'about'), '/en/about-us/');
+  assert.equal(buildAppRoute('id', 'contact'), '/id/contact/');
+  assert.equal(buildAppRoute('en', 'contact'), '/en/contact/');
   assert.equal(buildAppRoute('id', 'vehicle', 'hiace-commuter'), '/id/armada/hiace-commuter/');
   assert.equal(buildAppRoute('en', 'vehicle', 'alphard'), '/en/fleet/alphard/');
   assert.equal(buildAppRoute('id', 'vehicle', 'fortuner'), '/id/armada/fortuner/');
 
-  assert.equal(isKnownPublicPath('/id/armada/alphard/'), true);
-  assert.equal(isKnownPublicPath('/en/fleet/fortuner/'), true);
+  const all24Paths = [
+    '/id/',
+    '/en/',
+    '/id/armada/',
+    '/en/fleet/',
+    '/id/booking/',
+    '/en/booking/',
+    '/id/tentang-kami/',
+    '/en/about-us/',
+    '/id/contact/',
+    '/en/contact/',
+    ...FLEET_VEHICLES.flatMap((v) => [
+      `/id/armada/${v.slug}/`,
+      `/en/fleet/${v.slug}/`,
+    ]),
+  ];
+  assert.equal(all24Paths.length, 24);
+  for (const p of all24Paths) {
+    assert.equal(isKnownPublicPath(p), true, `Expected known path: ${p}`);
+  }
+
   assert.equal(isKnownPublicPath('/id/armada/nonexistent/'), false);
+  assert.equal(isKnownPublicPath('/id/about-us/'), false);
+  assert.equal(isKnownPublicPath('/en/tentang-kami/'), false);
   assert.equal(isKnownPublicPath('/unknown-page/'), false);
 });
 

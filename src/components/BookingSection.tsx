@@ -46,6 +46,7 @@ interface BookingSectionProps {
   vehicles: FleetVehicle[];
   selectedVehicleSlug: VehicleSlug;
   onVehicleSlugChange: (slug: VehicleSlug) => void;
+  initialServiceType?: TripServiceType;
 }
 
 interface OptionalPin {
@@ -63,12 +64,21 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   vehicles,
   selectedVehicleSlug,
   onVehicleSlugChange,
+  initialServiceType,
 }) => {
   const dict = TRANSLATIONS[locale].booking;
   const passengersUnit = TRANSLATIONS[locale].fleet.passengersUnit;
 
   // 01. Trip service type
-  const [serviceType, setServiceType] = useState<TripServiceType>('daily_rental');
+  const [serviceType, setServiceType] = useState<TripServiceType>(
+    initialServiceType || 'daily_rental',
+  );
+
+  useEffect(() => {
+    if (initialServiceType) {
+      setServiceType(initialServiceType);
+    }
+  }, [initialServiceType]);
 
   // 03. Schedule & location (conditional by serviceType)
   const [rentalDate, setRentalDate] = useState(getTomorrowIso());

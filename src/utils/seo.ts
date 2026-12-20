@@ -3,6 +3,18 @@ import { TRANSLATIONS } from '../i18n/translations';
 import type { AppRoute, FleetVehicle } from '../types/rental';
 import { buildAppRoute, isVehicleComingSoon } from './bookingLogic';
 
+export interface RouteSeoData {
+  lang: 'id' | 'en';
+  title: string;
+  description: string;
+  keywords: string;
+  ogImage: string;
+  canonicalUrl: string;
+  idUrl: string;
+  enUrl: string;
+  jsonLd: Record<string, unknown>;
+}
+
 function upsertMeta(attr: 'name' | 'property', key: string, content: string): void {
   let el = document.querySelector(`meta[${attr}="${key}"]`);
   if (!el) {
@@ -51,7 +63,6 @@ export function buildVehicleJsonLd(
     },
   };
 
-  // Only include verified vehicle specs (never fabricate unverified specs for Coming Soon units)
   if (vehicle.specsVerified) {
     schema.modelDate = vehicle.specs.year;
     if (vehicle.specs.passengersMax) {
@@ -61,7 +72,6 @@ export function buildVehicleJsonLd(
     schema.fuelType = vehicle.specs.fuelType[lang];
   }
 
-  // Only attach Offer schema for active bookable vehicles; never emit fake price or InStock on Coming Soon units
   if (!isComingSoon) {
     if (vehicle.pricing.priceMode === 'starting_estimate' && vehicle.pricing.dailyRate > 0) {
       schema.offers = {
@@ -92,14 +102,12 @@ export function buildVehicleJsonLd(
   return schema;
 }
 
-export function applySeoMetadata(
+export function buildRouteSeoData(
   route: AppRoute,
   vehicle: FleetVehicle | null,
-): void {
+): RouteSeoData {
   const { lang, view } = route;
   const dict = TRANSLATIONS[lang];
-
-  document.documentElement.lang = lang;
 
   let title = dict.meta.homeTitle;
   let description = dict.meta.homeDescription;
@@ -110,6 +118,19 @@ export function applySeoMetadata(
     title = dict.meta.fleetTitle;
     description = dict.meta.fleetDescription;
     keywords = dict.meta.fleetKeywords;
+  } else if (view === 'booking') {
+    title = dict.meta.bookingTitle;
+    description = dict.meta.bookingDescription;
+    keywords = dict.meta.bookingKeywords;
+  } else if (view === 'about') {
+    title = dict.meta.aboutTitle;
+    description = dict.meta.aboutDescription;
+    keywords = dict.meta.aboutKeywords;
+    ogImage = `${SITE_CONFIG.canonicalOrigin}/src/assets/vehicles/hero-bromo-road.webp`;
+  } else if (view === 'contact') {
+    title = dict.meta.contactTitle;
+    description = dict.meta.contactDescription;
+    keywords = dict.meta.contactKeywords;
   } else if (view === 'vehicle' && vehicle) {
     title = vehicle.seo.title[lang];
     description = vehicle.seo.description[lang];
@@ -125,31 +146,6 @@ export function applySeoMetadata(
   const idUrl = `${SITE_CONFIG.canonicalOrigin}${idPath}`;
   const enUrl = `${SITE_CONFIG.canonicalOrigin}${enPath}`;
 
-  document.title = title;
-  upsertMeta('name', 'description', description);
-  upsertMeta('name', 'keywords', keywords);
-  upsertMeta('name', 'robots', 'index, follow');
-
-  upsertMeta('property', 'og:title', title);
-  upsertMeta('property', 'og:description', description);
-  upsertMeta('property', 'og:url', canonicalUrl);
-  upsertMeta('property', 'og:locale', lang === 'id' ? 'id_ID' : 'en_US');
-  upsertMeta('property', 'og:locale:alternate', lang === 'id' ? 'en_US' : 'id_ID');
-  upsertMeta('property', 'og:image', ogImage);
-
-  upsertMeta('name', 'twitter:title', title);
-  upsertMeta('name', 'twitter:description', description);
-  upsertMeta('name', 'twitter:image', ogImage);
-
-  upsertLink('canonical', canonicalUrl);
-  upsertLink('alternate', idUrl, 'id');
-  upsertLink('alternate', enUrl, 'en');
-  upsertLink('alternate', idUrl, 'x-default');
-
-  // Dynamic BreadcrumbList + ItemList / Vehicle JSON-LD schema
-  const existing = document.getElementById('sahabat-dynamic-schema');
-  if (existing) existing.remove();
-
   const breadcrumbItems: Array<Record<string, unknown>> = [
     {
       '@type': 'ListItem',
@@ -163,8 +159,29 @@ export function applySeoMetadata(
     breadcrumbItems.push({
       '@type': 'ListItem',
       position: 2,
-      name: lang === 'id' ? 'Armada' : 'Our Fleet',
+      name: lang === 'id' ? 'Armada' : 'Fleet',
       item: `${SITE_CONFIG.canonicalOrigin}${buildAppRoute(lang, 'fleet')}`,
+    });
+  } else if (view === 'booking') {
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Booking',
+      item: canonicalUrl,
+    });
+  } else if (view === 'about') {
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: 2,
+      name: lang === 'id' ? 'Tentang Kami' : 'About Us',
+      item: canonicalUrl,
+    });
+  } else if (view === 'contact') {
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: 2,
+      name: lang === 'id' ? 'Kontak' : 'Contact',
+      item: canonicalUrl,
     });
   }
 
@@ -201,12 +218,56 @@ export function applySeoMetadata(
     graph.push(buildVehicleJsonLd(vehicle, lang, canonicalUrl));
   }
 
+  return {
+    lang,
+    title,
+    description,
+    keywords,
+    ogImage,
+    canonicalUrl,
+    idUrl,
+    enUrl,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': graph,
+    },
+  };
+}
+
+export function applySeoMetadata(
+  route: AppRoute,
+  vehicle: FleetVehicle | null,
+): void {
+  const seo = buildRouteSeoData(route, vehicle);
+  document.documentElement.lang = seo.lang;
+
+  document.title = seo.title;
+  upsertMeta('name', 'description', seo.description);
+  upsertMeta('name', 'keywords', seo.keywords);
+  upsertMeta('name', 'robots', 'index, follow');
+
+  upsertMeta('property', 'og:title', seo.title);
+  upsertMeta('property', 'og:description', seo.description);
+  upsertMeta('property', 'og:url', seo.canonicalUrl);
+  upsertMeta('property', 'og:locale', seo.lang === 'id' ? 'id_ID' : 'en_US');
+  upsertMeta('property', 'og:locale:alternate', seo.lang === 'id' ? 'en_US' : 'id_ID');
+  upsertMeta('property', 'og:image', seo.ogImage);
+
+  upsertMeta('name', 'twitter:title', seo.title);
+  upsertMeta('name', 'twitter:description', seo.description);
+  upsertMeta('name', 'twitter:image', seo.ogImage);
+
+  upsertLink('canonical', seo.canonicalUrl);
+  upsertLink('alternate', seo.idUrl, 'id');
+  upsertLink('alternate', seo.enUrl, 'en');
+  upsertLink('alternate', seo.idUrl, 'x-default');
+
+  const existing = document.getElementById('sahabat-dynamic-schema');
+  if (existing) existing.remove();
+
   const script = document.createElement('script');
   script.id = 'sahabat-dynamic-schema';
   script.type = 'application/ld+json';
-  script.textContent = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@graph': graph,
-  });
+  script.textContent = JSON.stringify(seo.jsonLd);
   document.head.appendChild(script);
 }

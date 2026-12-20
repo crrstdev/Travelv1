@@ -8,11 +8,20 @@ export interface TranslationDictionary {
     fleetTitle: string;
     fleetDescription: string;
     fleetKeywords: string;
+    bookingTitle: string;
+    bookingDescription: string;
+    bookingKeywords: string;
+    aboutTitle: string;
+    aboutDescription: string;
+    aboutKeywords: string;
+    contactTitle: string;
+    contactDescription: string;
+    contactKeywords: string;
   };
   nav: {
     home: string;
     fleet: string;
-    services: string;
+    booking: string;
     about: string;
     contact: string;
     whatsappBooking: string;
@@ -261,19 +270,34 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     meta: {
       homeTitle: 'Sahabat Holiday – Rental Mobil Malang Dengan Sopir Profesional',
       homeDescription:
-        'Sewa mobil Malang Kota dan Kota Batu dengan sopir profesional. Armada aktif Hiace Premio, Zenix, Reborn, Avanza, Commuter; Alphard & Fortuner segera hadir.',
+        'Sewa mobil Malang Kota dan Kota Batu dengan sopir profesional. Layanan rental harian, perjalanan wisata, dan antar jemput bandara tanpa lepas kunci.',
       homeKeywords:
-        'Rental Mobil Malang, Sewa Mobil Malang, Rental Mobil Dengan Sopir Malang, Rental Hiace Premio Malang, Rental Avanza Malang, Rental Innova Reborn Malang, Rental Innova Zenix Malang, Rental Hiace Commuter Malang, Rental Alphard Malang, Rental Fortuner Malang, Rental Mobil Kota Batu',
+        'Rental Mobil Malang, Sewa Mobil Malang, Rental Mobil Dengan Sopir Malang, Rental Hiace Premio Malang, Rental Innova Zenix Malang, Rental Mobil Kota Batu',
       fleetTitle: 'Armada Kami – Sahabat Holiday Rental Mobil Malang',
       fleetDescription:
         'Katalog armada Sahabat Holiday di Malang Kota dan Kota Batu: Hiace Premio, Innova Zenix, Innova Reborn, Avanza, Hiace Commuter, serta Alphard & Fortuner segera hadir.',
       fleetKeywords:
         'Rental Mobil Malang, Rental Hiace Premio Malang, Rental Innova Zenix Malang, Rental Innova Reborn Malang, Rental Avanza Malang, Rental Hiace Commuter Malang, Rental Alphard Malang, Rental Fortuner Malang',
+      bookingTitle: 'Booking Rental Mobil & Antar Jemput Bandara – Sahabat Holiday Malang',
+      bookingDescription:
+        'Formulir booking singkat via WhatsApp untuk rental mobil harian, perjalanan wisata, dan antar jemput Bandara Abdul Rachman Saleh Malang & Juanda Surabaya.',
+      bookingKeywords:
+        'Booking Rental Mobil Malang, Antar Jemput Bandara Abdul Rachman Saleh, Transfer Bandara Juanda Malang, Sewa Mobil WhatsApp Malang',
+      aboutTitle: 'Tentang Kami – Sahabat Holiday Rental Mobil Dengan Sopir Malang',
+      aboutDescription:
+        'Profil layanan, visi misi, standar pengemudi profesional, dan area operasional Sahabat Holiday di Malang Kota dan Kota Batu.',
+      aboutKeywords:
+        'Tentang Sahabat Holiday, Rental Mobil Dengan Sopir Malang, Layanan Transportasi Malang Kota, Sewa Mobil Kota Batu',
+      contactTitle: 'Kontak & Area Layanan – Sahabat Holiday Malang',
+      contactDescription:
+        'Hubungi Sahabat Holiday melalui WhatsApp 082343717712 untuk informasi ketersediaan armada, layanan Malang Kota, Kota Batu, dan antar jemput bandara.',
+      contactKeywords:
+        'Kontak Sahabat Holiday, WhatsApp Rental Mobil Malang, Area Layanan Malang Kota, Antar Jemput Bandara Malang',
     },
     nav: {
       home: 'Beranda',
       fleet: 'Armada',
-      services: 'Layanan',
+      booking: 'Booking',
       about: 'Tentang Kami',
       contact: 'Kontak',
       whatsappBooking: 'Pesan WhatsApp',
@@ -586,19 +610,34 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     meta: {
       homeTitle: 'Sahabat Holiday – Malang Chauffeur Service & Car Rental',
       homeDescription:
-        'Private car rental in Malang Kota and Batu with professional drivers. Active Hiace Premio, Zenix, Reborn, Avanza, Commuter; Alphard & Fortuner coming soon.',
+        'Private car rental in Malang Kota and Batu with professional drivers. Daily rental, private tours, and airport transfers—strictly chauffeur-driven.',
       homeKeywords:
-        'Malang Car Rental, Car Rental With Driver Malang, Hiace Premio Malang, Avanza Malang, Innova Reborn Malang, Innova Zenix Malang, Hiace Commuter Malang, Alphard Malang, Fortuner Malang, Batu Car Rental',
+        'Malang Car Rental, Car Rental With Driver Malang, Hiace Premio Malang, Innova Zenix Malang, Batu Car Rental, Juanda Malang Airport Transfer',
       fleetTitle: 'Our Fleet – Sahabat Holiday Malang Car Rental',
       fleetDescription:
         'Browse our chauffeur-driven fleet in Malang and Batu: Hiace Premio, Innova Zenix, Innova Reborn, Avanza, Hiace Commuter, plus upcoming Alphard & Fortuner.',
       fleetKeywords:
         'Toyota Hiace Premio Malang, Toyota Innova Zenix Malang, Toyota Innova Reborn Malang, Toyota Avanza Malang, Toyota Hiace Commuter Malang, Toyota Alphard Malang, Toyota Fortuner Malang',
+      bookingTitle: 'Book Car Rental & Airport Transfer – Sahabat Holiday Malang',
+      bookingDescription:
+        'Quick WhatsApp booking for daily car rental, private tours, and airport transfers for Abdul Rachman Saleh Malang and Juanda Surabaya.',
+      bookingKeywords:
+        'Book Car Rental Malang, Abdul Rachman Saleh Airport Transfer, Juanda Airport Transfer Malang, WhatsApp Car Booking Malang',
+      aboutTitle: 'About Us – Sahabat Holiday Malang Chauffeur Service',
+      aboutDescription:
+        'Service profile, vision and mission, professional chauffeur standards, and Malang Kota & Batu operating coverage of Sahabat Holiday.',
+      aboutKeywords:
+        'About Sahabat Holiday, Chauffeur Service Malang, Private Car Rental East Java, Malang Driver Service',
+      contactTitle: 'Contact & Service Area – Sahabat Holiday Malang',
+      contactDescription:
+        'Reach Sahabat Holiday via WhatsApp at 082343717712 for vehicle inquiries across Malang Kota, Kota Batu, and airport transfers.',
+      contactKeywords:
+        'Contact Sahabat Holiday, WhatsApp Car Rental Malang, Malang Service Area, Airport Transfer Inquiry',
     },
     nav: {
       home: 'Home',
-      fleet: 'Our Fleet',
-      services: 'Services',
+      fleet: 'Fleet',
+      booking: 'Booking',
       about: 'About Us',
       contact: 'Contact',
       whatsappBooking: 'WhatsApp Booking',
