@@ -1,4 +1,15 @@
-import type { AppRoute, Locale, PickupDropoffArea, VehicleSlug } from '../types/rental';
+import type {
+  AirportId,
+  AirportTransferDirection,
+  AppRoute,
+  FleetVehicle,
+  Locale,
+  PickupDropoffArea,
+  PriceDisplayMode,
+  TripServiceType,
+  VehicleSlug,
+  VehicleStatus,
+} from '../types/rental';
 
 export const VALID_SLUGS: VehicleSlug[] = [
   'hiace-premio',
@@ -6,12 +17,47 @@ export const VALID_SLUGS: VehicleSlug[] = [
   'innova-reborn',
   'innova-zenix',
   'hiace-commuter',
+  'alphard',
+  'fortuner',
 ];
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export function isValidVehicleSlug(slug: string): slug is VehicleSlug {
   return VALID_SLUGS.includes(slug as VehicleSlug);
+}
+
+export function isVehicleComingSoon(
+  vehicle: Pick<FleetVehicle, 'status'>,
+): boolean {
+  return vehicle.status === 'coming_soon';
+}
+
+export function getBookableVehicles(vehicles: FleetVehicle[]): FleetVehicle[] {
+  return vehicles.filter((v) => v.status === 'available');
+}
+
+export function isKnownPublicPath(pathname: string): boolean {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean === '/') return true;
+  const parts = clean.split('/').filter(Boolean);
+
+  if (parts.length === 1 && (parts[0] === 'id' || parts[0] === 'en')) {
+    return true;
+  }
+  if (parts.length === 2) {
+    if (parts[0] === 'id' && parts[1] === 'armada') return true;
+    if (parts[0] === 'en' && parts[1] === 'fleet') return true;
+  }
+  if (parts.length === 3) {
+    if (parts[0] === 'id' && parts[1] === 'armada' && isValidVehicleSlug(parts[2])) {
+      return true;
+    }
+    if (parts[0] === 'en' && parts[1] === 'fleet' && isValidVehicleSlug(parts[2])) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export function parseAppRoute(pathname: string, fallbackLocale: Locale = 'id'): AppRoute {
@@ -69,7 +115,7 @@ export function buildAppRoute(
 ): string {
   const fleetSegment = lang === 'id' ? 'armada' : 'fleet';
   if (view === 'vehicle' && vehicleSlug) {
-    return `/${lang}/${fleetSegment}/${vehicleSlug}`;
+    return `/${lang}/${fleetSegment}/${vehicleSlug}/`;
   }
   if (view === 'fleet') {
     return `/${lang}/${fleetSegment}/`;
@@ -142,16 +188,20 @@ export function formatRupiah(
 }
 
 export function isCallMePricing(pricing: {
-  priceMode?: 'starting_estimate' | 'call_me';
+  priceMode?: PriceDisplayMode;
   dailyRate: number;
 }): boolean {
-  return pricing.priceMode === 'call_me' || pricing.dailyRate <= 0;
+  return pricing.priceMode === 'call_me' || (pricing.priceMode !== 'coming_soon' && pricing.dailyRate <= 0);
 }
 
 export function formatVehicleRateLabel(
-  pricing: { priceMode?: 'starting_estimate' | 'call_me'; dailyRate: number },
+  pricing: { priceMode?: PriceDisplayMode; dailyRate: number },
   locale: Locale = 'id',
+  status?: VehicleStatus,
 ): string {
+  if (status === 'coming_soon' || pricing.priceMode === 'coming_soon') {
+    return locale === 'id' ? 'Segera Hadir' : 'Coming Soon';
+  }
   if (isCallMePricing(pricing)) {
     return locale === 'id' ? 'Hubungi Kami' : 'Call Me';
   }
@@ -170,10 +220,50 @@ export interface LocationFeeResult {
   dropoffLabel: string;
 }
 
+export function getAirportLabel(airport: AirportId, locale: Locale): string {
+  if (airport === 'airport_mlg') {
+    return locale === 'en'
+      ? 'Abdul Rachman Saleh Airport Malang'
+      : 'Bandara Abdul Rachman Saleh Malang';
+  }
+  return locale === 'en'
+    ? 'Juanda International Airport Surabaya'
+    : 'Bandara Internasional Juanda Surabaya';
+}
+
 export function getAreaLabel(area: PickupDropoffArea, locale: Locale): string {
   if (area === 'kota_batu') return 'Kota Batu';
   if (area === 'malang_kota') return 'Malang Kota';
-  return locale === 'id' ? 'Di Luar Cakupan Malang Kota & Batu' : 'Outside Service Area';
+  if (area === 'airport_mlg') return getAirportLabel('airport_mlg', locale);
+  if (area === 'airport_sub') return getAirportLabel('airport_sub', locale);
+  return locale === 'id' ? 'Lokasi Lainnya' : 'Other Location';
+}
+
+export function getServiceTypeLabel(serviceType: TripServiceType, locale: Locale): string {
+  if (serviceType === 'airport_transfer') {
+    return locale === 'en' ? 'Airport Transfer' : 'Antar Jemput Bandara';
+  }
+  if (serviceType === 'tour_trip') {
+    return locale === 'en' ? 'Private Tour' : 'Perjalanan Wisata';
+  }
+  return locale === 'en' ? 'Daily Car Rental' : 'Rental Mobil Harian';
+}
+
+export function getAirportDirectionLabel(
+  direction: AirportTransferDirection,
+  locale: Locale,
+): string {
+  if (direction === 'pickup') {
+    return locale === 'en' ? 'Pickup (One-Way)' : 'Penjemputan (Sekali Jalan)';
+  }
+  if (direction === 'dropoff') {
+    return locale === 'en' ? 'Drop-off (One-Way)' : 'Pengantaran (Sekali Jalan)';
+  }
+  return locale === 'en' ? 'Round-Trip' : 'Pulang-Pergi';
+}
+
+export function isAreaConfirmationRequired(area: PickupDropoffArea): boolean {
+  return area === 'outside' || area === 'airport_mlg' || area === 'airport_sub';
 }
 
 export function calculateLocationFees(
@@ -184,7 +274,8 @@ export function calculateLocationFees(
   const pickupFee = pickupArea === 'kota_batu' ? 250000 : 0;
   const dropoffFee = dropoffArea === 'kota_batu' ? 250000 : 0;
   const totalFee = pickupFee + dropoffFee;
-  const requiresConfirmation = pickupArea === 'outside' || dropoffArea === 'outside';
+  const requiresConfirmation =
+    isAreaConfirmationRequired(pickupArea) || isAreaConfirmationRequired(dropoffArea);
 
   const confirmationMessage = requiresConfirmation
     ? locale === 'en'
@@ -205,6 +296,7 @@ export function calculateLocationFees(
 
 export interface BookingCostSummary {
   isCallMe: boolean;
+  isAirportTransfer: boolean;
   baseTotal: number;
   locationFeeInfo: LocationFeeResult;
   grandTotal: number;
@@ -216,7 +308,8 @@ export interface BookingCostSummary {
 }
 
 export function calculateBookingCostSummary(params: {
-  priceMode?: 'starting_estimate' | 'call_me';
+  serviceType?: TripServiceType;
+  priceMode?: PriceDisplayMode;
   dailyRate: number;
   durationDays: number;
   pickupArea: PickupDropoffArea;
@@ -224,27 +317,61 @@ export function calculateBookingCostSummary(params: {
   locale?: Locale;
 }): BookingCostSummary {
   const locale = params.locale || 'id';
+  const serviceType: TripServiceType = params.serviceType || 'daily_rental';
+  const isAirportTransfer = serviceType === 'airport_transfer';
   const locationFeeInfo = calculateLocationFees(params.pickupArea, params.dropoffArea, locale);
   const callMe = isCallMePricing({ priceMode: params.priceMode, dailyRate: params.dailyRate });
+  const confirmWaText =
+    locale === 'en' ? 'Confirm price via WhatsApp' : 'Konfirmasi harga melalui WhatsApp';
+  const confirmShort = locale === 'en' ? 'Confirm via WA' : 'Konfirmasi WA';
   const confirmSuffix = locale === 'en' ? ' (Confirm via WhatsApp)' : ' (Konfirmasi WhatsApp)';
 
-  const pickupFeeLabel =
-    params.pickupArea === 'outside'
-      ? locale === 'en'
-        ? 'Requires confirmation'
-        : 'Perlu konfirmasi'
-      : formatFeeRupiah(locationFeeInfo.pickupFee, locale);
+  const formatLegFee = (area: PickupDropoffArea, fee: number): string => {
+    if (area === 'kota_batu') return formatFeeRupiah(fee, locale);
+    if (area === 'malang_kota') return 'Rp 0';
+    return confirmShort;
+  };
 
-  const dropoffFeeLabel =
-    params.dropoffArea === 'outside'
-      ? locale === 'en'
-        ? 'Requires confirmation'
-        : 'Perlu konfirmasi'
-      : formatFeeRupiah(locationFeeInfo.dropoffFee, locale);
+  const pickupFeeLabel = formatLegFee(params.pickupArea, locationFeeInfo.pickupFee);
+  const dropoffFeeLabel = formatLegFee(params.dropoffArea, locationFeeInfo.dropoffFee);
 
   const locationFeeLabel = locationFeeInfo.requiresConfirmation
-    ? `${formatFeeRupiah(locationFeeInfo.totalFee, locale)}${confirmSuffix}`
+    ? locationFeeInfo.totalFee > 0
+      ? `${formatFeeRupiah(locationFeeInfo.totalFee, locale)}${confirmSuffix}`
+      : confirmShort
     : formatFeeRupiah(locationFeeInfo.totalFee, locale);
+
+  if (params.priceMode === 'coming_soon') {
+    const comingText = locale === 'en' ? 'Coming Soon' : 'Segera Hadir';
+    return {
+      isCallMe: true,
+      isAirportTransfer,
+      baseTotal: 0,
+      locationFeeInfo,
+      grandTotal: 0,
+      baseLabel: comingText,
+      pickupFeeLabel,
+      dropoffFeeLabel,
+      locationFeeLabel,
+      totalLabel: comingText,
+    };
+  }
+
+  // Never fabricate airport transfer pricing; always direct customers to confirm via WhatsApp
+  if (isAirportTransfer) {
+    return {
+      isCallMe: true,
+      isAirportTransfer: true,
+      baseTotal: 0,
+      locationFeeInfo,
+      grandTotal: 0,
+      baseLabel: confirmWaText,
+      pickupFeeLabel,
+      dropoffFeeLabel,
+      locationFeeLabel,
+      totalLabel: confirmWaText,
+    };
+  }
 
   if (callMe) {
     const callMeText = locale === 'en' ? 'Call Me' : 'Hubungi Kami';
@@ -257,6 +384,7 @@ export function calculateBookingCostSummary(params: {
     }
     return {
       isCallMe: true,
+      isAirportTransfer: false,
       baseTotal: 0,
       locationFeeInfo,
       grandTotal: 0,
@@ -275,6 +403,7 @@ export function calculateBookingCostSummary(params: {
 
   return {
     isCallMe: false,
+    isAirportTransfer: false,
     baseTotal,
     locationFeeInfo,
     grandTotal,
@@ -291,6 +420,13 @@ export function calculateBookingCostSummary(params: {
 export interface WhatsAppBookingPayload {
   locale: Locale;
   whatsappNumber: string;
+  serviceType?: TripServiceType;
+  airportDirection?: AirportTransferDirection;
+  airportId?: AirportId;
+  flightNumber?: string;
+  luggageCount?: number;
+  returnDate?: string;
+  returnTime?: string;
   customerName: string;
   customerPhone: string;
   vehicleName: string;
@@ -298,18 +434,18 @@ export interface WhatsAppBookingPayload {
   pickupTime: string;
   durationDays: number;
   passengerCount: number;
-  destination: string;
+  destination?: string;
   pickupArea: PickupDropoffArea;
   pickupAddress: string;
-  pickupLat: number;
-  pickupLng: number;
+  pickupLat?: number | null;
+  pickupLng?: number | null;
   pickupPhotoName?: string;
   dropoffArea: PickupDropoffArea;
-  dropoffAddress: string;
-  dropoffLat: number;
-  dropoffLng: number;
+  dropoffAddress?: string;
+  dropoffLat?: number | null;
+  dropoffLng?: number | null;
   dropoffPhotoName?: string;
-  priceMode: 'starting_estimate' | 'call_me';
+  priceMode: PriceDisplayMode;
   dailyRate: number;
   notes?: string;
 }
@@ -327,9 +463,47 @@ export function buildGoogleMapsDirectionsUrl(
   return `https://www.google.com/maps/dir/?api=1&origin=${fromLat.toFixed(6)},${fromLng.toFixed(6)}&destination=${toLat.toFixed(6)},${toLng.toFixed(6)}`;
 }
 
+export function resolveEffectiveAreas(params: {
+  serviceType: TripServiceType;
+  pickupArea: PickupDropoffArea;
+  dropoffArea: PickupDropoffArea;
+  airportId?: AirportId;
+  airportDirection?: AirportTransferDirection;
+  airportCityArea?: PickupDropoffArea;
+}): { effectivePickupArea: PickupDropoffArea; effectiveDropoffArea: PickupDropoffArea } {
+  if (params.serviceType !== 'airport_transfer') {
+    return {
+      effectivePickupArea: params.pickupArea,
+      effectiveDropoffArea: params.dropoffArea,
+    };
+  }
+
+  const airport: AirportId = params.airportId || 'airport_mlg';
+  const cityArea: PickupDropoffArea = params.airportCityArea || 'malang_kota';
+  const direction: AirportTransferDirection = params.airportDirection || 'pickup';
+
+  if (direction === 'pickup') {
+    return { effectivePickupArea: airport, effectiveDropoffArea: cityArea };
+  }
+  if (direction === 'dropoff') {
+    return { effectivePickupArea: cityArea, effectiveDropoffArea: airport };
+  }
+  // Round-trip: if hotel/address side is Kota Batu, both legs incur Rp250.000 (total Rp500.000).
+  if (cityArea === 'kota_batu') {
+    return { effectivePickupArea: 'kota_batu', effectiveDropoffArea: 'kota_batu' };
+  }
+  return { effectivePickupArea: airport, effectiveDropoffArea: cityArea };
+}
+
 export function buildWhatsAppDirectBookingMessage(payload: WhatsAppBookingPayload): string {
   const { locale } = payload;
+  const serviceType: TripServiceType = payload.serviceType || 'daily_rental';
+  const isAirport = serviceType === 'airport_transfer';
+  const airportDir: AirportTransferDirection = payload.airportDirection || 'pickup';
+  const airportId: AirportId = payload.airportId || 'airport_mlg';
+
   const cost = calculateBookingCostSummary({
+    serviceType,
     priceMode: payload.priceMode,
     dailyRate: payload.dailyRate,
     durationDays: payload.durationDays,
@@ -338,114 +512,186 @@ export function buildWhatsAppDirectBookingMessage(payload: WhatsAppBookingPayloa
     locale,
   });
 
-  const pickupMapLink = buildGoogleMapsUrl(payload.pickupLat, payload.pickupLng);
-  const dropoffMapLink = buildGoogleMapsUrl(payload.dropoffLat, payload.dropoffLng);
-  const directionsLink = buildGoogleMapsDirectionsUrl(
-    payload.pickupLat,
-    payload.pickupLng,
-    payload.dropoffLat,
-    payload.dropoffLng,
-  );
-  const notesText = payload.notes && payload.notes.trim() ? payload.notes.trim() : '-';
+  const serviceLabel = isAirport
+    ? `${getServiceTypeLabel(serviceType, locale)} — ${getAirportDirectionLabel(airportDir, locale)}`
+    : getServiceTypeLabel(serviceType, locale);
+
+  const hasPickupPin =
+    typeof payload.pickupLat === 'number' && typeof payload.pickupLng === 'number';
+  const hasDropoffPin =
+    typeof payload.dropoffLat === 'number' && typeof payload.dropoffLng === 'number';
+
+  const cleanAddress = payload.pickupAddress.trim();
+  const cleanDropoffAddress = payload.dropoffAddress?.trim() || '';
+  const cleanNotes = payload.notes?.trim() || '';
+  const cleanFlight = payload.flightNumber?.trim() || '';
+  const cleanDest = payload.destination?.trim() || '';
+
+  const airportName = getAirportLabel(airportId, locale);
 
   if (locale === 'en') {
-    const pickupPhotoText = payload.pickupPhotoName
-      ? `Selected file (will be attached manually in WhatsApp): ${payload.pickupPhotoName}`
-      : 'None selected';
-    const dropoffPhotoText = payload.dropoffPhotoName
-      ? `Selected file (will be attached manually in WhatsApp): ${payload.dropoffPhotoName}`
-      : 'None selected';
-
     const lines = [
-      'Hello Sahabat Holiday, I would like to book a chauffeur-driven vehicle.',
+      'Hello Sahabat Holiday, I would like to request a booking (with driver).',
       '',
-      `Name: ${payload.customerName}`,
-      `WhatsApp Number: ${payload.customerPhone}`,
-      `Vehicle: ${payload.vehicleName}`,
-      `Rental Date: ${payload.rentalDate}`,
-      `Pickup Time: ${payload.pickupTime}`,
-      `Duration: ${payload.durationDays} Day(s)`,
-      `Passengers: ${payload.passengerCount}`,
-      `Destination: ${payload.destination}`,
-      '',
-      `Pickup Area: ${cost.locationFeeInfo.pickupLabel}`,
-      `Pickup Address: ${payload.pickupAddress}`,
-      `Pickup GPS: ${payload.pickupLat.toFixed(5)}, ${payload.pickupLng.toFixed(5)} (${pickupMapLink})`,
-      `Pickup Photo: ${pickupPhotoText}`,
-      '',
-      `Drop-off Area: ${cost.locationFeeInfo.dropoffLabel}`,
-      `Drop-off Address: ${payload.dropoffAddress}`,
-      `Drop-off GPS: ${payload.dropoffLat.toFixed(5)}, ${payload.dropoffLng.toFixed(5)} (${dropoffMapLink})`,
-      `Drop-off Photo: ${dropoffPhotoText}`,
-      `Route Directions: ${directionsLink}`,
-      '',
-      `Estimated Vehicle Rate (${payload.durationDays} day(s)): ${cost.baseLabel}`,
-      `Pickup Area Fee: ${cost.pickupFeeLabel}`,
-      `Drop-off Area Fee: ${cost.dropoffFeeLabel}`,
-      `Estimated Total: ${cost.totalLabel}`,
+      `Service: ${serviceLabel}`,
+      `Vehicle: ${payload.vehicleName} (with driver)`,
     ];
 
-    if (cost.locationFeeInfo.requiresConfirmation) {
-      lines.push('Note: Additional charges require WhatsApp confirmation.');
+    if (isAirport) {
+      const dateLabel = airportDir === 'dropoff' ? 'Pickup Date' : 'Arrival Date';
+      const timeLabel = airportDir === 'dropoff' ? 'Pickup Time' : 'Arrival Time';
+      lines.push(`Airport: ${airportName}`);
+      lines.push(`${dateLabel}: ${payload.rentalDate} · ${timeLabel}: ${payload.pickupTime}`);
+      if (airportDir === 'round_trip' && payload.returnDate) {
+        lines.push(`Return: ${payload.returnDate} · ${payload.returnTime || '-'}`);
+      }
+      if (cleanFlight) lines.push(`Flight No.: ${cleanFlight}`);
+      lines.push(
+        `Passengers: ${payload.passengerCount} · Luggage: ${payload.luggageCount ?? 0} bag(s)`,
+      );
+      if (airportDir === 'pickup') {
+        lines.push(`Pickup: ${airportName}`);
+        lines.push(`Drop-off: ${cleanAddress}`);
+      } else if (airportDir === 'dropoff') {
+        lines.push(`Pickup: ${cleanAddress}`);
+        lines.push(`Drop-off: ${airportName}`);
+      } else {
+        lines.push(`Route: ${airportName} <-> ${cleanAddress}`);
+      }
+      lines.push(`Rate: ${cost.baseLabel}`);
+      if (cost.locationFeeInfo.totalFee > 0) {
+        lines.push(`Kota Batu Area Fee: ${formatFeeRupiah(cost.locationFeeInfo.totalFee, 'en')}`);
+      }
+    } else {
+      lines.push(
+        `Schedule: ${payload.rentalDate} · ${payload.pickupTime} (${payload.durationDays} day(s))`,
+      );
+      lines.push(`Passengers: ${payload.passengerCount}`);
+      if (cleanDest) lines.push(`Destination: ${cleanDest}`);
+      lines.push(
+        `Pickup: ${cost.locationFeeInfo.pickupLabel}${cleanAddress ? ` — ${cleanAddress}` : ''}`,
+      );
+      lines.push(
+        `Drop-off: ${cost.locationFeeInfo.dropoffLabel}${cleanDropoffAddress ? ` — ${cleanDropoffAddress}` : ''}`,
+      );
+      lines.push(`Estimated Rate: ${cost.totalLabel}`);
+      if (cost.locationFeeInfo.totalFee > 0) {
+        lines.push(
+          `Area Fee Breakdown: Pickup ${cost.pickupFeeLabel} / Drop-off ${cost.dropoffFeeLabel}`,
+        );
+      } else if (
+        payload.pickupArea === 'malang_kota' &&
+        payload.dropoffArea === 'malang_kota'
+      ) {
+        lines.push('Area Fee (Malang Kota): Rp 0');
+      }
     }
 
-    lines.push(
-      `Additional Notes: ${notesText}`,
-      '',
-      'All Sahabat Holiday vehicles come with professional driver services. Self-drive rentals are not available.',
-      'Please note: Selected location photos cannot be sent automatically via link—I will attach them manually in this chat.',
-    );
+    if (cost.locationFeeInfo.requiresConfirmation && !isAirport) {
+      lines.push('Note: Additional charges require WhatsApp confirmation.');
+    }
+    if (hasPickupPin) {
+      lines.push(`Optional Map Pin: ${buildGoogleMapsUrl(payload.pickupLat!, payload.pickupLng!)}`);
+    }
+    if (hasDropoffPin) {
+      lines.push(
+        `Optional Drop-off Pin: ${buildGoogleMapsUrl(payload.dropoffLat!, payload.dropoffLng!)}`,
+      );
+    }
+    if (payload.pickupPhotoName) {
+      lines.push(`Location Photo (will attach manually): ${payload.pickupPhotoName}`);
+    }
+    if (cleanNotes) lines.push(`Notes: ${cleanNotes}`);
 
+    lines.push(
+      '',
+      `Name: ${payload.customerName}`,
+      `WhatsApp: ${payload.customerPhone}`,
+      '',
+      'Please confirm availability and final price. (Booking is not confirmed until your team replies.)',
+    );
     return lines.join('\n');
   }
 
-  const pickupPhotoText = payload.pickupPhotoName
-    ? `File dipilih (akan dilampirkan manual di WhatsApp): ${payload.pickupPhotoName}`
-    : 'Belum dipilih';
-  const dropoffPhotoText = payload.dropoffPhotoName
-    ? `File dipilih (akan dilampirkan manual di WhatsApp): ${payload.dropoffPhotoName}`
-    : 'Belum dipilih';
-
+  // Indonesian concise structured message
   const lines = [
-    'Halo Sahabat Holiday, saya ingin memesan kendaraan dengan sopir profesional.',
+    'Halo Sahabat Holiday, saya ingin memesan kendaraan dengan sopir.',
     '',
-    `Nama: ${payload.customerName}`,
-    `Nomor WhatsApp: ${payload.customerPhone}`,
-    `Kendaraan: ${payload.vehicleName}`,
-    `Tanggal Rental: ${payload.rentalDate}`,
-    `Jam Penjemputan: ${payload.pickupTime}`,
-    `Durasi Rental: ${payload.durationDays} Hari`,
-    `Jumlah Penumpang: ${payload.passengerCount} Orang`,
-    `Tujuan Perjalanan: ${payload.destination}`,
-    '',
-    `Wilayah Penjemputan: ${cost.locationFeeInfo.pickupLabel}`,
-    `Alamat Penjemputan: ${payload.pickupAddress}`,
-    `Titik GPS Penjemputan: ${payload.pickupLat.toFixed(5)}, ${payload.pickupLng.toFixed(5)} (${pickupMapLink})`,
-    `Lampiran Foto Jemput: ${pickupPhotoText}`,
-    '',
-    `Wilayah Pengantaran: ${cost.locationFeeInfo.dropoffLabel}`,
-    `Alamat Pengantaran: ${payload.dropoffAddress}`,
-    `Titik GPS Pengantaran: ${payload.dropoffLat.toFixed(5)}, ${payload.dropoffLng.toFixed(5)} (${dropoffMapLink})`,
-    `Lampiran Foto Antar: ${dropoffPhotoText}`,
-    `Rute Google Maps: ${directionsLink}`,
-    '',
-    `Estimasi Sewa Kendaraan (${payload.durationDays} hari): ${cost.baseLabel}`,
-    `Biaya Jemput Wilayah: ${cost.pickupFeeLabel}`,
-    `Biaya Antar Wilayah: ${cost.dropoffFeeLabel}`,
-    `Total Estimasi: ${cost.totalLabel}`,
+    `Layanan: ${serviceLabel}`,
+    `Kendaraan: ${payload.vehicleName} (dengan sopir)`,
   ];
 
-  if (cost.locationFeeInfo.requiresConfirmation) {
-    lines.push('Catatan Wilayah: Biaya tambahan memerlukan konfirmasi melalui WhatsApp.');
+  if (isAirport) {
+    const dateLabel = airportDir === 'dropoff' ? 'Tanggal Jemput' : 'Tanggal Kedatangan';
+    const timeLabel = airportDir === 'dropoff' ? 'Jam Jemput' : 'Jam Kedatangan';
+    lines.push(`Bandara: ${airportName}`);
+    lines.push(`${dateLabel}: ${payload.rentalDate} · ${timeLabel}: ${payload.pickupTime}`);
+    if (airportDir === 'round_trip' && payload.returnDate) {
+      lines.push(`Jadwal Pulang: ${payload.returnDate} · ${payload.returnTime || '-'}`);
+    }
+    if (cleanFlight) lines.push(`No. Penerbangan: ${cleanFlight}`);
+    lines.push(
+      `Penumpang: ${payload.passengerCount} orang · Koper: ${payload.luggageCount ?? 0} buah`,
+    );
+    if (airportDir === 'pickup') {
+      lines.push(`Jemput: ${airportName}`);
+      lines.push(`Antar: ${cleanAddress}`);
+    } else if (airportDir === 'dropoff') {
+      lines.push(`Jemput: ${cleanAddress}`);
+      lines.push(`Antar: ${airportName}`);
+    } else {
+      lines.push(`Rute: ${airportName} <-> ${cleanAddress}`);
+    }
+    lines.push(`Tarif: ${cost.baseLabel}`);
+    if (cost.locationFeeInfo.totalFee > 0) {
+      lines.push(`Biaya Wilayah Kota Batu: ${formatFeeRupiah(cost.locationFeeInfo.totalFee, 'id')}`);
+    }
+  } else {
+    lines.push(
+      `Jadwal: ${payload.rentalDate} · ${payload.pickupTime} (${payload.durationDays} hari)`,
+    );
+    lines.push(`Penumpang: ${payload.passengerCount} orang`);
+    if (cleanDest) lines.push(`Tujuan: ${cleanDest}`);
+    lines.push(
+      `Jemput: ${cost.locationFeeInfo.pickupLabel}${cleanAddress ? ` — ${cleanAddress}` : ''}`,
+    );
+    lines.push(
+      `Antar: ${cost.locationFeeInfo.dropoffLabel}${cleanDropoffAddress ? ` — ${cleanDropoffAddress}` : ''}`,
+    );
+    lines.push(`Estimasi Tarif: ${cost.totalLabel}`);
+    if (cost.locationFeeInfo.totalFee > 0) {
+      lines.push(`Rincian Biaya Wilayah: Jemput ${cost.pickupFeeLabel} / Antar ${cost.dropoffFeeLabel}`);
+    } else if (
+      payload.pickupArea === 'malang_kota' &&
+      payload.dropoffArea === 'malang_kota'
+    ) {
+      lines.push('Biaya Wilayah (Malang Kota): Rp 0');
+    }
   }
 
-  lines.push(
-    `Catatan Tambahan: ${notesText}`,
-    '',
-    'Seluruh armada Sahabat Holiday tersedia dengan layanan sopir profesional. Tidak tersedia layanan lepas kunci.',
-    'Catatan Lampiran: Foto lokasi tidak terkirim otomatis melalui tautan—akan saya lampirkan secara manual di ruang chat ini.',
-  );
+  if (cost.locationFeeInfo.requiresConfirmation && !isAirport) {
+    lines.push('Catatan Wilayah: Biaya tambahan memerlukan konfirmasi melalui WhatsApp.');
+  }
+  if (hasPickupPin) {
+    lines.push(`Pin Peta (Opsional): ${buildGoogleMapsUrl(payload.pickupLat!, payload.pickupLng!)}`);
+  }
+  if (hasDropoffPin) {
+    lines.push(
+      `Pin Antar (Opsional): ${buildGoogleMapsUrl(payload.dropoffLat!, payload.dropoffLng!)}`,
+    );
+  }
+  if (payload.pickupPhotoName) {
+    lines.push(`Foto Lokasi (akan dilampirkan manual): ${payload.pickupPhotoName}`);
+  }
+  if (cleanNotes) lines.push(`Catatan: ${cleanNotes}`);
 
+  lines.push(
+    '',
+    `Nama: ${payload.customerName}`,
+    `No. WhatsApp: ${payload.customerPhone}`,
+    '',
+    'Mohon konfirmasi ketersediaan unit dan total biaya. (Pemesanan belum terkonfirmasi sebelum admin membalas.)',
+  );
   return lines.join('\n');
 }
 

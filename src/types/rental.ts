@@ -5,13 +5,28 @@ export type VehicleSlug =
   | 'avanza'
   | 'innova-reborn'
   | 'innova-zenix'
-  | 'hiace-commuter';
+  | 'hiace-commuter'
+  | 'alphard'
+  | 'fortuner';
 
-export type VehicleGroup = 'mpv' | 'van';
+export type VehicleGroup = 'mpv' | 'van' | 'suv';
 
-export type PriceDisplayMode = 'starting_estimate' | 'call_me';
+export type VehicleStatus = 'available' | 'coming_soon';
 
-export type PickupDropoffArea = 'malang_kota' | 'kota_batu' | 'outside';
+export type PriceDisplayMode = 'starting_estimate' | 'call_me' | 'coming_soon';
+
+export type TripServiceType = 'daily_rental' | 'airport_transfer' | 'tour_trip';
+
+export type AirportTransferDirection = 'pickup' | 'dropoff' | 'round_trip';
+
+export type AirportId = 'airport_mlg' | 'airport_sub';
+
+export type PickupDropoffArea =
+  | 'malang_kota'
+  | 'kota_batu'
+  | 'airport_mlg'
+  | 'airport_sub'
+  | 'outside';
 
 export interface LocalizedText {
   id: string;
@@ -22,6 +37,8 @@ export interface VehicleGalleryItem {
   id: string;
   kind: 'exterior_side' | 'exterior_threequarter' | 'cabin_blueprint';
   imageUrl?: string;
+  imageWidth?: number;
+  imageHeight?: number;
   alt: LocalizedText;
   caption: LocalizedText;
 }
@@ -39,15 +56,20 @@ export interface FleetVehicle {
   heroTitlePrimary: string;
   heroTitleSecondary: string;
   group: VehicleGroup;
+  status: VehicleStatus;
   categoryLabel: LocalizedText;
   tagline: LocalizedText;
   description: LocalizedText;
+  preparationNotice?: LocalizedText;
   sideImage: string;
+  sideImageWidth: number;
+  sideImageHeight: number;
   sideImageAlt: LocalizedText;
   gallery: VehicleGalleryItem[];
+  specsVerified: boolean;
   specs: {
     passengers: string;
-    passengersMax: number;
+    passengersMax: number | null;
     transmission: LocalizedText;
     airConditioning: LocalizedText;
     luggage: LocalizedText;
@@ -55,7 +77,7 @@ export interface FleetVehicle {
     fuelType: LocalizedText;
     driverIncluded: true;
   };
-  cabinLayout: {
+  cabinLayout?: {
     rows: CabinSeatRow[];
     luggageNote: LocalizedText;
   };
@@ -85,12 +107,11 @@ export interface DestinationItem {
   description: LocalizedText;
 }
 
-export interface TestimonialRecord {
+export interface ServiceStandardItem {
   id: string;
-  customerName: string;
-  role: LocalizedText;
-  vehicleUsed: string;
-  quote: LocalizedText;
+  number: string;
+  title: LocalizedText;
+  description: LocalizedText;
 }
 
 export interface AppRoute {

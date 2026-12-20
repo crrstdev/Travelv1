@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { createServer as createViteServer } from 'vite';
+import { isKnownPublicPath } from './src/utils/bookingLogic';
 
 const MIME_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -31,6 +32,15 @@ function applySecurityHeaders(res: http.ServerResponse): void {
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
 }
 
+function injectGoogleVerification(html: string): string {
+  const token = (process.env.GOOGLE_SITE_VERIFICATION || '').trim();
+  const safeToken = /^[A-Za-z0-9_-]{8,128}$/.test(token) ? token : '';
+  const metaTag = safeToken
+    ? `<meta name="google-site-verification" content="${safeToken}" />`
+    : '';
+  return html.replace('<!--GOOGLE_SITE_VERIFICATION_META-->', metaTag);
+}
+
 function serveStaticDist(
   req: http.IncomingMessage,
   res: http.ServerResponse,
@@ -58,6 +68,7 @@ function serveStaticDist(
 
   let fileToServe = candidatePath;
   const hasFileExt = path.extname(relativePath) !== '';
+  let isSpaFallback = false;
 
   if (!fs.existsSync(fileToServe) || fs.statSync(fileToServe).isDirectory()) {
     if (hasFileExt) {
@@ -66,6 +77,7 @@ function serveStaticDist(
       return;
     }
     fileToServe = path.resolve(distDir, 'index.html');
+    isSpaFallback = true;
   }
 
   if (!fs.existsSync(fileToServe)) {
@@ -75,12 +87,22 @@ function serveStaticDist(
   }
 
   const ext = path.extname(fileToServe).toLowerCase();
-  res.statusCode = 200;
+  if (isSpaFallback && !isKnownPublicPath(decodedPath)) {
+    res.statusCode = 404;
+  } else {
+    res.statusCode = 200;
+  }
+
   res.setHeader('Content-Type', MIME_TYPES[ext] || 'application/octet-stream');
+  if (ext === '.html') {
+    res.setHeader('Cache-Control', 'no-cache');
+    const rawHtml = fs.readFileSync(fileToServe, 'utf-8');
+    res.end(injectGoogleVerification(rawHtml));
+    return;
+  }
+
   if (ext === '.webp' || ext === '.avif' || ext === '.jpg' || ext === '.png' || ext === '.woff2') {
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-  } else if (ext === '.html') {
-    res.setHeader('Cache-Control', 'no-cache');
   }
   fs.createReadStream(fileToServe).pipe(res);
 }

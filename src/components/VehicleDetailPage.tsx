@@ -4,6 +4,8 @@ import {
   Briefcase,
   Check,
   ChevronRight,
+  Clock,
+  Info,
   MessageCircle,
   ShieldCheck,
   Snowflake,
@@ -11,7 +13,12 @@ import {
 } from 'lucide-react';
 import { TRANSLATIONS } from '../i18n/translations';
 import type { FleetVehicle, Locale } from '../types/rental';
-import { formatVehicleRateLabel } from '../utils/bookingLogic';
+import {
+  buildAppRoute,
+  formatVehicleRateLabel,
+  isVehicleComingSoon,
+} from '../utils/bookingLogic';
+import { VehiclePicture } from './VehiclePicture';
 
 interface VehicleDetailPageProps {
   locale: Locale;
@@ -41,44 +48,60 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
   const activeMedia =
     vehicle.gallery.find((item) => item.id === activeGalleryId) || vehicle.gallery[0];
   const otherVehicles = allVehicles.filter((v) => v.slug !== vehicle.slug);
-  const rateDisplay = formatVehicleRateLabel(vehicle.pricing, locale);
+  const isComingSoon = isVehicleComingSoon(vehicle);
+  const rateDisplay = formatVehicleRateLabel(vehicle.pricing, locale, vehicle.status);
+  const homeHref = buildAppRoute(locale, 'home');
+  const fleetHref = buildAppRoute(locale, 'fleet');
 
   return (
-    <article className="bg-white pt-20 lg:pt-24">
-      {/* Breadcrumb Bar */}
+    <article
+      className="bg-white pt-20 lg:pt-24"
+      data-vehicle-detail-slug={vehicle.slug}
+      data-vehicle-status={vehicle.status}
+    >
+      {/* Breadcrumb Bar (Semantic crawlable internal links) */}
       <div className="bg-[#F4F6F7] border-b border-[#C9D0D5]/70">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <nav
             aria-label="Breadcrumb"
             className="flex items-center gap-2 text-[12px] text-[#303840]"
           >
-            <button
-              type="button"
-              onClick={onBackToFleet}
-              className="hover:text-[#15191D] cursor-pointer"
+            <a
+              href={homeHref}
+              onClick={(e) => {
+                e.preventDefault();
+                onBackToFleet();
+              }}
+              className="hover:text-[#15191D]"
             >
               {dict.detailBreadcrumbHome}
-            </button>
+            </a>
             <ChevronRight className="w-3.5 h-3.5 text-[#A5B2BB]" />
-            <button
-              type="button"
-              onClick={onBackToFleet}
-              className="hover:text-[#15191D] cursor-pointer"
+            <a
+              href={fleetHref}
+              onClick={(e) => {
+                e.preventDefault();
+                onBackToFleet();
+              }}
+              className="hover:text-[#15191D]"
             >
               {dict.detailBreadcrumbFleet}
-            </button>
+            </a>
             <ChevronRight className="w-3.5 h-3.5 text-[#A5B2BB]" />
             <span className="text-[#15191D] font-medium">{vehicle.name}</span>
           </nav>
 
-          <button
-            type="button"
-            onClick={onBackToFleet}
-            className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.12em] uppercase text-[#303840] hover:text-[#15191D] cursor-pointer"
+          <a
+            href={fleetHref}
+            onClick={(e) => {
+              e.preventDefault();
+              onBackToFleet();
+            }}
+            className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.12em] uppercase text-[#303840] hover:text-[#15191D]"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>{dict.backToFleet}</span>
-          </button>
+          </a>
         </div>
       </div>
 
@@ -92,8 +115,14 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
         <div className="relative max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           {/* Active Gallery Frame */}
           <div className="lg:col-span-8 flex flex-col gap-4">
-            <div className="relative aspect-[16/9] bg-gradient-to-br from-[#DCE1E5] via-[#C9D0D5] to-[#B7C1C8] border border-white/40 overflow-hidden flex items-center justify-center p-6 sm:p-10">
-              {activeMedia.kind === 'cabin_blueprint' ? (
+            <div className="relative aspect-[16/9] bg-gradient-to-br from-[#DCE1E5] via-[#C9D0D5] to-[#B7C1C8] border border-white/40 overflow-hidden flex items-center justify-center">
+              {isComingSoon && (
+                <span className="absolute top-4 left-4 z-20 inline-flex items-center px-3.5 py-1.5 bg-[#15191D] text-white border border-white/25 text-[10px] font-semibold tracking-[0.22em] uppercase">
+                  {dict.comingSoonBadge}
+                </span>
+              )}
+
+              {activeMedia.kind === 'cabin_blueprint' && vehicle.cabinLayout ? (
                 <div className="w-full h-full flex flex-col justify-center bg-[#15191D] text-white p-6 sm:p-10">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
                     <div>
@@ -162,12 +191,29 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                   </p>
                 </div>
               ) : (
-                <img
-                  src={activeMedia.imageUrl}
-                  alt={activeMedia.alt[locale]}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-contain drop-shadow-[0_22px_28px_rgba(21,25,29,0.3)]"
-                />
+                activeMedia.imageUrl && (
+                  <div
+                    className={
+                      activeMedia.kind === 'exterior_threequarter' && isComingSoon
+                        ? 'w-full h-full'
+                        : 'w-full h-full p-6 sm:p-10 flex items-center justify-center'
+                    }
+                  >
+                    <VehiclePicture
+                      src={activeMedia.imageUrl}
+                      alt={activeMedia.alt[locale]}
+                      width={activeMedia.imageWidth}
+                      height={activeMedia.imageHeight}
+                      loading="eager"
+                      fetchPriority="high"
+                      className={
+                        activeMedia.kind === 'exterior_threequarter' && isComingSoon
+                          ? 'w-full h-full object-cover'
+                          : 'w-full h-full object-contain drop-shadow-[0_22px_28px_rgba(21,25,29,0.3)]'
+                      }
+                    />
+                  </div>
+                )
               )}
             </div>
 
@@ -199,11 +245,18 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
             </div>
           </div>
 
-          {/* Vehicle Hero Info Panel (Guaranteed full contrast on solid #303840) */}
+          {/* Vehicle Hero Info Panel (Solid #303840 for high contrast) */}
           <div className="lg:col-span-4 bg-[#303840] text-white p-6 sm:p-8 lg:p-8">
-            <p className="text-[11px] font-mono-num tracking-[0.18em] uppercase text-[#C9D0D5]">
-              {vehicle.orderNumber} · {vehicle.categoryLabel[locale]}
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[11px] font-mono-num tracking-[0.18em] uppercase text-[#C9D0D5]">
+                {vehicle.orderNumber} · {vehicle.categoryLabel[locale]}
+              </p>
+              {isComingSoon && (
+                <span className="inline-flex items-center px-2.5 py-0.5 bg-[#15191D] text-white border border-white/30 text-[10px] font-semibold tracking-[0.2em] uppercase">
+                  {dict.comingSoonBadge}
+                </span>
+              )}
+            </div>
             <h1 className="font-display text-[clamp(2rem,3.4vw,3.1rem)] font-light leading-[1.05] tracking-[-0.01em] mt-2 text-white">
               {vehicle.name}
             </h1>
@@ -212,42 +265,49 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
             </p>
 
             {/* Quick Key Specs */}
-            <div className="mt-6 grid grid-cols-3 gap-4 border-y border-white/15 py-4">
-              <div>
-                <Users className="w-4 h-4 text-[#C9D0D5] mb-1" />
-                <p className="font-mono-num text-[14px] font-semibold text-white">
-                  {vehicle.specs.passengers}
-                </p>
-                <p className="text-[10px] uppercase tracking-[0.1em] text-[#C9D0D5]/80">
-                  {dict.passengersUnit}
-                </p>
+            {!isComingSoon ? (
+              <div className="mt-6 grid grid-cols-3 gap-4 border-y border-white/15 py-4">
+                <div>
+                  <Users className="w-4 h-4 text-[#C9D0D5] mb-1" />
+                  <p className="font-mono-num text-[14px] font-semibold text-white">
+                    {vehicle.specs.passengers}
+                  </p>
+                  <p className="text-[10px] uppercase tracking-[0.1em] text-[#C9D0D5]/80">
+                    {dict.passengersUnit}
+                  </p>
+                </div>
+                <div>
+                  <Briefcase className="w-4 h-4 text-[#C9D0D5] mb-1" />
+                  <p className="font-mono-num text-[13px] font-semibold text-white">
+                    {vehicle.specs.luggage[locale].split(' ')[0]}
+                  </p>
+                  <p className="text-[10px] uppercase tracking-[0.1em] text-[#C9D0D5]/80">
+                    {dict.specLuggage.split(' ')[0]}
+                  </p>
+                </div>
+                <div>
+                  <Snowflake className="w-4 h-4 text-[#C9D0D5] mb-1" />
+                  <p className="font-mono-num text-[13px] font-semibold text-white">
+                    {vehicle.specs.year}
+                  </p>
+                  <p className="text-[10px] uppercase tracking-[0.1em] text-[#C9D0D5]/80">
+                    {dict.specYear}
+                  </p>
+                </div>
               </div>
-              <div>
-                <Briefcase className="w-4 h-4 text-[#C9D0D5] mb-1" />
-                <p className="font-mono-num text-[13px] font-semibold text-white">
-                  {vehicle.specs.luggage[locale].split(' ')[0]}
-                </p>
-                <p className="text-[10px] uppercase tracking-[0.1em] text-[#C9D0D5]/80">
-                  {dict.specLuggage.split(' ')[0]}
-                </p>
+            ) : (
+              <div className="mt-6 p-4 bg-[#15191D]/65 border border-white/15 text-[12px] leading-relaxed text-[#E5EAEE] flex items-start gap-2.5">
+                <Info className="w-4 h-4 text-[#C9D0D5] shrink-0 mt-0.5" />
+                <span>{vehicle.preparationNotice?.[locale] || dict.comingSoonSpecsNote}</span>
               </div>
-              <div>
-                <Snowflake className="w-4 h-4 text-[#C9D0D5] mb-1" />
-                <p className="font-mono-num text-[13px] font-semibold text-white">
-                  {vehicle.specs.year}
-                </p>
-                <p className="text-[10px] uppercase tracking-[0.1em] text-[#C9D0D5]/80">
-                  {dict.specYear}
-                </p>
-              </div>
-            </div>
+            )}
 
-            {/* Pricing + CTA */}
+            {/* Status / Pricing + CTA */}
             <div className="mt-6">
               <p className="text-[11px] uppercase tracking-[0.14em] text-[#C9D0D5]/80">
-                {dict.pricingTitle}
+                {isComingSoon ? dict.specStatus : dict.pricingTitle}
               </p>
-              <p className="font-mono-num text-[24px] font-semibold text-white mt-1">
+              <p className="font-mono-num text-[22px] font-semibold text-white mt-1 uppercase tracking-[0.04em]">
                 {rateDisplay}
               </p>
               <p className="text-[12px] text-[#C9D0D5] mt-2 leading-relaxed">
@@ -255,14 +315,26 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onBookVehicle(vehicle)}
-              className="mt-6 w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 bg-white hover:bg-[#E7ECEF] text-[#15191D] text-[12px] font-semibold tracking-[0.12em] uppercase transition-colors cursor-pointer"
-            >
-              <MessageCircle className="w-4 h-4" />
-              <span>{dict.bookVehicleCta}</span>
-            </button>
+            {isComingSoon ? (
+              <button
+                type="button"
+                disabled
+                aria-disabled="true"
+                className="mt-6 w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 bg-[#15191D]/65 text-[#C9D0D5] border border-white/20 text-[12px] font-semibold tracking-[0.12em] uppercase cursor-not-allowed"
+              >
+                <Clock className="w-4 h-4" />
+                <span>{dict.comingSoonDisabledCta}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onBookVehicle(vehicle)}
+                className="mt-6 w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 bg-white hover:bg-[#E7ECEF] text-[#15191D] text-[12px] font-semibold tracking-[0.12em] uppercase transition-colors cursor-pointer"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>{dict.bookVehicleCta}</span>
+              </button>
+            )}
           </div>
         </div>
       </section>
@@ -277,12 +349,26 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
             </h2>
             <dl className="divide-y divide-[#C9D0D5]">
               {[
-                { label: dict.specPassengerCap, value: `${vehicle.specs.passengers} ${dict.passengersUnit}` },
+                {
+                  label: dict.specStatus,
+                  value: isComingSoon
+                    ? dict.specStatusComingSoon
+                    : dict.specStatusAvailable,
+                },
+                {
+                  label: dict.specPassengerCap,
+                  value: vehicle.specsVerified
+                    ? `${vehicle.specs.passengers} ${dict.passengersUnit}`
+                    : vehicle.specs.transmission[locale],
+                },
                 { label: dict.specTransmission, value: vehicle.specs.transmission[locale] },
                 { label: dict.specAirCon, value: vehicle.specs.airConditioning[locale] },
                 { label: dict.specLuggage, value: vehicle.specs.luggage[locale] },
                 { label: dict.specFuel, value: vehicle.specs.fuelType[locale] },
-                { label: dict.specYear, value: vehicle.specs.year },
+                {
+                  label: dict.specYear,
+                  value: vehicle.specsVerified ? vehicle.specs.year : vehicle.specs.transmission[locale],
+                },
                 { label: dict.specServiceMode, value: dict.specServiceModeValue },
               ].map((row) => (
                 <div
@@ -325,7 +411,9 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                     {driverStatement}
                   </p>
                   <p className="text-[12px] text-[#A5B2BB] mt-2 leading-relaxed">
-                    {dict.pricingDisclaimer}
+                    {isComingSoon
+                      ? dict.comingSoonSpecsNote
+                      : dict.pricingDisclaimer}
                   </p>
                 </div>
               </div>
@@ -333,39 +421,52 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
           </div>
         </div>
 
-        {/* Other Fleet Models */}
+        {/* Internal Links to All Other Vehicles (SEO-friendly <a> tags) */}
         <div className="mt-20 pt-12 border-t border-[#C9D0D5]">
           <h2 className="font-display text-[24px] font-light text-[#15191D] mb-8">
             {dict.otherFleetTitle}
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {otherVehicles.map((item) => (
-              <button
-                key={item.slug}
-                type="button"
-                onClick={() => onSelectVehicle(item)}
-                className="group text-left border-b border-[#C9D0D5] pb-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15191D]"
-              >
-                <div className="aspect-[16/10] bg-[#DFE4E8] p-3 flex items-center justify-center overflow-hidden">
-                  <img
-                    src={item.sideImage}
-                    alt={item.sideImageAlt[locale]}
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
-                  />
-                </div>
-                <p className="mt-3 text-[11px] uppercase tracking-[0.1em] text-[#303840]/80">
-                  {item.categoryLabel[locale]}
-                </p>
-                <p className="font-display text-[18px] font-medium text-[#15191D] mt-0.5">
-                  {item.name}
-                </p>
-                <p className="font-mono-num text-[12px] text-[#303840] mt-1">
-                  {formatVehicleRateLabel(item.pricing, locale)}
-                </p>
-              </button>
-            ))}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {otherVehicles.map((item) => {
+              const itemSoon = isVehicleComingSoon(item);
+              const href = buildAppRoute(locale, 'vehicle', item.slug);
+              return (
+                <a
+                  key={item.slug}
+                  href={href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onSelectVehicle(item);
+                  }}
+                  className="group block text-left border-b border-[#C9D0D5] pb-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15191D]"
+                >
+                  <div className="relative aspect-[16/10] bg-[#DFE4E8] p-3 flex items-center justify-center overflow-hidden">
+                    {itemSoon && (
+                      <span className="absolute top-3 right-3 z-10 inline-flex items-center px-2.5 py-0.5 bg-[#15191D] text-white border border-white/25 text-[9px] font-semibold tracking-[0.18em] uppercase">
+                        {dict.comingSoonBadge}
+                      </span>
+                    )}
+                    <VehiclePicture
+                      src={item.sideImage}
+                      alt={item.sideImageAlt[locale]}
+                      width={item.sideImageWidth}
+                      height={item.sideImageHeight}
+                      loading="lazy"
+                      className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                  <p className="mt-3 text-[11px] uppercase tracking-[0.1em] text-[#303840]/80">
+                    {item.categoryLabel[locale]}
+                  </p>
+                  <p className="font-display text-[18px] font-medium text-[#15191D] mt-0.5">
+                    {item.name}
+                  </p>
+                  <p className="font-mono-num text-[12px] text-[#303840] mt-1 uppercase tracking-[0.04em]">
+                    {formatVehicleRateLabel(item.pricing, locale, item.status)}
+                  </p>
+                </a>
+              );
+            })}
           </div>
         </div>
       </section>

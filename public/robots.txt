@@ -6,4 +6,3 @@ Allow: /id/armada/
 Allow: /en/fleet/
 
 Sitemap: https://sahabatholiday.com/sitemap.xml
-Host: https://sahabatholiday.com

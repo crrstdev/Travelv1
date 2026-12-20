@@ -10,7 +10,7 @@ import { VehicleDetailPage } from './components/VehicleDetailPage';
 import { FLEET_VEHICLES } from './data/fleetData';
 import { TRANSLATIONS } from './i18n/translations';
 import type { AppRoute, FleetVehicle, Locale, VehicleSlug } from './types/rental';
-import { buildAppRoute, parseAppRoute } from './utils/bookingLogic';
+import { buildAppRoute, isVehicleComingSoon, parseAppRoute } from './utils/bookingLogic';
 import { applySeoMetadata } from './utils/seo';
 
 const LANG_STORAGE_KEY = 'sahabat_holiday_lang';
@@ -115,11 +115,17 @@ export default function App() {
 
   const handleOpenVehicleDetail = (vehicle: FleetVehicle) => {
     setHeroSlug(vehicle.slug);
-    setBookingSlug(vehicle.slug);
+    if (!isVehicleComingSoon(vehicle)) {
+      setBookingSlug(vehicle.slug);
+    }
     navigate({ lang: route.lang, view: 'vehicle', vehicleSlug: vehicle.slug });
   };
 
   const handleBookVehicle = (vehicle: FleetVehicle) => {
+    if (isVehicleComingSoon(vehicle)) {
+      handleOpenVehicleDetail(vehicle);
+      return;
+    }
     setBookingSlug(vehicle.slug);
     navigate({ lang: route.lang, view: 'home', vehicleSlug: null }, 'booking');
   };

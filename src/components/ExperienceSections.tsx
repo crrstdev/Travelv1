@@ -1,8 +1,9 @@
 import React from 'react';
-import { MapPin, Quote, ShieldCheck } from 'lucide-react';
-import { DESTINATIONS, HERO_ROAD_IMAGE, TESTIMONIALS } from '../data/fleetData';
+import { MapPin, ShieldCheck } from 'lucide-react';
+import { DESTINATIONS, HERO_ROAD_IMAGE, SERVICE_STANDARDS } from '../data/fleetData';
 import { TRANSLATIONS } from '../i18n/translations';
 import type { Locale } from '../types/rental';
+import { VehiclePicture } from './VehiclePicture';
 
 interface ExperienceSectionsProps {
   locale: Locale;
@@ -116,15 +117,16 @@ export const ExperienceSections: React.FC<ExperienceSectionsProps> = ({ locale }
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
             {/* Editorial Mountain Route Image */}
             <div className="lg:col-span-5 relative min-h-[340px] overflow-hidden bg-[#303840]">
-              <img
+              <VehiclePicture
                 src={HERO_ROAD_IMAGE}
                 alt={
                   locale === 'id'
                     ? 'Jalur wisata pegunungan Malang, Kota Batu, dan Bromo Jawa Timur'
                     : 'Mountain touring road connecting Malang, Batu, and Mount Bromo East Java'
                 }
+                width={896}
+                height={1200}
                 loading="lazy"
-                referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#15191D]/88 via-[#15191D]/30 to-transparent" />
@@ -179,42 +181,37 @@ export const ExperienceSections: React.FC<ExperienceSectionsProps> = ({ locale }
         </div>
       </section>
 
-      {/* Customer Testimonials */}
+      {/* Factual Service Standards (No fabricated reviews) */}
       <section className="bg-[#C9D0D5]/35 py-20 lg:py-24 border-b border-[#C9D0D5]">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14">
           <div className="max-w-2xl mb-12">
             <p className="text-[11px] font-medium tracking-[0.2em] uppercase text-[#303840] mb-3">
-              {dict.testimonials.kicker}
+              {dict.standards.kicker}
             </p>
             <h2 className="font-display text-[clamp(1.8rem,3vw,2.6rem)] font-light text-[#15191D]">
-              {dict.testimonials.title}
+              {dict.standards.title}
             </h2>
             <p className="mt-3 text-[14px] text-[#303840]/85">
-              {dict.testimonials.subtitle}
+              {dict.standards.subtitle}
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {TESTIMONIALS.map((item) => (
-              <blockquote
+            {SERVICE_STANDARDS.map((item) => (
+              <div
                 key={item.id}
-                className="bg-white p-7 border border-[#C9D0D5]/80 flex flex-col justify-between"
+                className="bg-white p-7 border border-[#C9D0D5]/80 flex flex-col"
               >
-                <div>
-                  <Quote className="w-5 h-5 text-[#A5B2BB] mb-4" />
-                  <p className="text-[14px] leading-relaxed text-[#303840]">
-                    {item.quote[locale]}
-                  </p>
-                </div>
-                <footer className="mt-6 pt-4 border-t border-[#C9D0D5]/60">
-                  <p className="font-display text-[16px] font-semibold text-[#15191D]">
-                    {item.customerName}
-                  </p>
-                  <p className="text-[12px] text-[#303840]/80 mt-0.5">
-                    {item.role[locale]} · {item.vehicleUsed}
-                  </p>
-                </footer>
-              </blockquote>
+                <span className="font-mono-num text-[12px] tracking-[0.16em] text-[#303840]/70 mb-3">
+                  {item.number}
+                </span>
+                <h3 className="font-display text-[20px] font-medium text-[#15191D]">
+                  {item.title[locale]}
+                </h3>
+                <p className="mt-2.5 text-[14px] leading-relaxed text-[#303840]">
+                  {item.description[locale]}
+                </p>
+              </div>
             ))}
           </div>
         </div>

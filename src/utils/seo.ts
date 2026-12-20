@@ -1,7 +1,7 @@
-import { SITE_CONFIG } from '../data/fleetData';
+import { FLEET_VEHICLES, SITE_CONFIG } from '../data/fleetData';
 import { TRANSLATIONS } from '../i18n/translations';
 import type { AppRoute, FleetVehicle } from '../types/rental';
-import { buildAppRoute } from './bookingLogic';
+import { buildAppRoute, isVehicleComingSoon } from './bookingLogic';
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string): void {
   let el = document.querySelector(`meta[${attr}="${key}"]`);
@@ -27,6 +27,69 @@ function upsertLink(rel: string, href: string, hreflang?: string): void {
     document.head.appendChild(el);
   }
   el.setAttribute('href', href);
+}
+
+export function buildVehicleJsonLd(
+  vehicle: FleetVehicle,
+  lang: 'id' | 'en',
+  canonicalUrl: string,
+): Record<string, unknown> {
+  const ogImage = `${SITE_CONFIG.canonicalOrigin}${vehicle.sideImage}`;
+  const isComingSoon = isVehicleComingSoon(vehicle);
+
+  const schema: Record<string, unknown> = {
+    '@type': 'Vehicle',
+    '@id': `${canonicalUrl}#vehicle`,
+    name: vehicle.name,
+    category: vehicle.categoryLabel[lang],
+    description: vehicle.description[lang],
+    image: ogImage,
+    url: canonicalUrl,
+    brand: {
+      '@type': 'Brand',
+      name: 'Toyota',
+    },
+  };
+
+  // Only include verified vehicle specs (never fabricate unverified specs for Coming Soon units)
+  if (vehicle.specsVerified) {
+    schema.modelDate = vehicle.specs.year;
+    if (vehicle.specs.passengersMax) {
+      schema.seatingCapacity = vehicle.specs.passengersMax;
+    }
+    schema.vehicleTransmission = vehicle.specs.transmission[lang];
+    schema.fuelType = vehicle.specs.fuelType[lang];
+  }
+
+  // Only attach Offer schema for active bookable vehicles; never emit fake price or InStock on Coming Soon units
+  if (!isComingSoon) {
+    if (vehicle.pricing.priceMode === 'starting_estimate' && vehicle.pricing.dailyRate > 0) {
+      schema.offers = {
+        '@type': 'Offer',
+        priceCurrency: 'IDR',
+        priceSpecification: {
+          '@type': 'PriceSpecification',
+          minPrice: vehicle.pricing.dailyRate,
+          priceCurrency: 'IDR',
+        },
+        url: canonicalUrl,
+        seller: {
+          '@id': `${SITE_CONFIG.canonicalOrigin}/#business`,
+        },
+      };
+    } else {
+      schema.offers = {
+        '@type': 'Offer',
+        priceCurrency: 'IDR',
+        url: canonicalUrl,
+        seller: {
+          '@id': `${SITE_CONFIG.canonicalOrigin}/#business`,
+        },
+      };
+    }
+  }
+
+  return schema;
 }
 
 export function applySeoMetadata(
@@ -65,11 +128,13 @@ export function applySeoMetadata(
   document.title = title;
   upsertMeta('name', 'description', description);
   upsertMeta('name', 'keywords', keywords);
+  upsertMeta('name', 'robots', 'index, follow');
 
   upsertMeta('property', 'og:title', title);
   upsertMeta('property', 'og:description', description);
   upsertMeta('property', 'og:url', canonicalUrl);
   upsertMeta('property', 'og:locale', lang === 'id' ? 'id_ID' : 'en_US');
+  upsertMeta('property', 'og:locale:alternate', lang === 'id' ? 'en_US' : 'id_ID');
   upsertMeta('property', 'og:image', ogImage);
 
   upsertMeta('name', 'twitter:title', title);
@@ -81,7 +146,7 @@ export function applySeoMetadata(
   upsertLink('alternate', enUrl, 'en');
   upsertLink('alternate', idUrl, 'x-default');
 
-  // Dynamic BreadcrumbList + Vehicle JSON-LD schema
+  // Dynamic BreadcrumbList + ItemList / Vehicle JSON-LD schema
   const existing = document.getElementById('sahabat-dynamic-schema');
   if (existing) existing.remove();
 
@@ -119,36 +184,21 @@ export function applySeoMetadata(
     },
   ];
 
-  if (view === 'vehicle' && vehicle) {
+  if (view === 'fleet') {
     graph.push({
-      '@type': 'Vehicle',
-      name: vehicle.name,
-      description: vehicle.description[lang],
-      image: ogImage,
-      brand: {
-        '@type': 'Brand',
-        name: 'Toyota',
-      },
-      modelDate: vehicle.specs.year,
-      seatingCapacity: vehicle.specs.passengersMax,
-      vehicleTransmission: vehicle.specs.transmission[lang],
-      fuelType: vehicle.specs.fuelType[lang],
-      offers:
-        vehicle.pricing.priceMode === 'starting_estimate' && vehicle.pricing.dailyRate > 0
-          ? {
-              '@type': 'Offer',
-              priceCurrency: 'IDR',
-              price: vehicle.pricing.dailyRate,
-              availability: 'https://schema.org/InStock',
-              url: canonicalUrl,
-            }
-          : {
-              '@type': 'Offer',
-              priceCurrency: 'IDR',
-              availability: 'https://schema.org/InStock',
-              url: canonicalUrl,
-            },
+      '@type': 'ItemList',
+      name: lang === 'id' ? 'Armada Sahabat Holiday' : 'Sahabat Holiday Fleet',
+      itemListElement: FLEET_VEHICLES.map((v, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: v.name,
+        url: `${SITE_CONFIG.canonicalOrigin}${buildAppRoute(lang, 'vehicle', v.slug)}`,
+      })),
     });
+  }
+
+  if (view === 'vehicle' && vehicle) {
+    graph.push(buildVehicleJsonLd(vehicle, lang, canonicalUrl));
   }
 
   const script = document.createElement('script');

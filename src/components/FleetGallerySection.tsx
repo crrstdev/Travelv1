@@ -1,8 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, MessageCircle } from 'lucide-react';
+import { ArrowRight, Clock, MessageCircle } from 'lucide-react';
 import { TRANSLATIONS } from '../i18n/translations';
 import type { FleetVehicle, Locale, VehicleGroup } from '../types/rental';
-import { formatVehicleRateLabel } from '../utils/bookingLogic';
+import {
+  buildAppRoute,
+  formatVehicleRateLabel,
+  isVehicleComingSoon,
+} from '../utils/bookingLogic';
+import { VehiclePicture } from './VehiclePicture';
 
 interface FleetGallerySectionProps {
   locale: Locale;
@@ -56,6 +61,7 @@ export const FleetGallerySection: React.FC<FleetGallerySectionProps> = ({
                 { key: 'all', label: dict.filterAll },
                 { key: 'mpv', label: dict.filterMpv },
                 { key: 'van', label: dict.filterVan },
+                { key: 'suv', label: dict.filterSuv },
               ] as const
             ).map((tab) => (
               <button
@@ -79,17 +85,28 @@ export const FleetGallerySection: React.FC<FleetGallerySectionProps> = ({
         {/* Asymmetric Showroom Vehicle Grid */}
         <div className="mt-12 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-12">
           {filtered.map((vehicle) => {
-            const rateLabel = formatVehicleRateLabel(vehicle.pricing, locale);
+            const isComingSoon = isVehicleComingSoon(vehicle);
+            const detailHref = buildAppRoute(locale, 'vehicle', vehicle.slug);
+            const rateLabel = formatVehicleRateLabel(
+              vehicle.pricing,
+              locale,
+              vehicle.status,
+            );
             return (
               <article
                 key={vehicle.slug}
+                data-vehicle-slug={vehicle.slug}
+                data-vehicle-status={vehicle.status}
                 className="group flex flex-col border-b border-[#C9D0D5] pb-7 transition-colors"
               >
-                {/* Studio Silver Showcase Stage */}
-                <button
-                  type="button"
-                  onClick={() => onOpenDetail(vehicle)}
-                  className="relative w-full aspect-[16/10] bg-gradient-to-br from-[#DFE4E8] via-[#C9D0D5] to-[#B7C1C8] overflow-hidden flex items-center justify-center p-5 cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15191D]"
+                {/* Studio Silver Showcase Stage (crawlable <a> for Google internal links) */}
+                <a
+                  href={detailHref}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onOpenDetail(vehicle);
+                  }}
+                  className="relative w-full aspect-[16/10] bg-gradient-to-br from-[#DFE4E8] via-[#C9D0D5] to-[#B7C1C8] overflow-hidden flex items-center justify-center p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15191D]"
                   aria-label={`${dict.viewDetails} ${vehicle.name}`}
                 >
                   <div
@@ -100,63 +117,112 @@ export const FleetGallerySection: React.FC<FleetGallerySectionProps> = ({
                   <span className="absolute top-4 left-4 font-mono-num text-[11px] tracking-[0.14em] text-[#303840]/80">
                     {vehicle.orderNumber}
                   </span>
-                  <img
+
+                  {isComingSoon && (
+                    <span
+                      className="absolute top-4 right-4 z-20 inline-flex items-center px-3 py-1 bg-[#15191D] text-white border border-white/25 text-[10px] font-semibold tracking-[0.2em] uppercase"
+                    >
+                      {dict.comingSoonBadge}
+                    </span>
+                  )}
+
+                  <VehiclePicture
                     src={vehicle.sideImage}
                     alt={vehicle.sideImageAlt[locale]}
+                    width={vehicle.sideImageWidth}
+                    height={vehicle.sideImageHeight}
                     loading="lazy"
-                    referrerPolicy="no-referrer"
-                    className="relative z-10 w-full h-full object-contain drop-shadow-[0_14px_20px_rgba(21,25,29,0.28)] transition-transform duration-300 group-hover:scale-[1.03]"
+                    className={`relative z-10 w-full h-full object-contain drop-shadow-[0_14px_20px_rgba(21,25,29,0.28)] transition-transform duration-300 group-hover:scale-[1.03] ${
+                      isComingSoon ? 'opacity-92' : ''
+                    }`}
                   />
-                </button>
+                </a>
 
                 {/* Unboxed Typographic Metadata */}
                 <div className="pt-5 flex flex-col flex-1">
-                  <div className="flex items-center gap-2 text-[11px] tracking-[0.1em] uppercase text-[#303840]/80">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] tracking-[0.1em] uppercase text-[#303840]/80">
                     <span>{vehicle.categoryLabel[locale]}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="tabular-nums">
-                      {vehicle.specs.passengers} {dict.passengersUnit}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>{dict.driverIncluded}</span>
+                    {!isComingSoon ? (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="tabular-nums">
+                          {vehicle.specs.passengers} {dict.passengersUnit}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{dict.driverIncluded}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="text-[#15191D] font-semibold">
+                          {dict.comingSoonPreparing}
+                        </span>
+                      </>
+                    )}
                   </div>
 
-                  <div className="mt-2 flex items-baseline justify-between gap-3">
-                    <h3 className="font-display text-[24px] font-medium tracking-[-0.01em] text-[#15191D]">
+                  <h3 className="mt-2 font-display text-[24px] font-medium tracking-[-0.01em] text-[#15191D]">
+                    <a
+                      href={detailHref}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onOpenDetail(vehicle);
+                      }}
+                      className="hover:text-[#303840] transition-colors"
+                    >
                       {vehicle.name}
-                    </h3>
-                  </div>
+                    </a>
+                  </h3>
 
                   <p className="mt-2 text-[14px] leading-relaxed text-[#303840]/85 line-clamp-2">
                     {vehicle.tagline[locale]}
                   </p>
 
-                  {/* Spec Strip */}
+                  {/* Spec Strip (No price shown for Coming Soon models) */}
                   <div className="mt-4 pt-4 border-t border-[#C9D0D5]/60 flex items-center justify-between gap-3 text-[12px] text-[#303840]">
-                    <span className="truncate">{vehicle.specs.transmission[locale]}</span>
-                    <span className="font-mono-num font-semibold text-[#15191D] whitespace-nowrap">
+                    <span className="truncate">
+                      {isComingSoon
+                        ? dict.comingSoonNoPrice
+                        : vehicle.specs.transmission[locale]}
+                    </span>
+                    <span className="font-mono-num font-semibold text-[#15191D] whitespace-nowrap uppercase tracking-[0.04em]">
                       {rateLabel}
                     </span>
                   </div>
 
-                  {/* Actions */}
+                  {/* Actions: Coming Soon booking strictly disabled */}
                   <div className="mt-5 flex items-center gap-3 pt-1 mt-auto">
-                    <button
-                      type="button"
-                      onClick={() => onOpenDetail(vehicle)}
-                      className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 border border-[#303840]/35 hover:border-[#15191D] text-[#15191D] text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors cursor-pointer whitespace-nowrap"
+                    <a
+                      href={detailHref}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onOpenDetail(vehicle);
+                      }}
+                      className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 border border-[#303840]/35 hover:border-[#15191D] text-[#15191D] text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
                     >
                       <span>{dict.viewDetails}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onBookVehicle(vehicle)}
-                      className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-[#15191D] hover:bg-[#303840] text-white text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      <MessageCircle className="w-3.5 h-3.5" />
-                      <span>{dict.bookNow}</span>
-                    </button>
+                    </a>
+                    {isComingSoon ? (
+                      <button
+                        type="button"
+                        disabled
+                        aria-disabled="true"
+                        className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-[#E5E9EC] text-[#303840]/70 border border-[#C9D0D5] text-[11px] font-semibold tracking-[0.1em] uppercase cursor-not-allowed whitespace-nowrap"
+                      >
+                        <Clock className="w-3.5 h-3.5" />
+                        <span>{dict.comingSoonDisabledCta}</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => onBookVehicle(vehicle)}
+                        className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-[#15191D] hover:bg-[#303840] text-white text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        <span>{dict.bookNow}</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               </article>

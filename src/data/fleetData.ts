@@ -1,8 +1,8 @@
 import type {
   DestinationItem,
   FleetVehicle,
+  ServiceStandardItem,
   SiteConfig,
-  TestimonialRecord,
 } from '../types/rental';
 
 export const HERO_ROAD_IMAGE = '/src/assets/vehicles/hero-bromo-road.webp';
@@ -32,6 +32,7 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
     heroTitlePrimary: 'HIACE',
     heroTitleSecondary: 'PREMIO',
     group: 'van',
+    status: 'available',
     categoryLabel: {
       id: 'Minibus Eksekutif',
       en: 'Premium Passenger Van',
@@ -41,10 +42,12 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
       en: 'Quiet semi-bonnet cabin crafted for refined group travel across East Java.',
     },
     description: {
-      id: 'Toyota Hiace Premio menghadirkan desain semi-bonnet modern dengan peredaman kabin lebih baik, ruang kaki lega, dan suspensi halus. Pilihan ideal bagi tamu perusahaan, keluarga besar, maupun wisata VIP Malang dan Kota Batu bersama sopir profesional.',
-      en: 'Toyota Hiace Premio combines a modern semi-bonnet chassis with superior cabin insulation, generous legroom, and smooth ride composure. Ideal for corporate delegations, executive families, and private Malang–Batu tours with a professional driver.',
+      id: 'Toyota Hiace Premio menghadirkan desain semi-bonnet modern dengan peredaman kabin lebih baik, ruang kaki lega, dan suspensi halus. Pilihan ideal bagi tamu perusahaan, keluarga besar, maupun wisata VIP Malang Kota dan Kota Batu bersama sopir profesional. Seluruh pemesanan dilakukan tanpa lepas kunci melalui WhatsApp.',
+      en: 'Toyota Hiace Premio combines a modern semi-bonnet chassis with superior cabin insulation, generous legroom, and smooth ride composure. Ideal for corporate delegations, executive families, and private Malang–Batu tours with a professional driver. Available strictly with chauffeur service via WhatsApp.',
     },
     sideImage: '/src/assets/vehicles/hiace-premio-side.webp',
+    sideImageWidth: 1280,
+    sideImageHeight: 520,
     sideImageAlt: {
       id: 'Toyota Hiace Premio silver tampak samping – Rental Hiace Premio Malang Sahabat Holiday',
       en: 'Silver Toyota Hiace Premio side profile – Malang premium van rental with driver',
@@ -54,6 +57,8 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         id: 'hp-side',
         kind: 'exterior_side',
         imageUrl: '/src/assets/vehicles/hiace-premio-side.webp',
+        imageWidth: 1280,
+        imageHeight: 520,
         alt: {
           id: 'Toyota Hiace Premio tampak samping untuk sewa mobil dengan sopir di Malang',
           en: 'Toyota Hiace Premio side view for chauffeur-driven rental in Malang',
@@ -67,6 +72,8 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         id: 'hp-34',
         kind: 'exterior_threequarter',
         imageUrl: '/src/assets/vehicles/hiace-premio-threequarter.webp',
+        imageWidth: 1200,
+        imageHeight: 896,
         alt: {
           id: 'Toyota Hiace Premio sudut tiga perempat eksterior Sahabat Holiday Malang',
           en: 'Toyota Hiace Premio three-quarter exterior view in Malang',
@@ -89,6 +96,7 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         },
       },
     ],
+    specsVerified: true,
     specs: {
       passengers: '12',
       passengersMax: 12,
@@ -144,12 +152,12 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         en: 'Toyota Hiace Premio Rental Malang With Driver – Sahabat Holiday',
       },
       description: {
-        id: 'Sewa Toyota Hiace Premio di Malang Kota dan Kota Batu lengkap dengan sopir profesional. Kapasitas 12 penumpang, kabin nyaman, pesan via WhatsApp.',
-        en: 'Charter a Toyota Hiace Premio in Malang and Batu with a professional driver. Comfortable 12-passenger executive van for corporate and group tours.',
+        id: 'Sewa Hiace Premio di Malang Kota dan Kota Batu lengkap dengan sopir profesional. Kapasitas 12 penumpang untuk rombongan bisnis maupun wisata.',
+        en: 'Charter a Toyota Hiace Premio in Malang and Batu with a professional driver. Spacious 12-passenger executive van for corporate and group tours.',
       },
       keywords: {
-        id: 'Rental Hiace Premio Malang, Sewa Hiace Premio Malang, Rental Hiace Malang, Minibus Mewah Malang',
-        en: 'Hiace Premio Rental Malang, Executive Van Malang, Malang Chauffeur Service, East Java Group Transport',
+        id: 'Rental Hiace Premio Malang, Sewa Hiace Premio Malang, Rental Mobil Dengan Sopir Malang, Rental Mobil Kota Batu',
+        en: 'Hiace Premio Rental Malang, Executive Van Malang, Malang Chauffeur Service, Batu Car Rental',
       },
     },
   },
@@ -160,6 +168,7 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
     heroTitlePrimary: 'INNOVA',
     heroTitleSecondary: 'ZENIX',
     group: 'mpv',
+    status: 'available',
     categoryLabel: {
       id: 'MPV Premium Modern',
       en: 'Modern Premium MPV',
@@ -169,10 +178,12 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
       en: 'Contemporary refinement and quiet comfort designed for modern private travel.',
     },
     description: {
-      id: 'Toyota Innova Zenix menawarkan siluet crossover modern, platform monocoque yang stabil, dan keheningan kabin unggulan. Sangat cocok untuk perjalanan eksekutif, antar jemput bandara, serta liburan keluarga di Malang Kota dan Kota Batu.',
-      en: 'Toyota Innova Zenix pairs a sleek crossover silhouette with a refined monocoque chassis and whisper-quiet cabin. Well suited for executive itineraries, airport transfers, and upscale family journeys across Malang and Batu.',
+      id: 'Toyota Innova Zenix menawarkan siluet crossover modern, platform monocoque yang stabil, dan keheningan kabin unggulan. Layanan rental Innova Zenix Malang ini sangat cocok untuk perjalanan eksekutif, antar jemput bandara, serta liburan keluarga di Malang Kota dan Kota Batu bersama sopir berpengalaman.',
+      en: 'Toyota Innova Zenix pairs a sleek crossover silhouette with a refined monocoque chassis and whisper-quiet cabin. Our chauffeur-driven Innova Zenix rental in Malang suits executive itineraries, airport transfers, and upscale family journeys across Malang and Batu.',
     },
     sideImage: '/src/assets/vehicles/innova-zenix-side.webp',
+    sideImageWidth: 1280,
+    sideImageHeight: 520,
     sideImageAlt: {
       id: 'Toyota Innova Zenix silver tampak samping – Rental Innova Zenix Malang Sahabat Holiday',
       en: 'Silver Toyota Innova Zenix side profile – Malang modern MPV rental with driver',
@@ -182,6 +193,8 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         id: 'iz-side',
         kind: 'exterior_side',
         imageUrl: '/src/assets/vehicles/innova-zenix-side.webp',
+        imageWidth: 1280,
+        imageHeight: 520,
         alt: {
           id: 'Toyota Innova Zenix silver profil samping untuk sewa mobil Malang dengan sopir',
           en: 'Silver Toyota Innova Zenix side profile for private car rental in Malang',
@@ -204,6 +217,7 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         },
       },
     ],
+    specsVerified: true,
     specs: {
       passengers: '7',
       passengersMax: 7,
@@ -257,12 +271,12 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         en: 'Toyota Innova Zenix Rental Malang With Driver – Sahabat Holiday',
       },
       description: {
-        id: 'Sewa Toyota Innova Zenix di Malang Kota dengan sopir profesional. Estimasi mulai Rp 950.000/hari, kabin modern dan nyaman.',
-        en: 'Rent a Toyota Innova Zenix in Malang with a professional driver. Starting estimate from Rp 950,000/day for executive and family travel.',
+        id: 'Sewa mobil Innova Zenix di Malang Kota dan Batu dengan sopir profesional. Estimasi mulai Rp 950.000/hari, tanpa lepas kunci.',
+        en: 'Rent a Toyota Innova Zenix in Malang and Batu with a professional driver. Starting estimate Rp 950,000/day for executive and family travel.',
       },
       keywords: {
-        id: 'Rental Innova Zenix Malang, Sewa Innova Zenix Malang, Rental Mobil Premium Malang',
-        en: 'Innova Zenix Rental Malang, Premium Car Rental East Java, Malang Airport Transfer',
+        id: 'Rental Innova Zenix Malang, Sewa Innova Zenix Malang, Rental Mobil Malang, Rental Mobil Kota Batu',
+        en: 'Innova Zenix Rental Malang, Premium MPV Rental East Java, Malang Airport Transfer',
       },
     },
   },
@@ -273,6 +287,7 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
     heroTitlePrimary: 'INNOVA',
     heroTitleSecondary: 'REBORN',
     group: 'mpv',
+    status: 'available',
     categoryLabel: {
       id: 'MPV Eksekutif Nyaman',
       en: 'Comfortable Premium MPV',
@@ -282,10 +297,12 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
       en: 'Proven chassis composure and plush ride comfort built for Batu hills and Bromo routes.',
     },
     description: {
-      id: 'Toyota Innova Reborn tetap menjadi standar kenyamanan utama di Malang Raya. Mesin bertenaga, suspensi empuk, serta ruang kabin lapang menjadikannya pilihan terpercaya untuk perjalanan bisnis maupun liburan keluarga.',
-      en: 'Toyota Innova Reborn remains a trusted favorite across Greater Malang. Strong torque, supple suspension, and a spacious cabin deliver dependable comfort for business visits and family sightseeing.',
+      id: 'Toyota Innova Reborn tetap menjadi standar kenyamanan utama untuk rental mobil Malang Raya. Mesin bertenaga, suspensi empuk, serta ruang kabin lapang menjadikannya pilihan terpercaya bagi perjalanan dinas, wisata Kota Batu, hingga jalur Gunung Bromo bersama sopir lokal berpengalaman.',
+      en: 'Toyota Innova Reborn remains a trusted choice across Greater Malang. Strong torque, supple suspension, and a spacious cabin deliver dependable comfort for business itineraries, Batu highland tours, and Mount Bromo transfers with an experienced local driver.',
     },
     sideImage: '/src/assets/vehicles/innova-reborn-side.webp',
+    sideImageWidth: 1280,
+    sideImageHeight: 520,
     sideImageAlt: {
       id: 'Toyota Innova Reborn abu-abu tampak samping – Rental Innova Reborn Malang',
       en: 'Charcoal grey Toyota Innova Reborn side profile – Malang car rental with driver',
@@ -295,6 +312,8 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         id: 'ir-side',
         kind: 'exterior_side',
         imageUrl: '/src/assets/vehicles/innova-reborn-side.webp',
+        imageWidth: 1280,
+        imageHeight: 520,
         alt: {
           id: 'Toyota Innova Reborn tampak samping di studio untuk sewa mobil Malang',
           en: 'Toyota Innova Reborn studio side view for Malang chauffeur rental',
@@ -308,6 +327,8 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         id: 'ir-34',
         kind: 'exterior_threequarter',
         imageUrl: '/src/assets/vehicles/innova-reborn-threequarter.webp',
+        imageWidth: 1200,
+        imageHeight: 896,
         alt: {
           id: 'Toyota Innova Reborn sudut tiga perempat eksterior Sahabat Holiday',
           en: 'Toyota Innova Reborn three-quarter studio exterior photo',
@@ -330,6 +351,7 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         },
       },
     ],
+    specsVerified: true,
     specs: {
       passengers: '7',
       passengersMax: 7,
@@ -357,7 +379,7 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         'AC digital dingin merata di semua baris',
         'Head unit touchscreen & Bluetooth',
         'Kursi baris tengah lega dengan armrest',
-        'Kabin bersih dan wangi sebelum penjemputan',
+        'Kabin bersih sebelum jadwal penjemputan',
         'Termasuk sopir profesional berpengalaman',
       ],
       en: [
@@ -365,7 +387,7 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         'Cold digital climate control across every row',
         'Touchscreen audio with Bluetooth connectivity',
         'Spacious middle-row seats with armrests',
-        'Freshly detailed cabin before every pickup',
+        'Cleaned cabin before every scheduled pickup',
         'Professional local driver included',
       ],
     },
@@ -383,11 +405,11 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         en: 'Toyota Innova Reborn Rental Malang With Driver – Sahabat Holiday',
       },
       description: {
-        id: 'Sewa Toyota Innova Reborn di Malang Kota dengan sopir. Estimasi mulai Rp 750.000/hari untuk wisata Batu, Bromo, dan perjalanan dinas.',
+        id: 'Sewa Toyota Innova Reborn di Malang Kota dengan sopir profesional. Estimasi mulai Rp 750.000/hari untuk wisata Kota Batu, Bromo, dan perjalanan dinas.',
         en: 'Book a Toyota Innova Reborn in Malang with driver. Starting estimate Rp 750,000/day for Batu tours, Bromo trips, and corporate travel.',
       },
       keywords: {
-        id: 'Rental Innova Reborn Malang, Sewa Innova Malang, Rental Mobil Malang Dengan Sopir',
+        id: 'Rental Innova Reborn Malang, Sewa Mobil Malang, Rental Mobil Dengan Sopir Malang, Rental Mobil Kota Batu',
         en: 'Innova Reborn Rental Malang, Private Car Rental Malang, Malang Driver Service',
       },
     },
@@ -399,6 +421,7 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
     heroTitlePrimary: 'TOYOTA',
     heroTitleSecondary: 'AVANZA',
     group: 'mpv',
+    status: 'available',
     categoryLabel: {
       id: 'MPV Keluarga Praktis',
       en: 'Family MPV',
@@ -408,10 +431,12 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
       en: 'Agile in city traffic, comfortable for families, and practical for daily charters.',
     },
     description: {
-      id: 'Toyota Avanza generasi modern menyajikan kabin fleksibel hingga 7 penumpang dengan AC double blower dan konsumsi bahan bakar efisien. Solusi praktis bagi pasangan, keluarga kecil, dan mobilitas harian di Malang Kota maupun Kota Batu.',
-      en: 'The modern Toyota Avanza offers flexible seating for up to 7 passengers, double-blower air conditioning, and practical maneuverability. Ideal for couples, small families, and daily travel around Malang Kota and Batu.',
+      id: 'Toyota Avanza generasi modern menyajikan kabin fleksibel hingga 7 penumpang dengan AC double blower dan manuver lincah di jalanan Malang Kota. Solusi sewa Avanza Malang bersama sopir yang praktis untuk keluarga kecil, antar jemput stasiun, dan kunjungan wisata Kota Batu.',
+      en: 'The modern Toyota Avanza offers flexible seating for up to 7 passengers, double-blower air conditioning, and agile handling through Malang Kota. A practical chauffeur-driven choice for small families, station pickups, and day trips to Batu.',
     },
     sideImage: '/src/assets/vehicles/avanza-side.webp',
+    sideImageWidth: 1280,
+    sideImageHeight: 520,
     sideImageAlt: {
       id: 'Toyota Avanza putih mutiara tampak samping – Rental Avanza Malang Sahabat Holiday',
       en: 'Pearl white Toyota Avanza side profile – Malang family MPV rental with driver',
@@ -421,6 +446,8 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         id: 'av-side',
         kind: 'exterior_side',
         imageUrl: '/src/assets/vehicles/avanza-side.webp',
+        imageWidth: 1280,
+        imageHeight: 520,
         alt: {
           id: 'Toyota Avanza putih tampak samping untuk sewa mobil keluarga di Malang',
           en: 'White Toyota Avanza side view for family car rental in Malang',
@@ -434,6 +461,8 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         id: 'av-34',
         kind: 'exterior_threequarter',
         imageUrl: '/src/assets/vehicles/avanza-threequarter.webp',
+        imageWidth: 1200,
+        imageHeight: 896,
         alt: {
           id: 'Toyota Avanza sudut tiga perempat eksterior Sahabat Holiday Malang',
           en: 'Toyota Avanza three-quarter exterior studio photo',
@@ -456,6 +485,7 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         },
       },
     ],
+    specsVerified: true,
     specs: {
       passengers: '7',
       passengersMax: 7,
@@ -509,11 +539,11 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         en: 'Toyota Avanza Rental Malang With Driver – Sahabat Holiday',
       },
       description: {
-        id: 'Sewa Toyota Avanza di Malang Kota dengan sopir profesional. Estimasi mulai Rp 550.000/hari, cocok untuk keluarga dan perjalanan dinas.',
+        id: 'Sewa Toyota Avanza di Malang Kota dan Kota Batu dengan sopir profesional. Estimasi mulai Rp 550.000/hari untuk keluarga dan perjalanan dinas.',
         en: 'Rent a Toyota Avanza in Malang with a professional driver. Starting estimate Rp 550,000/day for family sightseeing and city transfers.',
       },
       keywords: {
-        id: 'Rental Avanza Malang, Sewa Avanza Malang, Rental Mobil Malang Murah Dengan Sopir',
+        id: 'Rental Avanza Malang, Sewa Avanza Malang, Rental Mobil Malang, Rental Mobil Dengan Sopir Malang',
         en: 'Avanza Rental Malang, Family Car Rental Malang, Malang Chauffeur Service',
       },
     },
@@ -525,6 +555,7 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
     heroTitlePrimary: 'HIACE',
     heroTitleSecondary: 'COMMUTER',
     group: 'van',
+    status: 'available',
     categoryLabel: {
       id: 'Transportasi Rombongan',
       en: 'Group Transportation',
@@ -534,12 +565,14 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
       en: 'High-roof capacity for up to 14 passengers built for cohesive group travel.',
     },
     description: {
-      id: 'Toyota Hiace Commuter adalah armada favorit untuk rombongan wisata keluarga, study tour, gathering kantor, dan perjalanan ziarah di Malang Raya maupun Jawa Timur. Kabin tinggi serta AC merata membuat perjalanan grup tetap nyaman sepanjang hari.',
-      en: 'Toyota Hiace Commuter is the dependable workhorse for family reunions, school trips, corporate retreats, and East Java excursions. A high-roof interior and full-cabin air conditioning keep larger groups comfortable all day.',
+      id: 'Toyota Hiace Commuter adalah armada favorit untuk rombongan wisata keluarga, study tour, gathering kantor, dan perjalanan ziarah di Malang Kota, Kota Batu, maupun Jawa Timur. Kabin tinggi serta AC plafon merata membuat perjalanan grup bersama sopir tetap nyaman sepanjang hari.',
+      en: 'Toyota Hiace Commuter is the dependable workhorse for family reunions, school trips, corporate retreats, and East Java excursions. A high-roof interior and full-cabin air conditioning keep larger groups comfortable all day with a professional driver.',
     },
     sideImage: '/src/assets/vehicles/hiace-commuter-side.webp',
+    sideImageWidth: 1280,
+    sideImageHeight: 520,
     sideImageAlt: {
-      id: 'Toyota Hiace Commuter putih tampak samping – Rental Hiace Malang Sahabat Holiday',
+      id: 'Toyota Hiace Commuter putih tampak samping – Rental Hiace Commuter Malang Sahabat Holiday',
       en: 'White Toyota Hiace Commuter side profile – Malang group van rental with driver',
     },
     gallery: [
@@ -547,6 +580,8 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         id: 'hc-side',
         kind: 'exterior_side',
         imageUrl: '/src/assets/vehicles/hiace-commuter-side.webp',
+        imageWidth: 1280,
+        imageHeight: 520,
         alt: {
           id: 'Toyota Hiace Commuter putih profil samping untuk rombongan wisata Malang',
           en: 'White Toyota Hiace Commuter side profile for group travel in Malang',
@@ -569,6 +604,7 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         },
       },
     ],
+    specsVerified: true,
     specs: {
       passengers: '14',
       passengersMax: 14,
@@ -596,7 +632,7 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
       id: [
         'Kabin atap tinggi untuk mobilitas rombongan lega',
         'AC plafon merata di setiap baris kursi',
-        'Audio kabin & mikrofon wisata (sesuai unit)',
+        'Audio kabin untuk perjalanan grup',
         '14 kursi penumpang ergonomis & reclining',
         'Cocok untuk wisata Malang, Batu & luar kota',
         'Termasuk sopir berpengalaman rute rombongan',
@@ -624,12 +660,226 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         en: 'Toyota Hiace Commuter Rental Malang With Driver – Sahabat Holiday',
       },
       description: {
-        id: 'Sewa Toyota Hiace Commuter kapasitas 14 penumpang di Malang Kota & Batu lengkap dengan sopir profesional. Pesan cepat via WhatsApp.',
+        id: 'Sewa Toyota Hiace Commuter kapasitas 14 penumpang di Malang Kota dan Kota Batu lengkap dengan sopir profesional. Pesan langsung via WhatsApp.',
         en: 'Charter a 14-passenger Toyota Hiace Commuter in Malang and Batu with a professional driver. Ideal for group tours and retreats.',
       },
       keywords: {
-        id: 'Rental Hiace Commuter Malang, Sewa Hiace Malang, Sewa Mobil Rombongan Malang',
+        id: 'Rental Hiace Commuter Malang, Sewa Hiace Malang, Sewa Mobil Malang, Rental Mobil Kota Batu',
         en: 'Hiace Commuter Rental Malang, Group Van Rental Malang, East Java Minibus Charter',
+      },
+    },
+  },
+  {
+    slug: 'alphard',
+    orderNumber: '06',
+    name: 'Toyota Alphard',
+    heroTitlePrimary: 'TOYOTA',
+    heroTitleSecondary: 'ALPHARD',
+    group: 'mpv',
+    status: 'coming_soon',
+    categoryLabel: {
+      id: 'MPV Mewah Eksekutif',
+      en: 'Luxury Premium MPV',
+    },
+    tagline: {
+      id: 'Segera hadir untuk layanan perjalanan VIP dan eksekutif dengan sopir di Malang Kota.',
+      en: 'Coming soon for executive and VIP chauffeur-driven travel in Malang Kota.',
+    },
+    description: {
+      id: 'Toyota Alphard akan segera melengkapi lini armada Sahabat Holiday di kategori Luxury Premium MPV untuk layanan sewa mobil dengan sopir di Malang Kota dan Kota Batu. Kendaraan ini sedang dalam tahap persiapan operasional; spesifikasi rinci unit, fasilitas kabin, serta tarif resmi akan diumumkan setelah kendaraan siap melayani pemesanan.',
+      en: 'Toyota Alphard will soon join the Sahabat Holiday fleet in the Luxury Premium MPV category for chauffeur-driven travel across Malang Kota and Kota Batu. This vehicle is currently being prepared; verified unit specifications, cabin amenities, and official rates will be published once the vehicle is ready for booking.',
+    },
+    preparationNotice: {
+      id: 'Kendaraan sedang dalam tahap persiapan dan belum tersedia untuk pemesanan saat ini. Spesifikasi unit serta tarif belum ditetapkan dan akan diperbarui setelah unit resmi beroperasi.',
+      en: 'This vehicle is currently being prepared and is not yet available for booking. Verified unit specifications and rental rates will be announced once the vehicle enters service.',
+    },
+    sideImage: '/src/assets/vehicles/alphard-side.webp',
+    sideImageWidth: 1280,
+    sideImageHeight: 520,
+    sideImageAlt: {
+      id: 'Toyota Alphard putih mutiara tampak samping – Coming Soon Rental Alphard Malang Sahabat Holiday',
+      en: 'Pearl white Toyota Alphard side profile – Coming Soon Malang luxury MPV rental',
+    },
+    gallery: [
+      {
+        id: 'al-side',
+        kind: 'exterior_side',
+        imageUrl: '/src/assets/vehicles/alphard-side.webp',
+        imageWidth: 1280,
+        imageHeight: 520,
+        alt: {
+          id: 'Toyota Alphard tampak samping profil eksterior – Segera Hadir di Sahabat Holiday Malang',
+          en: 'Toyota Alphard side exterior studio view – Coming soon to Sahabat Holiday Malang',
+        },
+        caption: {
+          id: 'Eksterior Profil Samping',
+          en: 'Exterior Side Profile',
+        },
+      },
+      {
+        id: 'al-34',
+        kind: 'exterior_threequarter',
+        imageUrl: '/src/assets/vehicles/alphard-threequarter.webp',
+        imageWidth: 1376,
+        imageHeight: 768,
+        alt: {
+          id: 'Toyota Alphard putih mutiara sudut tiga perempat di galeri studio – Rental Alphard Malang',
+          en: 'Pearl white Toyota Alphard three-quarter showroom view – Coming Soon Malang rental',
+        },
+        caption: {
+          id: 'Galeri Studio 3/4',
+          en: 'Studio 3/4 Gallery',
+        },
+      },
+    ],
+    specsVerified: false,
+    specs: {
+      passengers: 'TBA',
+      passengersMax: null,
+      transmission: { id: 'Menunggu verifikasi unit', en: 'Pending unit verification' },
+      airConditioning: { id: 'Menunggu verifikasi unit', en: 'Pending unit verification' },
+      luggage: { id: 'Menunggu verifikasi unit', en: 'Pending unit verification' },
+      year: 'TBA',
+      fuelType: { id: 'Menunggu verifikasi unit', en: 'Pending unit verification' },
+      driverIncluded: true,
+    },
+    facilities: {
+      id: [
+        'Direncanakan untuk layanan wajib dengan sopir profesional (tanpa lepas kunci).',
+        'Rincian fasilitas kabin unit akan dipublikasikan setelah pemeriksaan dan verifikasi armada selesai.',
+      ],
+      en: [
+        'Planned exclusively for professional chauffeur-driven service (no self-drive).',
+        'Detailed cabin amenities will be published once unit inspection and verification are complete.',
+      ],
+    },
+    pricing: {
+      priceMode: 'coming_soon',
+      dailyRate: 0,
+      note: {
+        id: 'Harga belum ditetapkan karena unit masih dalam tahap persiapan.',
+        en: 'Pricing has not yet been determined while this vehicle is being prepared.',
+      },
+    },
+    seo: {
+      title: {
+        id: 'Rental Alphard Malang (Segera Hadir) – Sahabat Holiday',
+        en: 'Toyota Alphard Rental Malang (Coming Soon) – Sahabat Holiday',
+      },
+      description: {
+        id: 'Informasi Toyota Alphard kategori Luxury Premium MPV yang sedang dipersiapkan oleh Sahabat Holiday untuk layanan dengan sopir di Malang Kota dan Batu.',
+        en: 'Preview Toyota Alphard, an upcoming Luxury Premium MPV joining Sahabat Holiday chauffeur-driven fleet in Malang Kota and Batu. Currently in preparation.',
+      },
+      keywords: {
+        id: 'Rental Alphard Malang, Sewa Alphard Malang, Luxury MPV Malang, Sahabat Holiday Malang',
+        en: 'Alphard Rental Malang, Luxury MPV Malang, Executive Car Malang Coming Soon',
+      },
+    },
+  },
+  {
+    slug: 'fortuner',
+    orderNumber: '07',
+    name: 'Toyota Fortuner',
+    heroTitlePrimary: 'TOYOTA',
+    heroTitleSecondary: 'FORTUNER',
+    group: 'suv',
+    status: 'coming_soon',
+    categoryLabel: {
+      id: 'SUV Premium',
+      en: 'Premium SUV',
+    },
+    tagline: {
+      id: 'Segera hadir untuk perjalanan dinas dan eksplorasi premium bersama sopir di Jawa Timur.',
+      en: 'Coming soon for executive travel and scenic highland routes with a driver.',
+    },
+    description: {
+      id: 'Toyota Fortuner segera hadir di katalog Sahabat Holiday pada kategori Premium SUV untuk memenuhi kebutuhan rental Fortuner Malang bersama sopir profesional. Unit saat ini masih dalam tahap persiapan operasional, sehingga spesifikasi teknis terverifikasi, fasilitas, serta informasi tarif akan ditampilkan setelah unit resmi siap dipesan.',
+      en: 'Toyota Fortuner is preparing to join Sahabat Holiday in the Premium SUV category for chauffeur-driven travel across Malang Kota, Batu, and East Java. The unit is currently being prepared; verified specifications, amenities, and pricing will be released once the vehicle is ready for reservation.',
+    },
+    preparationNotice: {
+      id: 'Kendaraan sedang dalam tahap persiapan dan belum tersedia untuk pemesanan saat ini. Spesifikasi unit serta tarif belum ditetapkan dan akan diperbarui setelah unit resmi beroperasi.',
+      en: 'This vehicle is currently being prepared and is not yet available for booking. Verified unit specifications and rental rates will be announced once the vehicle enters service.',
+    },
+    sideImage: '/src/assets/vehicles/fortuner-side.webp',
+    sideImageWidth: 1280,
+    sideImageHeight: 520,
+    sideImageAlt: {
+      id: 'Toyota Fortuner abu-abu gelap tampak samping – Coming Soon Rental Fortuner Malang Sahabat Holiday',
+      en: 'Dark charcoal Toyota Fortuner side profile – Coming Soon Malang premium SUV rental',
+    },
+    gallery: [
+      {
+        id: 'ft-side',
+        kind: 'exterior_side',
+        imageUrl: '/src/assets/vehicles/fortuner-side.webp',
+        imageWidth: 1280,
+        imageHeight: 520,
+        alt: {
+          id: 'Toyota Fortuner tampak samping profil eksterior – Segera Hadir di Sahabat Holiday Malang',
+          en: 'Toyota Fortuner side exterior studio view – Coming soon to Sahabat Holiday Malang',
+        },
+        caption: {
+          id: 'Eksterior Profil Samping',
+          en: 'Exterior Side Profile',
+        },
+      },
+      {
+        id: 'ft-34',
+        kind: 'exterior_threequarter',
+        imageUrl: '/src/assets/vehicles/fortuner-threequarter.webp',
+        imageWidth: 1376,
+        imageHeight: 768,
+        alt: {
+          id: 'Toyota Fortuner abu-abu gelap sudut tiga perempat di galeri studio – Rental Fortuner Malang',
+          en: 'Charcoal Toyota Fortuner three-quarter showroom view – Coming Soon Malang SUV rental',
+        },
+        caption: {
+          id: 'Galeri Studio 3/4',
+          en: 'Studio 3/4 Gallery',
+        },
+      },
+    ],
+    specsVerified: false,
+    specs: {
+      passengers: 'TBA',
+      passengersMax: null,
+      transmission: { id: 'Menunggu verifikasi unit', en: 'Pending unit verification' },
+      airConditioning: { id: 'Menunggu verifikasi unit', en: 'Pending unit verification' },
+      luggage: { id: 'Menunggu verifikasi unit', en: 'Pending unit verification' },
+      year: 'TBA',
+      fuelType: { id: 'Menunggu verifikasi unit', en: 'Pending unit verification' },
+      driverIncluded: true,
+    },
+    facilities: {
+      id: [
+        'Direncanakan untuk layanan wajib dengan sopir profesional (tanpa lepas kunci).',
+        'Rincian fasilitas kabin unit akan dipublikasikan setelah pemeriksaan dan verifikasi armada selesai.',
+      ],
+      en: [
+        'Planned exclusively for professional chauffeur-driven service (no self-drive).',
+        'Detailed cabin amenities will be published once unit inspection and verification are complete.',
+      ],
+    },
+    pricing: {
+      priceMode: 'coming_soon',
+      dailyRate: 0,
+      note: {
+        id: 'Harga belum ditetapkan karena unit masih dalam tahap persiapan.',
+        en: 'Pricing has not yet been determined while this vehicle is being prepared.',
+      },
+    },
+    seo: {
+      title: {
+        id: 'Rental Fortuner Malang (Segera Hadir) – Sahabat Holiday',
+        en: 'Toyota Fortuner Rental Malang (Coming Soon) – Sahabat Holiday',
+      },
+      description: {
+        id: 'Informasi Toyota Fortuner kategori Premium SUV yang sedang dipersiapkan oleh Sahabat Holiday untuk layanan sewa dengan sopir di Malang Kota dan Batu.',
+        en: 'Preview Toyota Fortuner, an upcoming Premium SUV joining Sahabat Holiday chauffeur-driven fleet in Malang Kota and Batu. Currently in preparation.',
+      },
+      keywords: {
+        id: 'Rental Fortuner Malang, Sewa Fortuner Malang, Premium SUV Malang, Sahabat Holiday Malang',
+        en: 'Fortuner Rental Malang, Premium SUV Malang, East Java Chauffeur SUV Coming Soon',
       },
     },
   },
@@ -686,44 +936,41 @@ export const DESTINATIONS: DestinationItem[] = [
   },
 ];
 
-export const TESTIMONIALS: TestimonialRecord[] = [
+export const SERVICE_STANDARDS: ServiceStandardItem[] = [
   {
-    id: 't1',
-    customerName: 'Rizky Pratama',
-    role: {
-      id: 'Kunjungan Kerja · Surabaya',
-      en: 'Corporate Travel · Surabaya',
+    id: 'chauffeur-only',
+    number: '01',
+    title: {
+      id: 'Layanan Wajib Dengan Sopir',
+      en: 'Exclusively Chauffeur-Driven',
     },
-    vehicleUsed: 'Toyota Innova Reborn',
-    quote: {
-      id: 'Penjemputan di Stasiun Malang Kota Baru tepat waktu, unit Innova Reborn bersih dan nyaman. Sopir hafal jalur alternatif menuju Batu tanpa macet.',
-      en: 'Punctual pickup at Malang Kota Baru Station with a spotless Innova Reborn. Our driver navigated alternate routes up to Batu effortlessly.',
+    description: {
+      id: 'Seluruh unit aktif dioperasikan oleh sopir profesional Sahabat Holiday tanpa layanan lepas kunci.',
+      en: 'Every active vehicle is operated exclusively by a Sahabat Holiday driver with no self-drive option.',
     },
   },
   {
-    id: 't2',
-    customerName: 'Nadia Kusuma',
-    role: {
-      id: 'Wisata Keluarga · Jakarta',
-      en: 'Family Holiday · Jakarta',
+    id: 'transparent-fees',
+    number: '02',
+    title: {
+      id: 'Transparansi Biaya Wilayah',
+      en: 'Upfront Regional Fees',
     },
-    vehicleUsed: 'Toyota Hiace Premio',
-    quote: {
-      id: 'Kabin Hiace Premio sangat senyap untuk perjalanan tiga hari bersama orang tua dan anak-anak. Koordinasi via WhatsApp jelas dari awal hingga selesai.',
-      en: 'The Hiace Premio cabin was remarkably quiet throughout our three-day family trip. Coordination over WhatsApp remained clear from pickup to return.',
+    description: {
+      id: 'Komponen biaya Malang Kota Rp 0, Kota Batu Rp 250.000 sekali jalan, dan wilayah luar area dikonfirmasi melalui WhatsApp.',
+      en: 'Malang Kota carries Rp 0 area fee, Kota Batu is Rp 250,000 one-way, and outside zones are confirmed via WhatsApp.',
     },
   },
   {
-    id: 't3',
-    customerName: 'Hendra Wijaya',
-    role: {
-      id: 'Koordinator Acara · Semarang',
-      en: 'Event Coordinator · Semarang',
+    id: 'upcoming-fleet',
+    number: '03',
+    title: {
+      id: 'Ekspansi Armada Segera Hadir',
+      en: 'Upcoming Fleet Additions',
     },
-    vehicleUsed: 'Toyota Hiace Commuter',
-    quote: {
-      id: 'Kami memesan Hiace Commuter untuk rombongan kantor. Rincian biaya wilayah Batu transparan sejak awal dan sopir sangat sigap mengikuti jadwal acara.',
-      en: 'We chartered the Hiace Commuter for our office retreat. Regional fees for Batu were stated upfront and the driver stayed right on schedule.',
+    description: {
+      id: 'Toyota Alphard dan Toyota Fortuner sedang dipersiapkan untuk melengkapi pilihan perjalanan premium dan belum menerima pemesanan.',
+      en: 'Toyota Alphard and Toyota Fortuner are currently being prepared for future service and are not yet open for booking.',
     },
   },
 ];

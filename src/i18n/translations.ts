@@ -24,16 +24,21 @@ export interface TranslationDictionary {
     filterAll: string;
     filterMpv: string;
     filterVan: string;
+    filterSuv: string;
     quickSpecs: string;
     quickFleet: string;
     quickBook: string;
     exploreFleet: string;
     bookWhatsapp: string;
+    comingSoonBadge: string;
+    comingSoonCta: string;
     prevSlide: string;
     nextSlide: string;
     specPassengers: string;
     specLuggage: string;
     specTransmission: string;
+    specStatus: string;
+    specStatusPending: string;
     callMeRate: string;
     startingFrom: string;
     perDay: string;
@@ -48,8 +53,14 @@ export interface TranslationDictionary {
     filterAll: string;
     filterMpv: string;
     filterVan: string;
+    filterSuv: string;
     viewDetails: string;
     bookNow: string;
+    comingSoonBadge: string;
+    comingSoonPreparing: string;
+    comingSoonDisabledCta: string;
+    comingSoonNoPrice: string;
+    comingSoonSpecsNote: string;
     passengersUnit: string;
     driverIncluded: string;
     callMe: string;
@@ -71,6 +82,9 @@ export interface TranslationDictionary {
     specServiceModeValue: string;
     specYear: string;
     specFuel: string;
+    specStatus: string;
+    specStatusAvailable: string;
+    specStatusComingSoon: string;
     facilitiesTitle: string;
     pricingTitle: string;
     pricingDisclaimer: string;
@@ -110,7 +124,7 @@ export interface TranslationDictionary {
     title: string;
     subtitle: string;
   };
-  testimonials: {
+  standards: {
     kicker: string;
     title: string;
     subtitle: string;
@@ -120,69 +134,92 @@ export interface TranslationDictionary {
     title: string;
     subtitle: string;
     driverNotice: string;
-    sectionCustomer: string;
-    sectionTrip: string;
-    sectionPickup: string;
-    sectionDropoff: string;
-    sectionNotes: string;
+    comingSoonNote: string;
+    section1Service: string;
+    section2Vehicle: string;
+    section3Schedule: string;
+    section4Customer: string;
+    serviceDailyTitle: string;
+    serviceDailyDesc: string;
+    serviceAirportTitle: string;
+    serviceAirportDesc: string;
+    serviceTourTitle: string;
+    serviceTourDesc: string;
+    airportDirectionLabel: string;
+    airportDirPickup: string;
+    airportDirDropoff: string;
+    airportDirRoundTrip: string;
+    airportSelectLabel: string;
+    airportMlg: string;
+    airportSub: string;
+    airportRateNotice: string;
+    fieldFlightNumber: string;
+    placeholderFlightNumber: string;
+    fieldArrivalDate: string;
+    fieldArrivalTime: string;
+    fieldReturnDate: string;
+    fieldReturnTime: string;
+    fieldLuggage: string;
+    fieldHotelAddressPickup: string;
+    fieldHotelAddressDropoff: string;
+    fieldHotelAddressRound: string;
+    fieldCityZone: string;
     fieldName: string;
     placeholderName: string;
     fieldWhatsapp: string;
     placeholderWhatsapp: string;
-    fieldVehicle: string;
     fieldDate: string;
     fieldTime: string;
     fieldDuration: string;
     durationDaysUnit: string;
     fieldPassengers: string;
-    fieldDestination: string;
-    placeholderDestination: string;
-    fieldPickupArea: string;
-    fieldPickupAddress: string;
-    placeholderPickupAddress: string;
-    fieldPickupGps: string;
-    fieldPickupPhoto: string;
-    fieldDropoffArea: string;
-    fieldDropoffAddress: string;
-    placeholderDropoffAddress: string;
-    fieldDropoffGps: string;
-    fieldDropoffPhoto: string;
+    fieldTourDestination: string;
+    placeholderTourDestination: string;
+    fieldPickupLocation: string;
+    fieldDropoffLocation: string;
+    fieldAddressLandmark: string;
+    placeholderAddressLandmark: string;
     fieldNotes: string;
     placeholderNotes: string;
     areaMalangKota: string;
     areaKotaBatu: string;
+    areaAirportMlg: string;
+    areaAirportSub: string;
     areaOutside: string;
+    optionalExtrasToggle: string;
+    optionalExtrasHint: string;
     pickOnMap: string;
     useMyLocation: string;
-    openGoogleMaps: string;
+    clearPin: string;
     choosePhoto: string;
     removePhoto: string;
     photoHelper: string;
     photoSelectedPrefix: string;
+    pinSelectedPrefix: string;
     summaryTitle: string;
+    summaryService: string;
     summaryVehicle: string;
     summaryBaseRate: string;
     summaryPickupFee: string;
     summaryDropoffFee: string;
+    summaryBatuFee: string;
     summaryTotal: string;
+    summaryAirportNote: string;
     summaryOutsideNotice: string;
     summaryFinalConfirm: string;
-    submitWhatsapp: string;
+    submitBookNow: string;
     resetForm: string;
     validationName: string;
     validationPhone: string;
     validationDate: string;
-    validationDestination: string;
-    validationPickupAddress: string;
-    validationDropoffAddress: string;
+    validationReturnDate: string;
+    validationAddress: string;
     resultTitle: string;
+    resultPendingNotice: string;
     resultOpenWhatsapp: string;
     resultCopyMessage: string;
     resultCopied: string;
-    resultAttachmentTitle: string;
-    resultAttachmentWarning: string;
-    resultSelectedPhotos: string;
-    resultNoPhotos: string;
+    resultPhotoReminder: string;
     mapModalTitlePickup: string;
     mapModalTitleDropoff: string;
     mapSearchPlaceholder: string;
@@ -224,14 +261,14 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     meta: {
       homeTitle: 'Sahabat Holiday – Rental Mobil Malang Dengan Sopir Profesional',
       homeDescription:
-        'Rental mobil Malang Kota dan Batu dengan sopir profesional. Armada Toyota Hiace Premio, Innova Zenix, Innova Reborn, Avanza, dan Hiace Commuter. Pesan via WhatsApp.',
+        'Sewa mobil Malang Kota dan Kota Batu dengan sopir profesional. Armada aktif Hiace Premio, Zenix, Reborn, Avanza, Commuter; Alphard & Fortuner segera hadir.',
       homeKeywords:
-        'Rental Mobil Malang, Sewa Mobil Malang, Rental Mobil Malang Dengan Sopir, Rental Hiace Malang, Rental Hiace Premio Malang, Rental Innova Reborn Malang, Rental Innova Zenix Malang, Rental Avanza Malang, Rental Mobil Batu',
+        'Rental Mobil Malang, Sewa Mobil Malang, Rental Mobil Dengan Sopir Malang, Rental Hiace Premio Malang, Rental Avanza Malang, Rental Innova Reborn Malang, Rental Innova Zenix Malang, Rental Hiace Commuter Malang, Rental Alphard Malang, Rental Fortuner Malang, Rental Mobil Kota Batu',
       fleetTitle: 'Armada Kami – Sahabat Holiday Rental Mobil Malang',
       fleetDescription:
-        'Pilih armada premium dengan sopir di Malang Kota dan Kota Batu: Toyota Hiace Premio, Avanza, Innova Reborn, Innova Zenix, dan Hiace Commuter.',
+        'Katalog armada Sahabat Holiday di Malang Kota dan Kota Batu: Hiace Premio, Innova Zenix, Innova Reborn, Avanza, Hiace Commuter, serta Alphard & Fortuner segera hadir.',
       fleetKeywords:
-        'Rental Hiace Premio Malang, Rental Innova Zenix Malang, Rental Innova Reborn Malang, Rental Avanza Malang, Rental Hiace Commuter Malang',
+        'Rental Mobil Malang, Rental Hiace Premio Malang, Rental Innova Zenix Malang, Rental Innova Reborn Malang, Rental Avanza Malang, Rental Hiace Commuter Malang, Rental Alphard Malang, Rental Fortuner Malang',
     },
     nav: {
       home: 'Beranda',
@@ -248,16 +285,21 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       filterAll: 'Semua',
       filterMpv: 'MPV',
       filterVan: 'Minibus',
+      filterSuv: 'SUV',
       quickSpecs: 'Spesifikasi Teknis',
       quickFleet: 'Jelajahi Armada',
       quickBook: 'Pesan WhatsApp',
       exploreFleet: 'Jelajahi Armada',
       bookWhatsapp: 'Pesan via WhatsApp',
+      comingSoonBadge: 'Coming Soon',
+      comingSoonCta: 'Segera Hadir',
       prevSlide: 'Kendaraan sebelumnya',
       nextSlide: 'Kendaraan berikutnya',
       specPassengers: 'Kapasitas Penumpang',
       specLuggage: 'Kapasitas Bagasi',
       specTransmission: 'Transmisi',
+      specStatus: 'Status Armada',
+      specStatusPending: 'Dipersiapkan',
       callMeRate: 'Hubungi Kami',
       startingFrom: 'Mulai',
       perDay: '/ hari',
@@ -268,14 +310,21 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     },
     fleet: {
       kicker: 'Katalog Armada',
-      title: 'Lima Kendaraan Pilihan Dengan Sopir',
+      title: 'Pilihan Armada Dengan Sopir Profesional',
       subtitle:
-        'Setiap unit dirawat secara berkala dan hanya disewakan bersama sopir profesional berpengalaman di rute Malang Kota, Kota Batu, dan Jawa Timur.',
+        'Lima unit aktif siap dipesan melalui WhatsApp dengan sopir berpengalaman di Malang Kota dan Kota Batu. Toyota Alphard dan Toyota Fortuner sedang dipersiapkan.',
       filterAll: 'Semua Armada',
-      filterMpv: 'MPV Keluarga & Eksekutif',
-      filterVan: 'Minibus Rombongan',
+      filterMpv: 'MPV',
+      filterVan: 'Minibus',
+      filterSuv: 'SUV',
       viewDetails: 'Lihat Detail',
       bookNow: 'Pesan WhatsApp',
+      comingSoonBadge: 'Coming Soon',
+      comingSoonPreparing: 'Sedang Dipersiapkan',
+      comingSoonDisabledCta: 'Belum Tersedia',
+      comingSoonNoPrice: 'Harga belum ditetapkan',
+      comingSoonSpecsNote:
+        'Kapasitas penumpang, fasilitas rinci, dan tarif resmi akan dipublikasikan setelah kendaraan selesai diverifikasi.',
       passengersUnit: 'Penumpang',
       driverIncluded: 'Termasuk Sopir',
       callMe: 'Hubungi Kami',
@@ -297,6 +346,9 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       specServiceModeValue: 'Wajib Dengan Sopir (Tanpa Lepas Kunci)',
       specYear: 'Tahun Model',
       specFuel: 'Bahan Bakar',
+      specStatus: 'Status Unit',
+      specStatusAvailable: 'Tersedia (Konfirmasi WhatsApp)',
+      specStatusComingSoon: 'Coming Soon — Sedang Dipersiapkan',
       facilitiesTitle: 'Fasilitas Kabin',
       pricingTitle: 'Informasi Tarif',
       pricingDisclaimer:
@@ -384,93 +436,117 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       subtitle:
         'Melayani mobilitas dalam kota, dataran tinggi Batu, hingga perjalanan wisata populer di Jawa Timur dengan perhitungan biaya wilayah yang jelas.',
     },
-    testimonials: {
-      kicker: 'Ulasan Pelanggan',
-      title: 'Pengalaman Perjalanan Bersama Kami',
+    standards: {
+      kicker: 'Standar Transparansi',
+      title: 'Informasi Layanan & Rencana Armada',
       subtitle:
-        'Catatan singkat dari keluarga, tamu dinas, dan koordinator rombongan yang menggunakan armada Sahabat Holiday.',
+        'Seluruh informasi layanan, kebijakan tanpa lepas kunci, dan status kendaraan diumumkan secara jujur tanpa klaim berlebihan.',
     },
     booking: {
-      kicker: 'Formulir Pemesanan',
-      title: 'Pesan Kendaraan Langsung via WhatsApp',
+      kicker: 'Booking Cepat',
+      title: 'Pesan Kendaraan via WhatsApp',
       subtitle:
-        'Lengkapi detail perjalanan di bawah ini untuk menghitung biaya tambahan wilayah secara otomatis dan menyusun pesan pemesanan ke WhatsApp resmi Sahabat Holiday.',
+        'Cukup 4 langkah singkat untuk menyiapkan pesanan Anda. Tanpa login, tanpa form panjang, dan langsung terhubung ke WhatsApp resmi kami.',
       driverNotice:
-        'Seluruh armada Sahabat Holiday tersedia dengan layanan sopir profesional. Tidak tersedia layanan lepas kunci.',
-      sectionCustomer: '01. Data Pelanggan & Kendaraan',
-      sectionTrip: '02. Jadwal & Tujuan Perjalanan',
-      sectionPickup: '03. Lokasi Penjemputan',
-      sectionDropoff: '04. Lokasi Pengantaran',
-      sectionNotes: '05. Catatan Tambahan',
-      fieldName: 'Nama Lengkap',
+        'Semua kendaraan wajib menggunakan sopir profesional. Tidak tersedia layanan lepas kunci.',
+      comingSoonNote:
+        'Toyota Alphard dan Toyota Fortuner masih berstatus Coming Soon dan belum dapat dipesan.',
+      section1Service: '01. Jenis Perjalanan',
+      section2Vehicle: '02. Pilih Kendaraan',
+      section3Schedule: '03. Jadwal & Lokasi',
+      section4Customer: '04. Informasi Pemesan',
+      serviceDailyTitle: 'Rental Mobil Harian',
+      serviceDailyDesc: 'Mobilitas fleksibel Malang Kota, Batu, & sekitarnya.',
+      serviceAirportTitle: 'Antar Jemput Bandara',
+      serviceAirportDesc: 'Abdul Rachman Saleh Malang & Juanda Surabaya.',
+      serviceTourTitle: 'Perjalanan Wisata',
+      serviceTourDesc: 'Kota Batu, Bromo, Pantai Selatan, & wisata Jatim.',
+      airportDirectionLabel: 'Arah Layanan Bandara',
+      airportDirPickup: 'Penjemputan Bandara',
+      airportDirDropoff: 'Antar ke Bandara',
+      airportDirRoundTrip: 'Pulang-Pergi (PP)',
+      airportSelectLabel: 'Pilih Bandara',
+      airportMlg: 'Bandara Abdul Rachman Saleh Malang',
+      airportSub: 'Bandara Internasional Juanda Surabaya',
+      airportRateNotice: 'Konfirmasi harga melalui WhatsApp',
+      fieldFlightNumber: 'Nomor Penerbangan (Opsional)',
+      placeholderFlightNumber: 'Contoh: GA 290 / JT 562',
+      fieldArrivalDate: 'Tanggal Kedatangan',
+      fieldArrivalTime: 'Jam Kedatangan',
+      fieldReturnDate: 'Tanggal Kembali',
+      fieldReturnTime: 'Jam Jemput Kembali',
+      fieldLuggage: 'Jumlah Koper',
+      fieldHotelAddressPickup: 'Alamat Hotel / Tujuan',
+      fieldHotelAddressDropoff: 'Alamat Hotel / Titik Jemput',
+      fieldHotelAddressRound: 'Alamat Hotel / Lokasi di Malang atau Batu',
+      fieldCityZone: 'Wilayah Hotel / Alamat',
+      fieldName: 'Nama Pelanggan',
       placeholderName: 'Contoh: Budi Santoso',
-      fieldWhatsapp: 'Nomor WhatsApp',
+      fieldWhatsapp: 'Nomor WhatsApp Aktif',
       placeholderWhatsapp: 'Contoh: 081234567890',
-      fieldVehicle: 'Pilihan Kendaraan',
-      fieldDate: 'Tanggal Rental',
-      fieldTime: 'Jam Penjemputan',
-      fieldDuration: 'Durasi Rental (Hari)',
+      fieldDate: 'Tanggal Berangkat',
+      fieldTime: 'Jam Jemput',
+      fieldDuration: 'Durasi (Hari)',
       durationDaysUnit: 'Hari',
       fieldPassengers: 'Jumlah Penumpang',
-      fieldDestination: 'Tujuan Perjalanan',
-      placeholderDestination: 'Contoh: Malang Kota, Kota Batu, atau Bromo',
-      fieldPickupArea: 'Wilayah Penjemputan',
-      fieldPickupAddress: 'Alamat Penjemputan',
-      placeholderPickupAddress: 'Nama hotel, stasiun, bandara, atau jalan lengkap',
-      fieldPickupGps: 'Titik GPS Penjemputan',
-      fieldPickupPhoto: 'Lampiran Foto Lokasi Penjemputan (Opsional)',
-      fieldDropoffArea: 'Wilayah Pengantaran',
-      fieldDropoffAddress: 'Alamat Pengantaran',
-      placeholderDropoffAddress: 'Nama hotel, stasiun, bandara, atau jalan lengkap',
-      fieldDropoffGps: 'Titik GPS Pengantaran',
-      fieldDropoffPhoto: 'Lampiran Foto Lokasi Pengantaran (Opsional)',
-      fieldNotes: 'Catatan Tambahan',
-      placeholderNotes: 'Permintaan kursi anak, jadwal penerbangan, titik kumpul, atau kebutuhan khusus lainnya.',
-      areaMalangKota: 'Malang Kota (Rp 0 biaya tambahan)',
-      areaKotaBatu: 'Kota Batu (+Rp 250.000 sekali jalan)',
-      areaOutside: 'Di Luar Cakupan Malang Kota & Batu',
-      pickOnMap: 'Pilih di Peta',
-      useMyLocation: 'Gunakan GPS Saya',
-      openGoogleMaps: 'Buka Google Maps',
-      choosePhoto: 'Pilih Foto',
+      fieldTourDestination: 'Tujuan Wisata (Opsional)',
+      placeholderTourDestination: 'Contoh: Bromo, Jatim Park, atau Pantai Balekambang',
+      fieldPickupLocation: 'Lokasi Jemput',
+      fieldDropoffLocation: 'Lokasi Antar',
+      fieldAddressLandmark: 'Alamat / Patokan',
+      placeholderAddressLandmark: 'Nama hotel, stasiun, atau jalan singkat',
+      fieldNotes: 'Catatan Tambahan (Opsional)',
+      placeholderNotes: 'Kursi anak, permintaan khusus, atau info tambahan lainnya.',
+      areaMalangKota: 'Malang Kota (Rp 0)',
+      areaKotaBatu: 'Kota Batu (+Rp 250.000)',
+      areaAirportMlg: 'Bandara Abdul Rachman Saleh (Konfirmasi WA)',
+      areaAirportSub: 'Bandara Juanda Surabaya (Konfirmasi WA)',
+      areaOutside: 'Lokasi Lainnya (Konfirmasi WA)',
+      optionalExtrasToggle: 'Tambah titik peta atau foto lokasi (Opsional)',
+      optionalExtrasHint: 'Tidak wajib diisi. Cukup tulis alamat/patokan di atas.',
+      pickOnMap: 'Pilih Titik Peta',
+      useMyLocation: 'Gunakan GPS',
+      clearPin: 'Hapus Pin',
+      choosePhoto: 'Lampirkan Foto',
       removePhoto: 'Hapus',
-      photoHelper: 'Format JPG, PNG, atau WebP. File tidak terkirim otomatis lewat link WhatsApp.',
+      photoHelper: 'Opsional. Foto dikirim manual di ruang chat WhatsApp.',
       photoSelectedPrefix: 'Foto dipilih:',
-      summaryTitle: 'Rincian Estimasi Biaya',
+      pinSelectedPrefix: 'Titik peta:',
+      summaryTitle: 'Ringkasan Pesanan',
+      summaryService: 'Layanan',
       summaryVehicle: 'Kendaraan',
-      summaryBaseRate: 'Estimasi Sewa Kendaraan',
-      summaryPickupFee: 'Biaya Jemput Wilayah',
-      summaryDropoffFee: 'Biaya Antar Wilayah',
-      summaryTotal: 'Total Estimasi',
-      summaryOutsideNotice: 'Biaya tambahan di luar area layanan memerlukan konfirmasi melalui WhatsApp.',
+      summaryBaseRate: 'Estimasi Sewa',
+      summaryPickupFee: 'Biaya Jemput',
+      summaryDropoffFee: 'Biaya Antar',
+      summaryBatuFee: 'Biaya Wilayah Batu',
+      summaryTotal: 'Estimasi Total',
+      summaryAirportNote: 'Tarif antar jemput bandara dikonfirmasi admin melalui WhatsApp.',
+      summaryOutsideNotice: 'Tarif luar cakupan dikonfirmasi melalui WhatsApp.',
       summaryFinalConfirm:
-        'Harga sewa final, BBM/tol/parkir, dan ketersediaan armada wajib dikonfirmasi melalui WhatsApp.',
-      submitWhatsapp: 'Buat Pesan & Buka WhatsApp',
-      resetForm: 'Reset Formulir',
-      validationName: 'Mohon masukkan nama lengkap pelanggan.',
-      validationPhone: 'Mohon masukkan nomor WhatsApp aktif.',
-      validationDate: 'Mohon pilih tanggal rental yang valid (minimal besok).',
-      validationDestination: 'Mohon isi tujuan perjalanan.',
-      validationPickupAddress: 'Mohon lengkapi alamat penjemputan.',
-      validationDropoffAddress: 'Mohon lengkapi alamat pengantaran.',
-      resultTitle: 'Ringkasan Pesanan Siap Dikirim ke WhatsApp',
-      resultOpenWhatsapp: 'Lanjutkan ke WhatsApp',
+        'Pemesanan belum terkonfirmasi sebelum tim Sahabat Holiday membalas chat WhatsApp Anda.',
+      submitBookNow: 'BOOK NOW · WHATSAPP',
+      resetForm: 'Reset',
+      validationName: 'Mohon isi nama pelanggan.',
+      validationPhone: 'Mohon isi nomor WhatsApp aktif yang valid.',
+      validationDate: 'Mohon pilih tanggal yang valid (minimal besok).',
+      validationReturnDate: 'Tanggal kembali harus sama atau setelah tanggal berangkat.',
+      validationAddress: 'Mohon isi alamat atau patokan lokasi.',
+      resultTitle: 'Pesan WhatsApp Siap Dikirim',
+      resultPendingNotice:
+        'Pemesanan belum otomatis terkonfirmasi hanya karena WhatsApp terbuka. Silakan kirim pesan dan tunggu konfirmasi ketersediaan serta harga dari admin.',
+      resultOpenWhatsapp: 'Buka WhatsApp Sekarang',
       resultCopyMessage: 'Salin Pesan',
-      resultCopied: 'Pesan Tersalin',
-      resultAttachmentTitle: 'Panduan Penting Lampiran Foto',
-      resultAttachmentWarning:
-        'Tautan WhatsApp (wa.me) tidak dapat melampirkan file foto secara otomatis. Lampiran Anda belum terkirim sebelum Anda mengirimkannya secara manual di dalam ruang chat WhatsApp setelah tautan dibuka.',
-      resultSelectedPhotos: 'Foto yang perlu dilampirkan manual:',
-      resultNoPhotos: 'Tidak ada foto yang dipilih. Anda tetap dapat mengirim foto lokasi langsung di chat WhatsApp.',
+      resultCopied: 'Tersalin',
+      resultPhotoReminder: 'Pengingat: foto lokasi perlu dilampirkan manual di chat WhatsApp:',
       mapModalTitlePickup: 'Pilih Titik Penjemputan',
       mapModalTitleDropoff: 'Pilih Titik Pengantaran',
-      mapSearchPlaceholder: 'Cari alamat, hotel, atau stasiun di Malang/Batu...',
+      mapSearchPlaceholder: 'Cari alamat, hotel, atau stasiun...',
       mapSearchButton: 'Cari',
       mapSearching: 'Mencari...',
-      mapSearchEmpty: 'Alamat tidak ditemukan. Silakan klik langsung pada peta.',
-      mapHelper: 'Klik atau geser pin pada peta untuk menentukan koordinat akurat.',
+      mapSearchEmpty: 'Lokasi tidak ditemukan. Klik langsung pada peta.',
+      mapHelper: 'Klik atau geser pin untuk menyimpan titik peta opsional.',
       mapConfirm: 'Gunakan Titik Ini',
-      mapClose: 'Tutup Peta',
+      mapClose: 'Tutup',
       mapCoordinatesLabel: 'Koordinat',
     },
     contact: {
@@ -510,14 +586,14 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     meta: {
       homeTitle: 'Sahabat Holiday – Malang Chauffeur Service & Car Rental',
       homeDescription:
-        'Premium car rental in Malang Kota and Batu with professional drivers. Toyota Hiace Premio, Innova Zenix, Innova Reborn, Avanza, and Hiace Commuter. Book via WhatsApp.',
+        'Private car rental in Malang Kota and Batu with professional drivers. Active Hiace Premio, Zenix, Reborn, Avanza, Commuter; Alphard & Fortuner coming soon.',
       homeKeywords:
-        'Car Rental Malang, Private Car Rental Malang, Malang Chauffeur Service, Premium Car Rental East Java, Malang Airport Transfer, Hiace Premio Malang, Innova Zenix Malang',
+        'Malang Car Rental, Car Rental With Driver Malang, Hiace Premio Malang, Avanza Malang, Innova Reborn Malang, Innova Zenix Malang, Hiace Commuter Malang, Alphard Malang, Fortuner Malang, Batu Car Rental',
       fleetTitle: 'Our Fleet – Sahabat Holiday Malang Car Rental',
       fleetDescription:
-        'Explore our driver-operated fleet in Malang and Batu: Toyota Hiace Premio, Avanza, Innova Reborn, Innova Zenix, and Hiace Commuter.',
+        'Browse our chauffeur-driven fleet in Malang and Batu: Hiace Premio, Innova Zenix, Innova Reborn, Avanza, Hiace Commuter, plus upcoming Alphard & Fortuner.',
       fleetKeywords:
-        'Toyota Hiace Premio Malang, Toyota Innova Zenix Malang, Toyota Innova Reborn Malang, Toyota Avanza Malang, Toyota Hiace Commuter Malang',
+        'Toyota Hiace Premio Malang, Toyota Innova Zenix Malang, Toyota Innova Reborn Malang, Toyota Avanza Malang, Toyota Hiace Commuter Malang, Toyota Alphard Malang, Toyota Fortuner Malang',
     },
     nav: {
       home: 'Home',
@@ -534,16 +610,21 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       filterAll: 'All',
       filterMpv: 'MPV',
       filterVan: 'Van',
+      filterSuv: 'SUV',
       quickSpecs: 'Technical Specs',
       quickFleet: 'Explore Fleet',
       quickBook: 'Book via WhatsApp',
       exploreFleet: 'Explore Fleet',
       bookWhatsapp: 'Book via WhatsApp',
+      comingSoonBadge: 'Coming Soon',
+      comingSoonCta: 'Coming Soon',
       prevSlide: 'Previous vehicle',
       nextSlide: 'Next vehicle',
       specPassengers: 'Passenger Capacity',
       specLuggage: 'Luggage Capacity',
       specTransmission: 'Transmission',
+      specStatus: 'Fleet Status',
+      specStatusPending: 'In Preparation',
       callMeRate: 'Call Me',
       startingFrom: 'From',
       perDay: '/ day',
@@ -554,14 +635,21 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     },
     fleet: {
       kicker: 'Vehicle Collection',
-      title: 'Five Signature Chauffeur-Driven Vehicles',
+      title: 'Chauffeur-Driven Fleet Catalog',
       subtitle:
-        'Every vehicle is regularly inspected and operated strictly with our experienced local drivers across Malang Kota, Batu, and East Java.',
+        'Five active vehicles are open for WhatsApp booking with professional local drivers across Malang Kota and Batu. Toyota Alphard and Toyota Fortuner are currently being prepared.',
       filterAll: 'All Vehicles',
-      filterMpv: 'Executive & Family MPV',
-      filterVan: 'Group Passenger Van',
+      filterMpv: 'MPV',
+      filterVan: 'Van',
+      filterSuv: 'SUV',
       viewDetails: 'View Details',
       bookNow: 'Book via WhatsApp',
+      comingSoonBadge: 'Coming Soon',
+      comingSoonPreparing: 'Currently Preparing',
+      comingSoonDisabledCta: 'Not Yet Available',
+      comingSoonNoPrice: 'Price not yet announced',
+      comingSoonSpecsNote:
+        'Passenger capacity, detailed cabin amenities, and official rental rates will be published once unit verification is complete.',
       passengersUnit: 'Passengers',
       driverIncluded: 'Driver Included',
       callMe: 'Call Me',
@@ -583,6 +671,9 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       specServiceModeValue: 'Chauffeur-Driven Only (No Self-Drive)',
       specYear: 'Model Year',
       specFuel: 'Fuel Type',
+      specStatus: 'Availability Status',
+      specStatusAvailable: 'Available (WhatsApp Confirmation)',
+      specStatusComingSoon: 'Coming Soon — In Preparation',
       facilitiesTitle: 'Cabin Amenities',
       pricingTitle: 'Rental Rate Information',
       pricingDisclaimer:
@@ -670,93 +761,117 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       subtitle:
         'Serving city transfers, Batu mountain resorts, and East Java excursions with clear regional pickup and drop-off pricing.',
     },
-    testimonials: {
-      kicker: 'Client Stories',
-      title: 'Travelers Who Rode With Us',
+    standards: {
+      kicker: 'Service Standards',
+      title: 'Transparent Operations & Upcoming Fleet',
       subtitle:
-        'Notes from families, corporate guests, and group coordinators who booked with Sahabat Holiday.',
+        'Service policies, chauffeur-only terms, and vehicle launch statuses presented clearly without inflated claims.',
     },
     booking: {
-      kicker: 'Reservation Form',
-      title: 'Direct WhatsApp Booking',
+      kicker: 'Quick Booking',
+      title: 'Book via WhatsApp',
       subtitle:
-        'Complete your itinerary details below to calculate regional surcharges automatically and generate a ready-to-send message to Sahabat Holiday official WhatsApp.',
+        'Complete 4 simple steps to prepare your booking request. No account, no clutter—straight to our official WhatsApp.',
       driverNotice:
-        'All Sahabat Holiday vehicles come with professional driver services. Self-drive rentals are not available.',
-      sectionCustomer: '01. Customer & Vehicle Selection',
-      sectionTrip: '02. Rental Schedule & Destination',
-      sectionPickup: '03. Pickup Location',
-      sectionDropoff: '04. Drop-off Location',
-      sectionNotes: '05. Additional Notes',
+        'All vehicles include a professional driver. Self-drive rentals are not available.',
+      comingSoonNote:
+        'Toyota Alphard and Toyota Fortuner are currently Coming Soon and not yet open for booking.',
+      section1Service: '01. Trip Type',
+      section2Vehicle: '02. Select Vehicle',
+      section3Schedule: '03. Schedule & Location',
+      section4Customer: '04. Your Details',
+      serviceDailyTitle: 'Daily Car Rental',
+      serviceDailyDesc: 'Flexible trips across Malang Kota, Batu, & nearby.',
+      serviceAirportTitle: 'Airport Transfer',
+      serviceAirportDesc: 'Abdul Rachman Saleh Malang & Juanda Surabaya.',
+      serviceTourTitle: 'Private Tour',
+      serviceTourDesc: 'Batu City, Mount Bromo, beaches, & East Java.',
+      airportDirectionLabel: 'Transfer Direction',
+      airportDirPickup: 'Airport Pickup',
+      airportDirDropoff: 'Drop-off to Airport',
+      airportDirRoundTrip: 'Round-Trip',
+      airportSelectLabel: 'Select Airport',
+      airportMlg: 'Abdul Rachman Saleh Airport Malang',
+      airportSub: 'Juanda International Airport Surabaya',
+      airportRateNotice: 'Confirm price via WhatsApp',
+      fieldFlightNumber: 'Flight Number (Optional)',
+      placeholderFlightNumber: 'Example: GA 290 / JT 562',
+      fieldArrivalDate: 'Arrival Date',
+      fieldArrivalTime: 'Arrival Time',
+      fieldReturnDate: 'Return Date',
+      fieldReturnTime: 'Return Pickup Time',
+      fieldLuggage: 'Luggage Count',
+      fieldHotelAddressPickup: 'Hotel / Destination Address',
+      fieldHotelAddressDropoff: 'Hotel / Pickup Address',
+      fieldHotelAddressRound: 'Hotel / Address in Malang or Batu',
+      fieldCityZone: 'Hotel / Address Zone',
       fieldName: 'Customer Name',
       placeholderName: 'Example: Daniel Carter',
-      fieldWhatsapp: 'WhatsApp Number',
+      fieldWhatsapp: 'Active WhatsApp Number',
       placeholderWhatsapp: 'Example: +6281234567890',
-      fieldVehicle: 'Vehicle Selection',
-      fieldDate: 'Rental Date',
+      fieldDate: 'Pickup Date',
       fieldTime: 'Pickup Time',
-      fieldDuration: 'Rental Duration (Days)',
+      fieldDuration: 'Duration (Days)',
       durationDaysUnit: 'Days',
-      fieldPassengers: 'Passenger Count',
-      fieldDestination: 'Travel Destination',
-      placeholderDestination: 'Example: Malang Kota, Batu City, or Mount Bromo',
-      fieldPickupArea: 'Pickup Area',
-      fieldPickupAddress: 'Pickup Address',
-      placeholderPickupAddress: 'Hotel name, station, airport, or street address',
-      fieldPickupGps: 'Pickup GPS Location',
-      fieldPickupPhoto: 'Pickup Location Photo Attachment (Optional)',
-      fieldDropoffArea: 'Drop-off Area',
-      fieldDropoffAddress: 'Drop-off Address',
-      placeholderDropoffAddress: 'Hotel name, station, airport, or street address',
-      fieldDropoffGps: 'Drop-off GPS Location',
-      fieldDropoffPhoto: 'Drop-off Location Photo Attachment (Optional)',
-      fieldNotes: 'Additional Notes',
-      placeholderNotes: 'Flight number, child seat requests, meeting instructions, or special needs.',
-      areaMalangKota: 'Malang Kota (Rp 0 additional fee)',
-      areaKotaBatu: 'Kota Batu (+Rp 250,000 one-way)',
-      areaOutside: 'Outside Malang Kota & Batu Service Area',
+      fieldPassengers: 'Passengers',
+      fieldTourDestination: 'Tour Destination (Optional)',
+      placeholderTourDestination: 'Example: Mount Bromo, Batu City, or South Beaches',
+      fieldPickupLocation: 'Pickup Location',
+      fieldDropoffLocation: 'Drop-off Location',
+      fieldAddressLandmark: 'Address / Landmark',
+      placeholderAddressLandmark: 'Hotel name, station, or street landmark',
+      fieldNotes: 'Additional Notes (Optional)',
+      placeholderNotes: 'Child seat, special requests, or extra details.',
+      areaMalangKota: 'Malang Kota (Rp 0)',
+      areaKotaBatu: 'Kota Batu (+Rp 250,000)',
+      areaAirportMlg: 'Abdul Rachman Saleh Airport (Confirm via WA)',
+      areaAirportSub: 'Juanda Airport Surabaya (Confirm via WA)',
+      areaOutside: 'Other Location (Confirm via WA)',
+      optionalExtrasToggle: 'Add map pin or location photo (Optional)',
+      optionalExtrasHint: 'Not required. Typing your address/landmark above is enough.',
       pickOnMap: 'Pick on Map',
-      useMyLocation: 'Use My GPS',
-      openGoogleMaps: 'Open Google Maps',
-      choosePhoto: 'Select Photo',
+      useMyLocation: 'Use GPS',
+      clearPin: 'Clear Pin',
+      choosePhoto: 'Attach Photo',
       removePhoto: 'Remove',
-      photoHelper: 'JPG, PNG, or WebP. Files are not attached automatically via WhatsApp links.',
+      photoHelper: 'Optional. Photos must be sent manually inside WhatsApp chat.',
       photoSelectedPrefix: 'Selected photo:',
-      summaryTitle: 'Price Breakdown',
+      pinSelectedPrefix: 'Map pin:',
+      summaryTitle: 'Booking Summary',
+      summaryService: 'Service',
       summaryVehicle: 'Vehicle',
-      summaryBaseRate: 'Estimated Vehicle Rate',
-      summaryPickupFee: 'Pickup Area Fee',
-      summaryDropoffFee: 'Drop-off Area Fee',
+      summaryBaseRate: 'Estimated Rate',
+      summaryPickupFee: 'Pickup Fee',
+      summaryDropoffFee: 'Drop-off Fee',
+      summaryBatuFee: 'Kota Batu Area Fee',
       summaryTotal: 'Estimated Total',
-      summaryOutsideNotice: 'Additional charges require WhatsApp confirmation.',
+      summaryAirportNote: 'Airport transfer rates are confirmed via WhatsApp.',
+      summaryOutsideNotice: 'Outside area rates require WhatsApp confirmation.',
       summaryFinalConfirm:
-        'All final rental prices, fuel/tolls/parking, and vehicle availability must be confirmed via WhatsApp.',
-      submitWhatsapp: 'Generate & Open WhatsApp',
-      resetForm: 'Reset Form',
-      validationName: 'Please enter customer name.',
-      validationPhone: 'Please enter a valid WhatsApp number.',
-      validationDate: 'Please select a valid rental date (tomorrow or later).',
-      validationDestination: 'Please enter your travel destination.',
-      validationPickupAddress: 'Please enter your pickup address.',
-      validationDropoffAddress: 'Please enter your drop-off address.',
-      resultTitle: 'Booking Summary Ready for WhatsApp',
-      resultOpenWhatsapp: 'Open WhatsApp Chat',
+        'Your booking is not confirmed until our team replies in WhatsApp.',
+      submitBookNow: 'BOOK NOW · WHATSAPP',
+      resetForm: 'Reset',
+      validationName: 'Please enter your name.',
+      validationPhone: 'Please enter an active WhatsApp number.',
+      validationDate: 'Please select a valid date (tomorrow or later).',
+      validationReturnDate: 'Return date must be on or after the departure date.',
+      validationAddress: 'Please enter your address or landmark.',
+      resultTitle: 'WhatsApp Message Ready',
+      resultPendingNotice:
+        'Opening WhatsApp does not automatically confirm your booking. Please send the message and wait for our team to confirm availability and pricing.',
+      resultOpenWhatsapp: 'Open WhatsApp Now',
       resultCopyMessage: 'Copy Message',
-      resultCopied: 'Message Copied',
-      resultAttachmentTitle: 'Important Photo Attachment Notice',
-      resultAttachmentWarning:
-        'WhatsApp wa.me links cannot automatically attach uploaded files. Your selected photos have not been delivered yet—please attach them manually inside the WhatsApp chat after it opens.',
-      resultSelectedPhotos: 'Photos to attach manually:',
-      resultNoPhotos: 'No photos selected. You may still share location photos directly in the WhatsApp chat.',
+      resultCopied: 'Copied',
+      resultPhotoReminder: 'Reminder: please attach your selected photo manually in WhatsApp:',
       mapModalTitlePickup: 'Select Pickup Point',
       mapModalTitleDropoff: 'Select Drop-off Point',
-      mapSearchPlaceholder: 'Search address, hotel, or station in Malang/Batu...',
+      mapSearchPlaceholder: 'Search address, hotel, or station...',
       mapSearchButton: 'Search',
       mapSearching: 'Searching...',
-      mapSearchEmpty: 'Address not found. Click directly on the map instead.',
-      mapHelper: 'Click or drag the marker to pinpoint exact GPS coordinates.',
-      mapConfirm: 'Confirm Point',
-      mapClose: 'Close Map',
+      mapSearchEmpty: 'Location not found. Click directly on the map.',
+      mapHelper: 'Click or drag the pin to save an optional map point.',
+      mapConfirm: 'Use This Point',
+      mapClose: 'Close',
       mapCoordinatesLabel: 'Coordinates',
     },
     contact: {

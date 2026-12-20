@@ -3,7 +3,7 @@ import { Clock, Globe, MapPin, MessageCircle } from 'lucide-react';
 import { SITE_CONFIG } from '../data/fleetData';
 import { TRANSLATIONS } from '../i18n/translations';
 import type { FleetVehicle, Locale } from '../types/rental';
-import { buildSimpleWhatsAppUrl } from '../utils/bookingLogic';
+import { buildAppRoute, buildSimpleWhatsAppUrl, isVehicleComingSoon } from '../utils/bookingLogic';
 import { BrandMark } from './BrandMark';
 
 interface ContactAndFooterProps {
@@ -174,14 +174,19 @@ export const ContactAndFooter: React.FC<ContactAndFooterProps> = ({
                 {vehicles.map((v) => (
                   <li key={v.slug}>
                     <a
-                      href={`/${locale}/${locale === 'id' ? 'armada' : 'fleet'}/${v.slug}`}
+                      href={buildAppRoute(locale, 'vehicle', v.slug)}
                       onClick={(e) => {
                         e.preventDefault();
                         onSelectVehicle(v);
                       }}
-                      className="hover:text-white transition-colors"
+                      className="hover:text-white transition-colors inline-flex items-center gap-2"
                     >
-                      {v.name}
+                      <span>{v.name}</span>
+                      {isVehicleComingSoon(v) && (
+                        <span className="text-[9px] tracking-[0.14em] uppercase text-[#C9D0D5]/80">
+                          (Soon)
+                        </span>
+                      )}
                     </a>
                   </li>
                 ))}
