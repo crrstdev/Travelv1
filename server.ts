@@ -1,8 +1,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { createServer as createViteServer } from 'vite';
-import { isKnownPublicPath } from './src/utils/bookingLogic';
+import { isKnownPublicPath } from './src/utils/bookingLogic.ts';
 
 const MIME_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -120,6 +119,7 @@ async function startServer() {
     | null = null;
 
   if (!isProd) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
