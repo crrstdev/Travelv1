@@ -38,7 +38,10 @@ interface ServerVehicleMeta {
 
 const SERVER_PAGE_META: Record<
   'id' | 'en',
-  Record<'home' | 'fleet' | 'pricelist' | 'booking' | 'about' | 'contact' | 'partners', ServerSeoMeta>
+  Record<
+    'home' | 'fleet' | 'pricelist' | 'booking' | 'about' | 'contact' | 'partners' | 'terms' | 'mou',
+    ServerSeoMeta
+  >
 > = {
   id: {
     home: {
@@ -58,11 +61,11 @@ const SERVER_PAGE_META: Record<
       ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
     },
     pricelist: {
-      title: 'Pricelist Rental Mobil Malang | Sahabat Holiday',
+      title: 'Pricelist Rental Mobil Malang – Sahabat Holiday',
       description:
-        'Lihat informasi harga rental mobil dengan sopir di Malang. Tersedia Avanza, Innova, Hiace dan layanan paket All-In. Konfirmasi harga melalui WhatsApp Sahabat Holiday.',
+        'Daftar harga rental mobil Malang dengan driver Sahabat Holiday: Avanza mulai Rp700.000, Innova Reborn Rp1.100.000, Innova Zenix Rp1.200.000, biaya driver Rp250.000/hari, jasa booking mulai Rp25.000, serta simulasi estimasi biaya.',
       keywords:
-        'Pricelist Rental Mobil Malang, Harga Sewa Mobil Malang, Biaya Sopir Rental Mobil Malang, Harga Rental Hiace Malang, Harga Rental Innova Malang, Paket Rental Mobil All In Malang',
+        'Pricelist Rental Mobil Malang, Harga Sewa Mobil Malang, Biaya Driver Rental Mobil Malang, Harga Avanza Malang, Harga Innova Reborn Malang, Harga Innova Zenix Malang, Booking Rental Mobil Malang',
       ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
     },
     booking: {
@@ -97,6 +100,22 @@ const SERVER_PAGE_META: Record<
         'Our Partners Sahabat Holiday, Partner Malang, PickupMe Laundry, Acaravia',
       ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
     },
+    terms: {
+      title: 'Syarat dan Ketentuan Layanan Sahabat Holiday',
+      description:
+        'Syarat dan ketentuan resmi layanan rental mobil dengan sopir Sahabat Holiday Malang: biaya tambahan, DP 50%, jasa booking, pembatalan, refund maksimal 25%, dan perubahan jadwal.',
+      keywords:
+        'Syarat dan Ketentuan Sahabat Holiday, Ketentuan DP 50%, Kebijakan Refund Rental Mobil Malang',
+      ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
+    },
+    mou: {
+      title: 'MOU Pemesanan Layanan Rental Mobil – Sahabat Holiday',
+      description:
+        'Ringkasan kesepakatan pemesanan (MOU) layanan rental mobil Sahabat Holiday mencakup pasal pemesanan, DP 50%, biaya layanan, pembatalan, dan refund.',
+      keywords:
+        'MOU Pemesanan Sahabat Holiday, Kesepakatan Rental Mobil Malang, Ketentuan DP dan Refund',
+      ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
+    },
   },
   en: {
     home: {
@@ -116,11 +135,11 @@ const SERVER_PAGE_META: Record<
       ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
     },
     pricelist: {
-      title: 'Malang Car Rental Prices | Sahabat Holiday',
+      title: 'Malang Car Rental Pricelist – Sahabat Holiday',
       description:
-        'Explore chauffeur-driven car rental price guidance in Malang: Avanza, Innova, Hiace, driver service rate, and custom All-In travel packages. Confirm latest rates via WhatsApp.',
+        'Sahabat Holiday Malang car rental pricelist with driver: Avanza from Rp700,000, Innova Reborn Rp1,100,000, Innova Zenix Rp1,200,000, driver fee Rp250,000/day, booking fee from Rp25,000, and cost estimator.',
       keywords:
-        'Malang Car Rental Prices, Malang Chauffeur Service, Private Car Rental Malang, Malang All Inclusive Car Rental',
+        'Malang Car Rental Pricelist, Malang Chauffeur Service Rates, Avanza Innova Zenix Malang Price, Malang Booking Policy',
       ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
     },
     booking: {
@@ -153,6 +172,22 @@ const SERVER_PAGE_META: Record<
         'Growing Together, Creating Better Experiences. Explore partners featured by Sahabat Holiday: PickupMe Laundry and Acaravia.',
       keywords:
         'Sahabat Holiday Partners, Malang Partner Directory, PickupMe Laundry, Acaravia',
+      ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
+    },
+    terms: {
+      title: 'Sahabat Holiday Service Terms and Conditions',
+      description:
+        'Official terms and conditions for Sahabat Holiday chauffeur-driven car rental in Malang: fees, 50% DP, booking service fee, cancellations, max 25% refund, and schedule changes.',
+      keywords:
+        'Sahabat Holiday Terms and Conditions, 50% DP Policy, Malang Car Rental Refund Policy',
+      ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
+    },
+    mou: {
+      title: 'Booking Memorandum of Understanding (MOU) – Sahabat Holiday',
+      description:
+        'Booking agreement summary (MOU) for Sahabat Holiday car rental services covering booking terms, 50% DP, booking fee, cancellation, and refund.',
+      keywords:
+        'Sahabat Holiday Booking MOU, Car Rental Agreement Malang, DP and Refund Summary',
       ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
     },
   },
@@ -245,7 +280,7 @@ const SERVER_VEHICLES: Record<VehicleSlug, ServerVehicleMeta> = {
       id: 'Toyota Innova Zenix menawarkan siluet crossover modern, platform monocoque stabil, dan keheningan kabin unggulan bersama sopir di Malang Kota dan Kota Batu.',
       en: 'Toyota Innova Zenix pairs a sleek crossover silhouette with a refined monocoque chassis and whisper-quiet cabin with driver across Malang and Batu.',
     },
-    dailyRate: 950000,
+    dailyRate: 1200000,
     priceMode: 'starting_estimate',
     specsVerified: true,
     year: '2024',
@@ -256,14 +291,14 @@ const SERVER_VEHICLES: Record<VehicleSlug, ServerVehicleMeta> = {
       id: {
         title: 'Rental Innova Zenix Malang Dengan Sopir – Sahabat Holiday',
         description:
-          'Sewa mobil Innova Zenix di Malang Kota dan Batu dengan sopir profesional. Estimasi mulai Rp 950.000/hari, tanpa lepas kunci.',
+          'Sewa mobil Innova Zenix di Malang Kota dan Batu dengan sopir profesional. Harga mulai Rp1.200.000/hari (belum termasuk driver, tol, dan parkir), tanpa lepas kunci.',
         keywords:
           'Rental Innova Zenix Malang, Sewa Innova Zenix Malang, Rental Mobil Malang, Rental Mobil Kota Batu',
       },
       en: {
         title: 'Toyota Innova Zenix Rental Malang With Driver – Sahabat Holiday',
         description:
-          'Rent a Toyota Innova Zenix in Malang and Batu with a professional driver. Starting estimate Rp 950,000/day for executive and family travel.',
+          'Rent a Toyota Innova Zenix in Malang and Batu with a professional driver. Starting from Rp1,200,000/day (excludes driver, tolls, and parking).',
         keywords:
           'Innova Zenix Rental Malang, Premium MPV Rental East Java, Malang Airport Transfer',
       },
@@ -278,7 +313,7 @@ const SERVER_VEHICLES: Record<VehicleSlug, ServerVehicleMeta> = {
       id: 'Toyota Innova Reborn menghadirkan suspensi empuk serta kabin lapang untuk perjalanan dinas, wisata Kota Batu, hingga jalur Bromo bersama sopir lokal berpengalaman.',
       en: 'Toyota Innova Reborn delivers supple suspension and spacious seating for business trips, Batu highland tours, and Mount Bromo transfers with an experienced local driver.',
     },
-    dailyRate: 750000,
+    dailyRate: 1100000,
     priceMode: 'starting_estimate',
     specsVerified: true,
     year: '2023',
@@ -289,14 +324,14 @@ const SERVER_VEHICLES: Record<VehicleSlug, ServerVehicleMeta> = {
       id: {
         title: 'Rental Innova Reborn Malang Dengan Sopir – Sahabat Holiday',
         description:
-          'Sewa Toyota Innova Reborn di Malang Kota dengan sopir profesional. Estimasi mulai Rp 750.000/hari untuk wisata Kota Batu, Bromo, dan perjalanan dinas.',
+          'Sewa Toyota Innova Reborn di Malang Kota dengan sopir profesional. Harga mulai Rp1.100.000/hari (belum termasuk driver, tol, dan parkir), tanpa lepas kunci.',
         keywords:
           'Rental Innova Reborn Malang, Sewa Mobil Malang, Rental Mobil Dengan Sopir Malang, Rental Mobil Kota Batu',
       },
       en: {
         title: 'Toyota Innova Reborn Rental Malang With Driver – Sahabat Holiday',
         description:
-          'Book a Toyota Innova Reborn in Malang with driver. Starting estimate Rp 750,000/day for Batu tours, Bromo trips, and corporate travel.',
+          'Book a Toyota Innova Reborn in Malang with driver. Starting from Rp1,100,000/day (excludes driver, tolls, and parking).',
         keywords:
           'Innova Reborn Rental Malang, Private Car Rental Malang, Malang Driver Service',
       },
@@ -311,7 +346,7 @@ const SERVER_VEHICLES: Record<VehicleSlug, ServerVehicleMeta> = {
       id: 'Toyota Avanza menyajikan kabin fleksibel hingga 7 penumpang dengan AC double blower dan manuver lincah bersama sopir di Malang Kota.',
       en: 'Toyota Avanza offers flexible seating for up to 7 passengers, double-blower air conditioning, and agile city handling with driver across Malang Kota.',
     },
-    dailyRate: 550000,
+    dailyRate: 700000,
     priceMode: 'starting_estimate',
     specsVerified: true,
     year: '2024',
@@ -322,14 +357,14 @@ const SERVER_VEHICLES: Record<VehicleSlug, ServerVehicleMeta> = {
       id: {
         title: 'Rental Avanza Malang Dengan Sopir – Sahabat Holiday',
         description:
-          'Sewa Toyota Avanza di Malang Kota dan Kota Batu dengan sopir profesional. Estimasi mulai Rp 550.000/hari untuk keluarga dan perjalanan dinas.',
+          'Sewa Toyota Avanza di Malang Kota dan Kota Batu dengan sopir profesional. Harga mulai Rp700.000/hari (belum termasuk driver, tol, dan parkir), tanpa lepas kunci.',
         keywords:
           'Rental Avanza Malang, Sewa Avanza Malang, Rental Mobil Malang, Rental Mobil Dengan Sopir Malang',
       },
       en: {
         title: 'Toyota Avanza Rental Malang With Driver – Sahabat Holiday',
         description:
-          'Rent a Toyota Avanza in Malang with a professional driver. Starting estimate Rp 550,000/day for family sightseeing and city transfers.',
+          'Rent a Toyota Avanza in Malang with a professional driver. Starting from Rp700,000/day (excludes driver, tolls, and parking).',
         keywords: 'Avanza Rental Malang, Family Car Rental Malang, Malang Chauffeur Service',
       },
     },
@@ -569,6 +604,20 @@ function injectRouteSeo(html: string, pathname: string, isNotFound: boolean): st
       position: 2,
       name: 'Our Partners',
       item: `${ORIGIN}${buildAppRoute(lang, 'partners')}`,
+    });
+  } else if (view === 'terms') {
+    breadcrumbs.push({
+      '@type': 'ListItem',
+      position: 2,
+      name: lang === 'id' ? 'Syarat & Ketentuan' : 'Terms & Conditions',
+      item: canonicalUrl,
+    });
+  } else if (view === 'mou') {
+    breadcrumbs.push({
+      '@type': 'ListItem',
+      position: 2,
+      name: lang === 'id' ? 'MOU Pemesanan' : 'Booking MOU',
+      item: canonicalUrl,
     });
   }
   if (view === 'vehicle' && vehicle && vehicleSlug) {

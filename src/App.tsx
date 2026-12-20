@@ -5,6 +5,7 @@ import { BookingSection } from './components/BookingSection';
 import { ContactPage } from './components/ContactPage';
 import { FleetGallerySection } from './components/FleetGallerySection';
 import { HomePage } from './components/HomePage';
+import { MouPage, TermsPage } from './components/LegalPages';
 import { Navbar } from './components/Navbar';
 import { PageHeader } from './components/PageHeader';
 import { PartnerDetailPage } from './components/PartnerDetailPage';
@@ -278,6 +279,14 @@ export default function App() {
             onNavigateView={handleNavigateView}
             onOpenPartner={handleOpenPartner}
           />
+        )}
+
+        {route.view === 'terms' && (
+          <TermsPage locale={route.lang} onNavigateView={handleNavigateView} />
+        )}
+
+        {route.view === 'mou' && (
+          <MouPage locale={route.lang} onNavigateView={handleNavigateView} />
         )}
       </main>
 

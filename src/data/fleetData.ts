@@ -259,10 +259,10 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
     },
     pricing: {
       priceMode: 'starting_estimate',
-      dailyRate: 950000,
+      dailyRate: 1200000,
       note: {
-        id: 'Estimasi harga mulai per hari termasuk jasa sopir. Belum termasuk BBM, tol, parkir, serta biaya wilayah Kota Batu bila berlaku.',
-        en: 'Starting daily estimate with driver included. Fuel, tolls, parking, and applicable Batu area fees are excluded.',
+        id: 'Harga mulai per hari untuk layanan rental dengan driver. Belum termasuk biaya driver (Rp250.000/hari), jasa booking (mulai Rp25.000), tol, dan parkir.',
+        en: 'Starting daily rate for chauffeur-driven rental. Excludes driver service (Rp250,000/day), booking fee (from Rp25,000), tolls, and parking.',
       },
     },
     seo: {
@@ -271,8 +271,8 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         en: 'Toyota Innova Zenix Rental Malang With Driver – Sahabat Holiday',
       },
       description: {
-        id: 'Sewa mobil Innova Zenix di Malang Kota dan Batu dengan sopir profesional. Estimasi mulai Rp 950.000/hari, tanpa lepas kunci.',
-        en: 'Rent a Toyota Innova Zenix in Malang and Batu with a professional driver. Starting estimate Rp 950,000/day for executive and family travel.',
+        id: 'Sewa mobil Innova Zenix di Malang Kota dan Batu dengan sopir profesional. Harga mulai Rp1.200.000/hari (belum termasuk driver, tol, dan parkir), tanpa lepas kunci.',
+        en: 'Rent a Toyota Innova Zenix in Malang and Batu with a professional driver. Starting from Rp1,200,000/day (excludes driver, tolls, and parking).',
       },
       keywords: {
         id: 'Rental Innova Zenix Malang, Sewa Innova Zenix Malang, Rental Mobil Malang, Rental Mobil Kota Batu',
@@ -393,10 +393,10 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
     },
     pricing: {
       priceMode: 'starting_estimate',
-      dailyRate: 750000,
+      dailyRate: 1100000,
       note: {
-        id: 'Estimasi harga mulai per hari termasuk jasa sopir. Belum termasuk BBM, tol, parkir, serta biaya wilayah Kota Batu bila berlaku.',
-        en: 'Starting daily estimate with driver included. Fuel, tolls, parking, and applicable Batu area fees are excluded.',
+        id: 'Harga mulai per hari untuk layanan rental dengan driver. Belum termasuk biaya driver (Rp250.000/hari), jasa booking (mulai Rp25.000), tol, dan parkir.',
+        en: 'Starting daily rate for chauffeur-driven rental. Excludes driver service (Rp250,000/day), booking fee (from Rp25,000), tolls, and parking.',
       },
     },
     seo: {
@@ -405,8 +405,8 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         en: 'Toyota Innova Reborn Rental Malang With Driver – Sahabat Holiday',
       },
       description: {
-        id: 'Sewa Toyota Innova Reborn di Malang Kota dengan sopir profesional. Estimasi mulai Rp 750.000/hari untuk wisata Kota Batu, Bromo, dan perjalanan dinas.',
-        en: 'Book a Toyota Innova Reborn in Malang with driver. Starting estimate Rp 750,000/day for Batu tours, Bromo trips, and corporate travel.',
+        id: 'Sewa Toyota Innova Reborn di Malang Kota dengan sopir profesional. Harga mulai Rp1.100.000/hari (belum termasuk driver, tol, dan parkir), tanpa lepas kunci.',
+        en: 'Book a Toyota Innova Reborn in Malang with driver. Starting from Rp1,100,000/day (excludes driver, tolls, and parking).',
       },
       keywords: {
         id: 'Rental Innova Reborn Malang, Sewa Mobil Malang, Rental Mobil Dengan Sopir Malang, Rental Mobil Kota Batu',
@@ -527,10 +527,10 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
     },
     pricing: {
       priceMode: 'starting_estimate',
-      dailyRate: 550000,
+      dailyRate: 700000,
       note: {
-        id: 'Estimasi harga mulai per hari termasuk jasa sopir. Belum termasuk BBM, tol, parkir, serta biaya wilayah Kota Batu bila berlaku.',
-        en: 'Starting daily estimate with driver included. Fuel, tolls, parking, and applicable Batu area fees are excluded.',
+        id: 'Harga mulai per hari untuk layanan rental dengan driver. Belum termasuk biaya driver (Rp250.000/hari), jasa booking (mulai Rp25.000), tol, dan parkir.',
+        en: 'Starting daily rate for chauffeur-driven rental. Excludes driver service (Rp250,000/day), booking fee (from Rp25,000), tolls, and parking.',
       },
     },
     seo: {
@@ -539,8 +539,8 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         en: 'Toyota Avanza Rental Malang With Driver – Sahabat Holiday',
       },
       description: {
-        id: 'Sewa Toyota Avanza di Malang Kota dan Kota Batu dengan sopir profesional. Estimasi mulai Rp 550.000/hari untuk keluarga dan perjalanan dinas.',
-        en: 'Rent a Toyota Avanza in Malang with a professional driver. Starting estimate Rp 550,000/day for family sightseeing and city transfers.',
+        id: 'Sewa Toyota Avanza di Malang Kota dan Kota Batu dengan sopir profesional. Harga mulai Rp700.000/hari (belum termasuk driver, tol, dan parkir), tanpa lepas kunci.',
+        en: 'Rent a Toyota Avanza in Malang with a professional driver. Starting from Rp700,000/day (excludes driver, tolls, and parking).',
       },
       keywords: {
         id: 'Rental Avanza Malang, Sewa Avanza Malang, Rental Mobil Malang, Rental Mobil Dengan Sopir Malang',

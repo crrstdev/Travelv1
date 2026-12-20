@@ -282,11 +282,11 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
         'Katalog armada Sahabat Holiday di Malang Kota dan Kota Batu: Hiace Premio, Innova Zenix, Innova Reborn, Avanza, Hiace Commuter, serta Alphard & Fortuner segera hadir.',
       fleetKeywords:
         'Rental Mobil Malang, Rental Hiace Premio Malang, Rental Innova Zenix Malang, Rental Innova Reborn Malang, Rental Avanza Malang, Rental Hiace Commuter Malang, Rental Alphard Malang, Rental Fortuner Malang',
-      pricelistTitle: 'Pricelist Rental Mobil Malang | Sahabat Holiday',
+      pricelistTitle: 'Pricelist Rental Mobil Malang – Sahabat Holiday',
       pricelistDescription:
-        'Lihat informasi harga rental mobil dengan sopir di Malang. Tersedia Avanza, Innova, Hiace dan layanan paket All-In. Konfirmasi harga melalui WhatsApp Sahabat Holiday.',
+        'Daftar harga rental mobil Malang dengan driver Sahabat Holiday: Avanza mulai Rp700.000, Innova Reborn Rp1.100.000, Innova Zenix Rp1.200.000, biaya driver Rp250.000/hari, jasa booking mulai Rp25.000, serta simulasi estimasi biaya.',
       pricelistKeywords:
-        'Pricelist Rental Mobil Malang, Harga Sewa Mobil Malang, Biaya Sopir Rental Mobil Malang, Harga Rental Hiace Malang, Harga Rental Innova Malang, Paket Rental Mobil All In Malang',
+        'Pricelist Rental Mobil Malang, Harga Sewa Mobil Malang, Biaya Driver Rental Mobil Malang, Harga Avanza Malang, Harga Innova Reborn Malang, Harga Innova Zenix Malang, Booking Rental Mobil Malang',
       bookingTitle: 'Booking Rental Mobil & Antar Jemput Bandara – Sahabat Holiday Malang',
       bookingDescription:
         'Formulir booking singkat via WhatsApp untuk rental mobil harian, perjalanan wisata, dan antar jemput Bandara Abdul Rachman Saleh Malang & Juanda Surabaya.',
@@ -628,11 +628,11 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
         'Browse our chauffeur-driven fleet in Malang and Batu: Hiace Premio, Innova Zenix, Innova Reborn, Avanza, Hiace Commuter, plus upcoming Alphard & Fortuner.',
       fleetKeywords:
         'Toyota Hiace Premio Malang, Toyota Innova Zenix Malang, Toyota Innova Reborn Malang, Toyota Avanza Malang, Toyota Hiace Commuter Malang, Toyota Alphard Malang, Toyota Fortuner Malang',
-      pricelistTitle: 'Malang Car Rental Prices | Sahabat Holiday',
+      pricelistTitle: 'Malang Car Rental Pricelist – Sahabat Holiday',
       pricelistDescription:
-        'Explore chauffeur-driven car rental price guidance in Malang: Avanza, Innova, Hiace, driver service rate, and custom All-In travel packages. Confirm latest rates via WhatsApp.',
+        'Sahabat Holiday Malang car rental pricelist with driver: Avanza from Rp700,000, Innova Reborn Rp1,100,000, Innova Zenix Rp1,200,000, driver fee Rp250,000/day, booking fee from Rp25,000, and cost estimator.',
       pricelistKeywords:
-        'Malang Car Rental Prices, Malang Chauffeur Service, Private Car Rental Malang, Malang All Inclusive Car Rental',
+        'Malang Car Rental Pricelist, Malang Chauffeur Service Rates, Avanza Innova Zenix Malang Price, Malang Booking Policy',
       bookingTitle: 'Book Car Rental & Airport Transfer – Sahabat Holiday Malang',
       bookingDescription:
         'Quick WhatsApp booking for daily car rental, private tours, and airport transfers for Abdul Rachman Saleh Malang and Juanda Surabaya.',

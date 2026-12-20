@@ -61,7 +61,9 @@ export function isKnownPublicPath(pathname: string): boolean {
         parts[1] === 'booking' ||
         parts[1] === 'tentang-kami' ||
         parts[1] === 'contact' ||
-        parts[1] === 'partners'
+        parts[1] === 'partners' ||
+        parts[1] === 'syarat-ketentuan' ||
+        parts[1] === 'mou-pemesanan'
       );
     }
     if (parts[0] === 'en') {
@@ -71,7 +73,9 @@ export function isKnownPublicPath(pathname: string): boolean {
         parts[1] === 'booking' ||
         parts[1] === 'about-us' ||
         parts[1] === 'contact' ||
-        parts[1] === 'partners'
+        parts[1] === 'partners' ||
+        parts[1] === 'terms-and-conditions' ||
+        parts[1] === 'booking-mou'
       );
     }
   }
@@ -126,6 +130,12 @@ export function parseAppRoute(pathname: string, fallbackLocale: Locale = 'id'): 
       }
       return { lang: 'id', view: 'partners', vehicleSlug: null, partnerSlug: null };
     }
+    if (second === 'syarat-ketentuan') {
+      return { lang: 'id', view: 'terms', vehicleSlug: null };
+    }
+    if (second === 'mou-pemesanan') {
+      return { lang: 'id', view: 'mou', vehicleSlug: null };
+    }
     return { lang: 'id', view: 'home', vehicleSlug: null };
   }
 
@@ -148,6 +158,12 @@ export function parseAppRoute(pathname: string, fallbackLocale: Locale = 'id'): 
         return { lang: 'en', view: 'partner', vehicleSlug: null, partnerSlug: parts[2] };
       }
       return { lang: 'en', view: 'partners', vehicleSlug: null, partnerSlug: null };
+    }
+    if (second === 'terms-and-conditions') {
+      return { lang: 'en', view: 'terms', vehicleSlug: null };
+    }
+    if (second === 'booking-mou') {
+      return { lang: 'en', view: 'mou', vehicleSlug: null };
     }
     return { lang: 'en', view: 'home', vehicleSlug: null };
   }
@@ -186,6 +202,18 @@ export function parseAppRoute(pathname: string, fallbackLocale: Locale = 'id'): 
   if (first === 'contact') {
     return { lang: fallbackLocale, view: 'contact', vehicleSlug: null };
   }
+  if (first === 'syarat-ketentuan') {
+    return { lang: 'id', view: 'terms', vehicleSlug: null };
+  }
+  if (first === 'terms-and-conditions') {
+    return { lang: 'en', view: 'terms', vehicleSlug: null };
+  }
+  if (first === 'mou-pemesanan') {
+    return { lang: 'id', view: 'mou', vehicleSlug: null };
+  }
+  if (first === 'booking-mou') {
+    return { lang: 'en', view: 'mou', vehicleSlug: null };
+  }
 
   return { lang: fallbackLocale, view: 'home', vehicleSlug: null };
 }
@@ -220,6 +248,12 @@ export function buildAppRoute(
   }
   if (view === 'partners') {
     return `/${lang}/partners/`;
+  }
+  if (view === 'terms') {
+    return lang === 'id' ? '/id/syarat-ketentuan/' : '/en/terms-and-conditions/';
+  }
+  if (view === 'mou') {
+    return lang === 'id' ? '/id/mou-pemesanan/' : '/en/booking-mou/';
   }
   return `/${lang}/`;
 }
@@ -549,6 +583,56 @@ export interface WhatsAppBookingPayload {
   priceMode: PriceDisplayMode;
   dailyRate: number;
   notes?: string;
+  consentMeta?: WhatsAppConsentMeta;
+}
+
+export interface WhatsAppConsentMeta {
+  bookingRefId?: string;
+  termsVersion?: string;
+  mouVersion?: string;
+}
+
+export function formatBookingConsentBlock(
+  locale: Locale,
+  consentMeta?: WhatsAppConsentMeta,
+): string[] {
+  const refLine = consentMeta?.bookingRefId
+    ? locale === 'en'
+      ? `- Session Ref. ID: ${consentMeta.bookingRefId}`
+      : `- ID Referensi Sesi: ${consentMeta.bookingRefId}`
+    : null;
+  const versionLine =
+    consentMeta?.termsVersion || consentMeta?.mouVersion
+      ? locale === 'en'
+        ? `- Document Versions: Terms ${consentMeta.termsVersion || '-'} | MOU ${consentMeta.mouVersion || '-'}`
+        : `- Versi Dokumen: S&K ${consentMeta.termsVersion || '-'} | MOU ${consentMeta.mouVersion || '-'}`
+      : null;
+
+  if (locale === 'en') {
+    return [
+      'BOOKING CONSENT',
+      '- Terms & Conditions: Agreed by customer.',
+      '- Booking MOU: Agreed by customer.',
+      '- 50% DP terms: Read and understood.',
+      '- Cancellation and refund policy: Read and understood.',
+      ...(refLine ? [refLine] : []),
+      ...(versionLine ? [versionLine] : []),
+      '',
+      'Note: This consent is a customer declaration submitted via the website and still requires booking confirmation from Sahabat Holiday.',
+    ];
+  }
+
+  return [
+    'PERSETUJUAN PEMESANAN',
+    '- Syarat & Ketentuan: Disetujui pelanggan.',
+    '- MOU Pemesanan: Disetujui pelanggan.',
+    '- Ketentuan DP 50%: Telah dibaca.',
+    '- Ketentuan pembatalan dan refund: Telah dibaca.',
+    ...(refLine ? [refLine] : []),
+    ...(versionLine ? [versionLine] : []),
+    '',
+    'Catatan: Persetujuan tersebut merupakan pernyataan pelanggan melalui website dan tetap memerlukan konfirmasi pemesanan oleh Sahabat Holiday.',
+  ];
 }
 
 export function buildGoogleMapsUrl(lat: number, lng: number): string {
@@ -708,6 +792,7 @@ export function buildWhatsAppDirectBookingMessage(payload: WhatsAppBookingPayloa
       '',
       `Name: ${payload.customerName}`,
       `WhatsApp: ${payload.customerPhone}`,
+      ...(payload.consentMeta ? ['', ...formatBookingConsentBlock('en', payload.consentMeta)] : []),
       '',
       'Please confirm availability and final price. (Booking is not confirmed until your team replies.)',
     );
@@ -790,6 +875,7 @@ export function buildWhatsAppDirectBookingMessage(payload: WhatsAppBookingPayloa
     '',
     `Nama: ${payload.customerName}`,
     `No. WhatsApp: ${payload.customerPhone}`,
+    ...(payload.consentMeta ? ['', ...formatBookingConsentBlock('id', payload.consentMeta)] : []),
     '',
     'Mohon konfirmasi ketersediaan unit dan total biaya. (Pemesanan belum terkonfirmasi sebelum admin membalas.)',
   );
@@ -842,3 +928,155 @@ export function buildAllInWhatsAppUrl(
       : 'Halo Sahabat Holiday, saya ingin meminta penawaran paket All-In. Mohon informasi pilihan paket dan harga terbaru.';
   return `https://wa.me/${target}?text=${encodeURIComponent(text)}`;
 }
+
+export const DRIVER_FEE_PER_DAY = 250000;
+export const BOOKING_SERVICE_FEE = 25000;
+export const DOWN_PAYMENT_RATE = 0.5;
+export const MAX_REFUND_OF_DP_RATE = 0.25;
+
+export interface PricelistEstimateResult {
+  isCallMe: boolean;
+  rentalDays: number;
+  driverDays: number;
+  rentalSubtotal: number;
+  driverSubtotal: number;
+  bookingFee: number;
+  rentalAndDriverTotal: number;
+  subtotalBeforeTollParking: number;
+  dpAmount: number;
+  initialPayment: number;
+  remainingPayment: number;
+  maxRefundAmount: number;
+}
+
+export function calculatePricelistEstimate(params: {
+  dailyRate: number;
+  priceMode?: PriceDisplayMode;
+  rentalDays: number;
+  driverDays: number;
+}): PricelistEstimateResult {
+  const rentalDays = Math.max(1, Math.min(30, Math.floor(params.rentalDays || 1)));
+  const driverDays = Math.max(1, Math.min(30, Math.floor(params.driverDays || 1)));
+  const callMe = isCallMePricing({
+    priceMode: params.priceMode,
+    dailyRate: params.dailyRate,
+  });
+
+  const driverSubtotal = DRIVER_FEE_PER_DAY * driverDays;
+  const bookingFee = BOOKING_SERVICE_FEE;
+
+  if (callMe) {
+    return {
+      isCallMe: true,
+      rentalDays,
+      driverDays,
+      rentalSubtotal: 0,
+      driverSubtotal,
+      bookingFee,
+      rentalAndDriverTotal: 0,
+      subtotalBeforeTollParking: 0,
+      dpAmount: 0,
+      initialPayment: 0,
+      remainingPayment: 0,
+      maxRefundAmount: 0,
+    };
+  }
+
+  const rentalSubtotal = params.dailyRate * rentalDays;
+  const rentalAndDriverTotal = rentalSubtotal + driverSubtotal;
+  const subtotalBeforeTollParking = rentalAndDriverTotal + bookingFee;
+  const dpAmount = Math.round(rentalAndDriverTotal * DOWN_PAYMENT_RATE);
+  const initialPayment = dpAmount + bookingFee;
+  const remainingPayment = rentalAndDriverTotal - dpAmount;
+  const maxRefundAmount = Math.round(dpAmount * MAX_REFUND_OF_DP_RATE);
+
+  return {
+    isCallMe: false,
+    rentalDays,
+    driverDays,
+    rentalSubtotal,
+    driverSubtotal,
+    bookingFee,
+    rentalAndDriverTotal,
+    subtotalBeforeTollParking,
+    dpAmount,
+    initialPayment,
+    remainingPayment,
+    maxRefundAmount,
+  };
+}
+
+export function formatCompactRupiah(amount: number, locale: Locale = 'id'): string {
+  const formatted = new Intl.NumberFormat(locale === 'id' ? 'id-ID' : 'en-US', {
+    maximumFractionDigits: 0,
+  }).format(Math.max(0, Math.round(amount)));
+  return `Rp${formatted}`;
+}
+
+export function buildPricelistInquiryMessage(params: {
+  vehicleName: string;
+  locale: Locale;
+  durationDays?: number;
+  consentMeta?: WhatsAppConsentMeta;
+}): string {
+  const durationLine =
+    params.durationDays && params.durationDays > 0
+      ? params.locale === 'en'
+        ? `${params.durationDays} day(s)`
+        : `${params.durationDays} hari`
+      : '';
+
+  if (params.locale === 'en') {
+    const lines = [
+      'Hello Sahabat Holiday, I would like to inquire about booking a vehicle.',
+      '',
+      `Vehicle name: ${params.vehicleName}`,
+      `Rental duration:${durationLine ? ` ${durationLine}` : ''}`,
+      'Travel date:',
+      'Pickup location:',
+      'Destination:',
+      '',
+      'Please share the latest vehicle rate, driver fee, booking fee, and estimated additional charges.',
+    ];
+    if (params.consentMeta) {
+      lines.push('', ...formatBookingConsentBlock('en', params.consentMeta));
+    }
+    lines.push('', 'Thank you.');
+    return lines.join('\n');
+  }
+
+  const lines = [
+    'Halo Sahabat Holiday, saya ingin bertanya mengenai pemesanan kendaraan.',
+    '',
+    `Nama kendaraan: ${params.vehicleName}`,
+    `Durasi rental:${durationLine ? ` ${durationLine}` : ''}`,
+    'Tanggal penggunaan:',
+    'Lokasi penjemputan:',
+    'Lokasi tujuan:',
+    '',
+    'Mohon informasi harga terbaru, biaya driver, biaya booking, serta estimasi biaya tambahan.',
+  ];
+  if (params.consentMeta) {
+    lines.push('', ...formatBookingConsentBlock('id', params.consentMeta));
+  }
+  lines.push('', 'Terima kasih.');
+  return lines.join('\n');
+}
+
+export function buildPricelistInquiryWhatsAppUrl(
+  whatsappNumber: string,
+  vehicleName: string,
+  locale: Locale,
+  durationDays?: number,
+  consentMeta?: WhatsAppConsentMeta,
+): string {
+  const target = normalizeWhatsAppNumber(whatsappNumber);
+  const text = buildPricelistInquiryMessage({
+    vehicleName,
+    locale,
+    durationDays,
+    consentMeta,
+  });
+  return `https://wa.me/${target}?text=${encodeURIComponent(text)}`;
+}
+

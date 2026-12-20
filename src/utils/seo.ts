@@ -155,6 +155,32 @@ export function buildRouteSeoData(
     description = partner.seo.description[lang];
     keywords = partner.seo.keywords[lang];
     ogImage = `${SITE_CONFIG.canonicalOrigin}${partner.logoUrl}`;
+  } else if (view === 'terms') {
+    title =
+      lang === 'id'
+        ? 'Syarat dan Ketentuan Layanan Sahabat Holiday'
+        : 'Sahabat Holiday Service Terms and Conditions';
+    description =
+      lang === 'id'
+        ? 'Syarat dan ketentuan resmi layanan rental mobil dengan sopir Sahabat Holiday Malang: biaya tambahan, DP 50%, jasa booking, pembatalan, refund maksimal 25%, dan perubahan jadwal.'
+        : 'Official terms and conditions for Sahabat Holiday chauffeur-driven car rental in Malang: fees, 50% DP, booking service fee, cancellations, max 25% refund, and schedule changes.';
+    keywords =
+      lang === 'id'
+        ? 'Syarat dan Ketentuan Sahabat Holiday, Ketentuan DP 50%, Kebijakan Refund Rental Mobil Malang'
+        : 'Sahabat Holiday Terms and Conditions, 50% DP Policy, Malang Car Rental Refund Policy';
+  } else if (view === 'mou') {
+    title =
+      lang === 'id'
+        ? 'MOU Pemesanan Layanan Rental Mobil – Sahabat Holiday'
+        : 'Booking Memorandum of Understanding (MOU) – Sahabat Holiday';
+    description =
+      lang === 'id'
+        ? 'Ringkasan kesepakatan pemesanan (MOU) layanan rental mobil Sahabat Holiday mencakup pasal pemesanan, DP 50%, biaya layanan, pembatalan, dan refund.'
+        : 'Booking agreement summary (MOU) for Sahabat Holiday car rental services covering booking terms, 50% DP, booking fee, cancellation, and refund.';
+    keywords =
+      lang === 'id'
+        ? 'MOU Pemesanan Sahabat Holiday, Kesepakatan Rental Mobil Malang, Ketentuan DP dan Refund'
+        : 'Sahabat Holiday Booking MOU, Car Rental Agreement Malang, DP and Refund Summary';
   } else if (view === 'vehicle' && vehicle) {
     title = vehicle.seo.title[lang];
     description = vehicle.seo.description[lang];
@@ -220,6 +246,20 @@ export function buildRouteSeoData(
       position: 2,
       name: 'Our Partners',
       item: `${SITE_CONFIG.canonicalOrigin}${buildAppRoute(lang, 'partners')}`,
+    });
+  } else if (view === 'terms') {
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: 2,
+      name: lang === 'id' ? 'Syarat & Ketentuan' : 'Terms & Conditions',
+      item: canonicalUrl,
+    });
+  } else if (view === 'mou') {
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: 2,
+      name: lang === 'id' ? 'MOU Pemesanan' : 'Booking MOU',
+      item: canonicalUrl,
     });
   }
 

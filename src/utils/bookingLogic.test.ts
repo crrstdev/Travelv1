@@ -5,10 +5,13 @@ import {
   buildAllInWhatsAppUrl,
   buildAppRoute,
   buildDriverServiceWhatsAppUrl,
+  buildPricelistInquiryWhatsAppUrl,
   buildWhatsAppDirectBookingMessage,
   buildWhatsAppDirectBookingUrl,
   calculateBookingCostSummary,
   calculateLocationFees,
+  calculatePricelistEstimate,
+  formatBookingConsentBlock,
   formatVehicleRateLabel,
   getBookableVehicles,
   getTomorrowIso,
@@ -19,7 +22,7 @@ import {
 } from './bookingLogic';
 import { buildVehicleJsonLd } from './seo';
 
-test('parseAppRoute, buildAppRoute, and isKnownPublicPath resolve all 32 ID and EN multi-page SEO URLs accurately', () => {
+test('parseAppRoute, buildAppRoute, and isKnownPublicPath resolve all 36 ID and EN multi-page SEO URLs accurately', () => {
   assert.deepEqual(parseAppRoute('/id/'), { lang: 'id', view: 'home', vehicleSlug: null });
   assert.deepEqual(parseAppRoute('/en/'), { lang: 'en', view: 'home', vehicleSlug: null });
   assert.deepEqual(parseAppRoute('/id/armada/'), { lang: 'id', view: 'fleet', vehicleSlug: null });
@@ -87,7 +90,7 @@ test('parseAppRoute, buildAppRoute, and isKnownPublicPath resolve all 32 ID and 
   assert.equal(buildAppRoute('en', 'vehicle', 'alphard'), '/en/fleet/alphard/');
   assert.equal(buildAppRoute('id', 'vehicle', 'fortuner'), '/id/armada/fortuner/');
 
-  const all32Paths = [
+  const all36Paths = [
     '/id/',
     '/en/',
     '/id/armada/',
@@ -106,13 +109,17 @@ test('parseAppRoute, buildAppRoute, and isKnownPublicPath resolve all 32 ID and 
     '/en/partners/pickupme-laundry/',
     '/id/partners/acaravia/',
     '/en/partners/acaravia/',
+    '/id/syarat-ketentuan/',
+    '/en/terms-and-conditions/',
+    '/id/mou-pemesanan/',
+    '/en/booking-mou/',
     ...FLEET_VEHICLES.flatMap((v) => [
       `/id/armada/${v.slug}/`,
       `/en/fleet/${v.slug}/`,
     ]),
   ];
-  assert.equal(all32Paths.length, 32);
-  for (const p of all32Paths) {
+  assert.equal(all36Paths.length, 36);
+  for (const p of all36Paths) {
     assert.equal(isKnownPublicPath(p), true, `Expected known path: ${p}`);
   }
 
@@ -160,7 +167,7 @@ test('Coming Soon vehicles (Alphard & Fortuner) are excluded from booking and sh
     'id',
     'https://sahabatholiday.com/id/armada/innova-reborn/',
   ) as { offers?: { priceSpecification?: { minPrice?: number } } };
-  assert.equal(rebornJsonLd.offers?.priceSpecification?.minPrice, 750000);
+  assert.equal(rebornJsonLd.offers?.priceSpecification?.minPrice, 1100000);
 });
 
 test('calculateLocationFees enforces Malang Kota Rp 0, Batu Rp 250k one-way, Rp 500k round, and confirmation notice for outside/airport', () => {
@@ -207,13 +214,13 @@ test('All 6 required booking flows produce honest, concise, structured WhatsApp 
     pickupAddress: 'Stasiun Malang Kota Baru',
     dropoffArea: 'malang_kota',
     priceMode: 'starting_estimate',
-    dailyRate: 550000,
+    dailyRate: 700000,
   });
   assert.ok(dailyUrl.startsWith('https://wa.me/6282343717712?text='));
   const dailyMsg = decodeURIComponent(dailyUrl.split('text=')[1]);
   assert.ok(dailyMsg.includes('Layanan: Rental Mobil Harian'));
   assert.ok(dailyMsg.includes('Toyota Avanza (dengan sopir)'));
-  assert.ok(dailyMsg.includes('Mulai Rp 550.000'));
+  assert.ok(dailyMsg.includes('Mulai Rp 700.000'));
   assert.ok(dailyMsg.includes('Biaya Wilayah (Malang Kota): Rp 0'));
   assert.ok(dailyMsg.includes('belum terkonfirmasi'));
 
@@ -245,14 +252,14 @@ test('All 6 required booking flows produce honest, concise, structured WhatsApp 
     pickupAddress: 'Hotel Tugu Malang',
     dropoffArea: pickupAreas.effectiveDropoffArea,
     priceMode: 'starting_estimate',
-    dailyRate: 750000,
+    dailyRate: 1100000,
   });
   assert.ok(airportPickupMsg.includes('Antar Jemput Bandara — Penjemputan (Sekali Jalan)'));
   assert.ok(airportPickupMsg.includes('Bandara Internasional Juanda Surabaya'));
   assert.ok(airportPickupMsg.includes('No. Penerbangan: GA 310'));
   assert.ok(airportPickupMsg.includes('Koper: 3 buah'));
   assert.ok(airportPickupMsg.includes('Konfirmasi harga melalui WhatsApp'));
-  assert.ok(!airportPickupMsg.includes('750.000')); // Must NOT fabricate airport price from daily rate
+  assert.ok(!airportPickupMsg.includes('1.100.000')); // Must NOT fabricate airport price from daily rate
 
   // 3. Pengantaran ke bandara (Malang Kota -> Abdul Rachman Saleh)
   const dropoffAreas = resolveEffectiveAreas({
@@ -281,7 +288,7 @@ test('All 6 required booking flows produce honest, concise, structured WhatsApp 
     pickupAddress: 'Hotel Santika Premiere Malang',
     dropoffArea: dropoffAreas.effectiveDropoffArea,
     priceMode: 'starting_estimate',
-    dailyRate: 950000,
+    dailyRate: 1200000,
   });
   assert.ok(airportDropoffMsg.includes('Airport Transfer — Drop-off (One-Way)'));
   assert.ok(airportDropoffMsg.includes('Abdul Rachman Saleh Airport Malang'));
@@ -329,34 +336,34 @@ test('All 6 required booking flows produce honest, concise, structured WhatsApp 
   const batuCost = calculateBookingCostSummary({
     serviceType: 'daily_rental',
     priceMode: 'starting_estimate',
-    dailyRate: 950000,
+    dailyRate: 1200000,
     durationDays: 2,
     pickupArea: 'kota_batu',
     dropoffArea: 'malang_kota',
     locale: 'id',
   });
   assert.equal(batuCost.locationFeeInfo.totalFee, 250000);
-  assert.equal(batuCost.grandTotal, 2150000);
+  assert.equal(batuCost.grandTotal, 2650000);
 
   // 6. Rental wilayah Malang Kota (Rp 0)
   const malangCost = calculateBookingCostSummary({
     serviceType: 'tour_trip',
     priceMode: 'starting_estimate',
-    dailyRate: 550000,
+    dailyRate: 700000,
     durationDays: 1,
     pickupArea: 'malang_kota',
     dropoffArea: 'malang_kota',
     locale: 'id',
   });
   assert.equal(malangCost.locationFeeInfo.totalFee, 0);
-  assert.equal(malangCost.grandTotal, 550000);
+  assert.equal(malangCost.grandTotal, 700000);
 });
 
 test('Airport transfer never displays daily rental rate as transfer price', () => {
   const airportSummary = calculateBookingCostSummary({
     serviceType: 'airport_transfer',
     priceMode: 'starting_estimate',
-    dailyRate: 550000,
+    dailyRate: 700000,
     durationDays: 1,
     pickupArea: 'airport_mlg',
     dropoffArea: 'malang_kota',
@@ -384,4 +391,128 @@ test('Pricelist Driver Service and All-In WhatsApp links carry exact required in
 
   const allInEnUrl = buildAllInWhatsAppUrl('6282343717712', 'en');
   assert.ok(allInEnUrl.startsWith('https://wa.me/6282343717712?text='));
+});
+
+test('Pricelist estimator, DP/refund math, and exact fleet WhatsApp inquiry message match specification', () => {
+  // Exact worked example: Toyota Avanza 1 day + driver 1 day + booking fee Rp25.000
+  const avanza = calculatePricelistEstimate({
+    dailyRate: 700000,
+    priceMode: 'starting_estimate',
+    rentalDays: 1,
+    driverDays: 1,
+  });
+  assert.equal(avanza.isCallMe, false);
+  assert.equal(avanza.rentalSubtotal, 700000);
+  assert.equal(avanza.driverSubtotal, 250000);
+  assert.equal(avanza.bookingFee, 25000);
+  assert.equal(avanza.rentalAndDriverTotal, 950000);
+  assert.equal(avanza.subtotalBeforeTollParking, 975000);
+  assert.equal(avanza.dpAmount, 475000);
+  assert.equal(avanza.initialPayment, 500000);
+  assert.equal(avanza.remainingPayment, 475000);
+  assert.equal(avanza.maxRefundAmount, 118750);
+
+  // Unpriced Hiace must never fabricate rental total
+  const hiace = calculatePricelistEstimate({
+    dailyRate: 0,
+    priceMode: 'call_me',
+    rentalDays: 2,
+    driverDays: 2,
+  });
+  assert.equal(hiace.isCallMe, true);
+  assert.equal(hiace.driverSubtotal, 500000);
+  assert.equal(hiace.bookingFee, 25000);
+  assert.equal(hiace.subtotalBeforeTollParking, 0);
+
+  const waUrl = buildPricelistInquiryWhatsAppUrl('6282343717712', 'Toyota Avanza', 'id');
+  assert.ok(waUrl.startsWith('https://wa.me/6282343717712?text='));
+  const msg = decodeURIComponent(waUrl.split('text=')[1]);
+  assert.ok(msg.includes('Halo Sahabat Holiday, saya ingin bertanya mengenai pemesanan kendaraan.'));
+  assert.ok(msg.includes('Nama kendaraan: Toyota Avanza'));
+  assert.ok(msg.includes('Durasi rental:'));
+  assert.ok(msg.includes('Tanggal penggunaan:'));
+  assert.ok(msg.includes('Lokasi penjemputan:'));
+  assert.ok(msg.includes('Lokasi tujuan:'));
+  assert.ok(msg.includes('Mohon informasi harga terbaru, biaya driver, biaya booking, serta estimasi biaya tambahan.'));
+});
+
+test('Terms & MOU routing and WhatsApp PERSETUJUAN PEMESANAN consent block match specification', () => {
+  assert.deepEqual(parseAppRoute('/id/syarat-ketentuan/'), {
+    lang: 'id',
+    view: 'terms',
+    vehicleSlug: null,
+  });
+  assert.deepEqual(parseAppRoute('/en/terms-and-conditions/'), {
+    lang: 'en',
+    view: 'terms',
+    vehicleSlug: null,
+  });
+  assert.deepEqual(parseAppRoute('/id/mou-pemesanan/'), {
+    lang: 'id',
+    view: 'mou',
+    vehicleSlug: null,
+  });
+  assert.deepEqual(parseAppRoute('/en/booking-mou/'), {
+    lang: 'en',
+    view: 'mou',
+    vehicleSlug: null,
+  });
+  assert.equal(buildAppRoute('id', 'terms'), '/id/syarat-ketentuan/');
+  assert.equal(buildAppRoute('en', 'terms'), '/en/terms-and-conditions/');
+  assert.equal(buildAppRoute('id', 'mou'), '/id/mou-pemesanan/');
+  assert.equal(buildAppRoute('en', 'mou'), '/en/booking-mou/');
+
+  const idBlock = formatBookingConsentBlock('id', {
+    bookingRefId: 'SH-20261220-TEST',
+    termsVersion: 'v1.0-2026-12',
+    mouVersion: 'v1.0-2026-12',
+  }).join('\n');
+  assert.ok(idBlock.includes('PERSETUJUAN PEMESANAN'));
+  assert.ok(idBlock.includes('Syarat & Ketentuan: Disetujui pelanggan.'));
+  assert.ok(idBlock.includes('MOU Pemesanan: Disetujui pelanggan.'));
+  assert.ok(idBlock.includes('Ketentuan DP 50%: Telah dibaca.'));
+  assert.ok(idBlock.includes('Ketentuan pembatalan dan refund: Telah dibaca.'));
+  assert.ok(idBlock.includes('SH-20261220-TEST'));
+  assert.ok(idBlock.includes('tetap memerlukan konfirmasi pemesanan oleh Sahabat Holiday'));
+
+  const directMsg = buildWhatsAppDirectBookingMessage({
+    locale: 'id',
+    whatsappNumber: '6282343717712',
+    serviceType: 'daily_rental',
+    customerName: 'Rina Wijaya',
+    customerPhone: '081234567899',
+    vehicleName: 'Toyota Avanza',
+    rentalDate: getTomorrowIso(),
+    pickupTime: '08:00',
+    durationDays: 1,
+    passengerCount: 4,
+    pickupArea: 'malang_kota',
+    pickupAddress: 'Hotel Tugu',
+    dropoffArea: 'malang_kota',
+    priceMode: 'starting_estimate',
+    dailyRate: 700000,
+    consentMeta: {
+      bookingRefId: 'SH-20261220-AB12',
+      termsVersion: 'v1.0-2026-12',
+      mouVersion: 'v1.0-2026-12',
+    },
+  });
+  assert.ok(directMsg.includes('PERSETUJUAN PEMESANAN'));
+  assert.ok(directMsg.includes('SH-20261220-AB12'));
+
+  const estUrl = buildPricelistInquiryWhatsAppUrl(
+    '6282343717712',
+    'Toyota Avanza',
+    'en',
+    2,
+    {
+      bookingRefId: 'SH-20261220-EN99',
+      termsVersion: 'v1.0-2026-12',
+      mouVersion: 'v1.0-2026-12',
+    },
+  );
+  const estMsg = decodeURIComponent(estUrl.split('text=')[1]);
+  assert.ok(estMsg.includes('BOOKING CONSENT'));
+  assert.ok(estMsg.includes('Terms & Conditions: Agreed by customer.'));
+  assert.ok(estMsg.includes('Booking MOU: Agreed by customer.'));
 });

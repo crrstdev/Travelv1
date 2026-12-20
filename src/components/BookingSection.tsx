@@ -28,9 +28,12 @@ import type {
   VehicleSlug,
 } from '../types/rental';
 import {
+  BOOKING_SERVICE_FEE,
   buildWhatsAppDirectBookingMessage,
   buildWhatsAppDirectBookingUrl,
   calculateBookingCostSummary,
+  calculatePricelistEstimate,
+  formatCompactRupiah,
   formatVehicleRateLabel,
   getBookableVehicles,
   getServiceTypeLabel,
@@ -38,6 +41,15 @@ import {
   isValidFutureRentalDate,
   resolveEffectiveAreas,
 } from '../utils/bookingLogic';
+import {
+  clearSessionConsent,
+  hasFullConsent,
+  loadSessionConsent,
+  saveSessionConsent,
+  type BookingConsentState,
+} from '../utils/consentStorage';
+import { BookingConsentGate } from './BookingConsentGate';
+import { LegalDocumentModal, type LegalDocKind } from './LegalDocumentModal';
 import { LocationPickerModal } from './LocationPickerModal';
 import { PriceDisclaimer } from './PriceDisclaimer';
 import { VehiclePicture } from './VehiclePicture';
@@ -119,6 +131,37 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const [copied, setCopied] = useState(false);
   const resultRef = useRef<HTMLDivElement | null>(null);
 
+  // Mandatory legal consent state persisted per session
+  const [consent, setConsent] = useState<BookingConsentState>(() => loadSessionConsent());
+  const [openLegalDoc, setOpenLegalDoc] = useState<LegalDocKind | null>(null);
+  const bothConsented = hasFullConsent(consent);
+
+  const handleToggleTerms = (checked: boolean) => {
+    setConsent((prev) => {
+      const next: BookingConsentState = {
+        ...prev,
+        termsAccepted: checked,
+        termsAcceptedAt: checked ? new Date().toISOString() : null,
+      };
+      saveSessionConsent(next);
+      return next;
+    });
+    if (checked) setFormError(null);
+  };
+
+  const handleToggleMou = (checked: boolean) => {
+    setConsent((prev) => {
+      const next: BookingConsentState = {
+        ...prev,
+        mouAccepted: checked,
+        mouAcceptedAt: checked ? new Date().toISOString() : null,
+      };
+      saveSessionConsent(next);
+      return next;
+    });
+    if (checked) setFormError(null);
+  };
+
   useEffect(() => {
     return () => {
       if (optionalPhoto?.previewUrl) URL.revokeObjectURL(optionalPhoto.previewUrl);
@@ -182,6 +225,15 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     e.preventDefault();
     setFormError(null);
 
+    if (!bothConsented) {
+      setFormError(
+        locale === 'id'
+          ? 'Mohon centang kedua persetujuan Syarat & Ketentuan serta MOU Pemesanan sebelum melanjutkan booking via WhatsApp.'
+          : 'Please check both Terms & Conditions and Booking MOU consent boxes before continuing via WhatsApp.',
+      );
+      return;
+    }
+
     if (!isValidFutureRentalDate(rentalDate)) {
       setFormError(dict.validationDate);
       return;
@@ -231,6 +283,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       priceMode: activeVehicle.pricing.priceMode,
       dailyRate: activeVehicle.pricing.dailyRate,
       notes: notes.trim(),
+      consentMeta: {
+        bookingRefId: consent.bookingRefId,
+        termsVersion: consent.termsVersion,
+        mouVersion: consent.mouVersion,
+      },
     };
 
     const message = buildWhatsAppDirectBookingMessage(payload);
@@ -292,6 +349,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     setNotes('');
     setFormError(null);
     setWaResult(null);
+    setConsent(clearSessionConsent());
   };
 
   const inputCls =
@@ -1068,15 +1126,35 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 </div>
               )}
 
+              <BookingConsentGate
+                locale={locale}
+                consent={consent}
+                idPrefix="booking"
+                onToggleTerms={handleToggleTerms}
+                onToggleMou={handleToggleMou}
+                onOpenDoc={setOpenLegalDoc}
+              />
+
               <PriceDisclaimer locale={locale} variant="compact" />
 
               <div className="mt-5 flex flex-col gap-2.5">
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2.5 py-4 px-5 bg-white hover:bg-[#DFE4E8] text-[#15191D] text-[13px] font-bold tracking-[0.12em] uppercase transition-colors cursor-pointer"
+                  disabled={!bothConsented}
+                  aria-disabled={!bothConsented}
+                  data-booking-submit="whatsapp"
+                  className={`w-full inline-flex items-center justify-center gap-2.5 py-4 px-5 text-[13px] font-bold tracking-[0.1em] uppercase transition-colors ${
+                    bothConsented
+                      ? 'bg-white hover:bg-[#DFE4E8] text-[#15191D] cursor-pointer'
+                      : 'bg-[#303840] text-[#A5B2BB] border border-white/15 cursor-not-allowed'
+                  }`}
                 >
                   <MessageCircle className="w-4 h-4" />
-                  <span>{dict.submitBookNow}</span>
+                  <span>
+                    {locale === 'id'
+                      ? 'Lanjutkan Booking via WhatsApp'
+                      : 'Continue Booking via WhatsApp'}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -1156,6 +1234,42 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           }
           setMapModalOpen(false);
         }}
+      />
+
+      {/* Terms & MOU Reader Modal (Preserves Booking Form State) */}
+      <LegalDocumentModal
+        docKind={openLegalDoc}
+        locale={locale}
+        onClose={() => setOpenLegalDoc(null)}
+        mouSummary={(() => {
+          const effDays = isAirport ? 1 : Math.max(1, Number(durationDays) || 1);
+          const est = calculatePricelistEstimate({
+            dailyRate: activeVehicle.pricing.dailyRate,
+            priceMode: isAirport ? 'call_me' : activeVehicle.pricing.priceMode,
+            rentalDays: effDays,
+            driverDays: effDays,
+          });
+          const pending =
+            locale === 'id' ? 'Dikonfirmasi via WhatsApp' : 'Confirmed via WhatsApp';
+          return {
+            bookingRefId: consent.bookingRefId,
+            customerName: customerName.trim() || undefined,
+            customerPhone: customerPhone.trim() || undefined,
+            vehicleName: activeVehicle.name,
+            orderDate: new Date().toISOString().slice(0, 10),
+            usageDate: rentalDate,
+            agreedTotalLabel: est.isCallMe
+              ? pending
+              : `${formatCompactRupiah(est.rentalAndDriverTotal, locale)} (${locale === 'id' ? 'estimasi sebelum tol & parkir' : 'estimate before tolls & parking'})`,
+            dpAmountLabel: est.isCallMe
+              ? pending
+              : `${formatCompactRupiah(est.dpAmount, locale)} (50%)`,
+            bookingFeeLabel: formatCompactRupiah(BOOKING_SERVICE_FEE, locale),
+            remainingPaymentLabel: est.isCallMe
+              ? pending
+              : `${formatCompactRupiah(est.remainingPayment, locale)} (50%)`,
+          };
+        })()}
       />
     </section>
   );

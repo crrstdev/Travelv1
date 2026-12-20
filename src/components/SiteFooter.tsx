@@ -35,6 +35,8 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
     { view: 'booking', label: 'Booking' },
     { view: 'about', label: locale === 'id' ? 'Tentang Kami' : 'About Us' },
     { view: 'contact', label: locale === 'id' ? 'Kontak' : 'Contact' },
+    { view: 'terms', label: locale === 'id' ? 'Syarat & Ketentuan' : 'Terms & Conditions' },
+    { view: 'mou', label: locale === 'id' ? 'MOU Pemesanan' : 'Booking MOU' },
   ];
 
   return (

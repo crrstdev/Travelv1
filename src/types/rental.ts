@@ -149,7 +149,9 @@ export type PageView =
   | 'about'
   | 'contact'
   | 'partners'
-  | 'partner';
+  | 'partner'
+  | 'terms'
+  | 'mou';
 
 export interface AppRoute {
   lang: Locale;
