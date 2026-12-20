@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import type { VehicleSlug } from './src/types/rental.ts';
+import type { PartnerSlug, VehicleSlug } from './src/types/rental.ts';
 import {
   buildAppRoute,
   isKnownPublicPath,
@@ -36,7 +36,10 @@ interface ServerVehicleMeta {
   };
 }
 
-const SERVER_PAGE_META: Record<'id' | 'en', Record<'home' | 'fleet' | 'booking' | 'about' | 'contact', ServerSeoMeta>> = {
+const SERVER_PAGE_META: Record<
+  'id' | 'en',
+  Record<'home' | 'fleet' | 'pricelist' | 'booking' | 'about' | 'contact' | 'partners', ServerSeoMeta>
+> = {
   id: {
     home: {
       title: 'Sahabat Holiday – Rental Mobil Malang Dengan Sopir Profesional',
@@ -52,6 +55,14 @@ const SERVER_PAGE_META: Record<'id' | 'en', Record<'home' | 'fleet' | 'booking' 
         'Katalog armada Sahabat Holiday di Malang Kota dan Kota Batu: Hiace Premio, Innova Zenix, Innova Reborn, Avanza, Hiace Commuter, serta Alphard & Fortuner segera hadir.',
       keywords:
         'Rental Mobil Malang, Rental Hiace Premio Malang, Rental Innova Zenix Malang, Rental Innova Reborn Malang, Rental Avanza Malang, Rental Hiace Commuter Malang, Rental Alphard Malang, Rental Fortuner Malang',
+      ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
+    },
+    pricelist: {
+      title: 'Pricelist Rental Mobil Malang | Sahabat Holiday',
+      description:
+        'Lihat informasi harga rental mobil dengan sopir di Malang. Tersedia Avanza, Innova, Hiace dan layanan paket All-In. Konfirmasi harga melalui WhatsApp Sahabat Holiday.',
+      keywords:
+        'Pricelist Rental Mobil Malang, Harga Sewa Mobil Malang, Biaya Sopir Rental Mobil Malang, Harga Rental Hiace Malang, Harga Rental Innova Malang, Paket Rental Mobil All In Malang',
       ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
     },
     booking: {
@@ -78,6 +89,14 @@ const SERVER_PAGE_META: Record<'id' | 'en', Record<'home' | 'fleet' | 'booking' 
         'Kontak Sahabat Holiday, WhatsApp Rental Mobil Malang, Area Layanan Malang Kota, Antar Jemput Bandara Malang',
       ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
     },
+    partners: {
+      title: 'Our Partners – Direktori Partner Sahabat Holiday Malang',
+      description:
+        'Growing Together, Creating Better Experiences. Jelajahi profil partner Sahabat Holiday: PickupMe Laundry dan Acaravia.',
+      keywords:
+        'Our Partners Sahabat Holiday, Partner Malang, PickupMe Laundry, Acaravia',
+      ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
+    },
   },
   en: {
     home: {
@@ -94,6 +113,14 @@ const SERVER_PAGE_META: Record<'id' | 'en', Record<'home' | 'fleet' | 'booking' 
         'Browse our chauffeur-driven fleet in Malang and Batu: Hiace Premio, Innova Zenix, Innova Reborn, Avanza, Hiace Commuter, plus upcoming Alphard & Fortuner.',
       keywords:
         'Toyota Hiace Premio Malang, Toyota Innova Zenix Malang, Toyota Innova Reborn Malang, Toyota Avanza Malang, Toyota Hiace Commuter Malang, Toyota Alphard Malang, Toyota Fortuner Malang',
+      ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
+    },
+    pricelist: {
+      title: 'Malang Car Rental Prices | Sahabat Holiday',
+      description:
+        'Explore chauffeur-driven car rental price guidance in Malang: Avanza, Innova, Hiace, driver service rate, and custom All-In travel packages. Confirm latest rates via WhatsApp.',
+      keywords:
+        'Malang Car Rental Prices, Malang Chauffeur Service, Private Car Rental Malang, Malang All Inclusive Car Rental',
       ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
     },
     booking: {
@@ -120,8 +147,60 @@ const SERVER_PAGE_META: Record<'id' | 'en', Record<'home' | 'fleet' | 'booking' 
         'Contact Sahabat Holiday, WhatsApp Car Rental Malang, Malang Service Area, Airport Transfer Inquiry',
       ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
     },
+    partners: {
+      title: 'Our Partners – Sahabat Holiday Partner Directory',
+      description:
+        'Growing Together, Creating Better Experiences. Explore partners featured by Sahabat Holiday: PickupMe Laundry and Acaravia.',
+      keywords:
+        'Sahabat Holiday Partners, Malang Partner Directory, PickupMe Laundry, Acaravia',
+      ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
+    },
   },
 };
+
+const SERVER_PARTNERS: Record<
+  PartnerSlug,
+  { name: string; logoUrl: string; id: ServerSeoMeta; en: ServerSeoMeta }
+> = {
+  'pickupme-laundry': {
+    name: 'PickupMe Laundry',
+    logoUrl: '/assets/partners/pickupme-laundry.png',
+    id: {
+      title: 'PickupMe Laundry – Partner Sahabat Holiday Malang',
+      description:
+        'Profil partner PickupMe Laundry (Laundry Service) dalam direktori Our Partners Sahabat Holiday Malang. Kunjungi website resmi pickupmelaundry.my.id.',
+      keywords: 'PickupMe Laundry, Partner Sahabat Holiday, Laundry Service, Direktori Partner Malang',
+      ogImage: `${ORIGIN}/assets/partners/pickupme-laundry.png`,
+    },
+    en: {
+      title: 'PickupMe Laundry – Sahabat Holiday Partner',
+      description:
+        'Partner profile for PickupMe Laundry (Laundry Service) featured in the Sahabat Holiday Our Partners directory. Visit pickupmelaundry.my.id.',
+      keywords: 'PickupMe Laundry, Sahabat Holiday Partner, Laundry Service, Malang Partner Directory',
+      ogImage: `${ORIGIN}/assets/partners/pickupme-laundry.png`,
+    },
+  },
+  acaravia: {
+    name: 'Acaravia',
+    logoUrl: '/assets/partners/acaravia.png',
+    id: {
+      title: 'Acaravia – Partner Photography & Videography Sahabat Holiday',
+      description:
+        'Profil partner Acaravia (Photography & Videography) dalam direktori Our Partners Sahabat Holiday Malang. Kunjungi website resmi acaravia.com.',
+      keywords: 'Acaravia, Partner Sahabat Holiday, Photography Videography, Dokumentasi Perjalanan Malang',
+      ogImage: `${ORIGIN}/assets/partners/acaravia.png`,
+    },
+    en: {
+      title: 'Acaravia – Photography & Videography Partner | Sahabat Holiday',
+      description:
+        'Partner profile for Acaravia (Photography & Videography) featured in the Sahabat Holiday Our Partners directory. Visit acaravia.com.',
+      keywords: 'Acaravia, Sahabat Holiday Partner, Photography and Videography, Malang Travel Documentation',
+      ogImage: `${ORIGIN}/assets/partners/acaravia.png`,
+    },
+  },
+};
+
+const SERVER_PARTNER_SLUGS = Object.keys(SERVER_PARTNERS) as PartnerSlug[];
 
 const SERVER_VEHICLES: Record<VehicleSlug, ServerVehicleMeta> = {
   'hiace-premio': {
@@ -403,8 +482,9 @@ function injectRouteSeo(html: string, pathname: string, isNotFound: boolean): st
   }
 
   const route = parseAppRoute(pathname);
-  const { lang, view, vehicleSlug } = route;
+  const { lang, view, vehicleSlug, partnerSlug } = route;
   const vehicle = vehicleSlug ? SERVER_VEHICLES[vehicleSlug] || null : null;
+  const partner = partnerSlug ? SERVER_PARTNERS[partnerSlug] || null : null;
 
   const baseMeta =
     view === 'vehicle' && vehicle
@@ -412,11 +492,30 @@ function injectRouteSeo(html: string, pathname: string, isNotFound: boolean): st
           ...vehicle.seo[lang],
           ogImage: `${ORIGIN}${vehicle.sideImage}`,
         }
-      : SERVER_PAGE_META[lang][view === 'vehicle' ? 'fleet' : view];
+      : view === 'partner' && partner
+        ? partner[lang]
+        : SERVER_PAGE_META[lang][
+            view === 'vehicle' ? 'fleet' : view === 'partner' ? 'partners' : view
+          ];
 
-  const canonicalPath = buildAppRoute(lang, view, vehicle ? vehicleSlug : null);
-  const idPath = buildAppRoute('id', view, vehicle ? vehicleSlug : null);
-  const enPath = buildAppRoute('en', view, vehicle ? vehicleSlug : null);
+  const canonicalPath = buildAppRoute(
+    lang,
+    view,
+    vehicle ? vehicleSlug : null,
+    partner ? partnerSlug : null,
+  );
+  const idPath = buildAppRoute(
+    'id',
+    view,
+    vehicle ? vehicleSlug : null,
+    partner ? partnerSlug : null,
+  );
+  const enPath = buildAppRoute(
+    'en',
+    view,
+    vehicle ? vehicleSlug : null,
+    partner ? partnerSlug : null,
+  );
   const canonicalUrl = `${ORIGIN}${canonicalPath}`;
   const idUrl = `${ORIGIN}${idPath}`;
   const enUrl = `${ORIGIN}${enPath}`;
@@ -435,6 +534,13 @@ function injectRouteSeo(html: string, pathname: string, isNotFound: boolean): st
       position: 2,
       name: lang === 'id' ? 'Armada' : 'Fleet',
       item: `${ORIGIN}${buildAppRoute(lang, 'fleet')}`,
+    });
+  } else if (view === 'pricelist') {
+    breadcrumbs.push({
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Pricelist',
+      item: canonicalUrl,
     });
   } else if (view === 'booking') {
     breadcrumbs.push({
@@ -457,12 +563,26 @@ function injectRouteSeo(html: string, pathname: string, isNotFound: boolean): st
       name: lang === 'id' ? 'Kontak' : 'Contact',
       item: canonicalUrl,
     });
+  } else if (view === 'partners' || view === 'partner') {
+    breadcrumbs.push({
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Our Partners',
+      item: `${ORIGIN}${buildAppRoute(lang, 'partners')}`,
+    });
   }
   if (view === 'vehicle' && vehicle && vehicleSlug) {
     breadcrumbs.push({
       '@type': 'ListItem',
       position: 3,
       name: vehicle.name,
+      item: canonicalUrl,
+    });
+  } else if (view === 'partner' && partner && partnerSlug) {
+    breadcrumbs.push({
+      '@type': 'ListItem',
+      position: 3,
+      name: partner.name,
       item: canonicalUrl,
     });
   }
@@ -483,6 +603,19 @@ function injectRouteSeo(html: string, pathname: string, isNotFound: boolean): st
         position: idx + 1,
         name: SERVER_VEHICLES[slug].name,
         url: `${ORIGIN}${buildAppRoute(lang, 'vehicle', slug)}`,
+      })),
+    });
+  }
+
+  if (view === 'partners') {
+    graph.push({
+      '@type': 'ItemList',
+      name: 'Sahabat Holiday Partners',
+      itemListElement: SERVER_PARTNER_SLUGS.map((slug, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: SERVER_PARTNERS[slug].name,
+        url: `${ORIGIN}${buildAppRoute(lang, 'partner', null, slug)}`,
       })),
     });
   }

@@ -39,6 +39,7 @@ import {
   resolveEffectiveAreas,
 } from '../utils/bookingLogic';
 import { LocationPickerModal } from './LocationPickerModal';
+import { PriceDisclaimer } from './PriceDisclaimer';
 import { VehiclePicture } from './VehiclePicture';
 
 interface BookingSectionProps {
@@ -884,6 +885,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                         <img
                           src={optionalPhoto.previewUrl}
                           alt={optionalPhoto.name}
+                          draggable={false}
                           className="w-12 h-12 object-cover border border-[#C9D0D5]"
                         />
                         <div className="flex-1 min-w-0">
@@ -1066,7 +1068,9 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 </div>
               )}
 
-              <div className="mt-6 flex flex-col gap-2.5">
+              <PriceDisclaimer locale={locale} variant="compact" />
+
+              <div className="mt-5 flex flex-col gap-2.5">
                 <button
                   type="submit"
                   className="w-full inline-flex items-center justify-center gap-2.5 py-4 px-5 bg-white hover:bg-[#DFE4E8] text-[#15191D] text-[13px] font-bold tracking-[0.12em] uppercase transition-colors cursor-pointer"

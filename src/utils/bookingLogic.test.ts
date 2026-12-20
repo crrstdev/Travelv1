@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FLEET_VEHICLES } from '../data/fleetData';
 import {
+  buildAllInWhatsAppUrl,
   buildAppRoute,
+  buildDriverServiceWhatsAppUrl,
   buildWhatsAppDirectBookingMessage,
   buildWhatsAppDirectBookingUrl,
   calculateBookingCostSummary,
@@ -17,17 +19,37 @@ import {
 } from './bookingLogic';
 import { buildVehicleJsonLd } from './seo';
 
-test('parseAppRoute, buildAppRoute, and isKnownPublicPath resolve all 24 ID and EN multi-page SEO URLs accurately', () => {
+test('parseAppRoute, buildAppRoute, and isKnownPublicPath resolve all 32 ID and EN multi-page SEO URLs accurately', () => {
   assert.deepEqual(parseAppRoute('/id/'), { lang: 'id', view: 'home', vehicleSlug: null });
   assert.deepEqual(parseAppRoute('/en/'), { lang: 'en', view: 'home', vehicleSlug: null });
   assert.deepEqual(parseAppRoute('/id/armada/'), { lang: 'id', view: 'fleet', vehicleSlug: null });
   assert.deepEqual(parseAppRoute('/en/fleet/'), { lang: 'en', view: 'fleet', vehicleSlug: null });
+  assert.deepEqual(parseAppRoute('/id/pricelist/'), { lang: 'id', view: 'pricelist', vehicleSlug: null });
+  assert.deepEqual(parseAppRoute('/en/pricelist/'), { lang: 'en', view: 'pricelist', vehicleSlug: null });
   assert.deepEqual(parseAppRoute('/id/booking/'), { lang: 'id', view: 'booking', vehicleSlug: null });
   assert.deepEqual(parseAppRoute('/en/booking/'), { lang: 'en', view: 'booking', vehicleSlug: null });
   assert.deepEqual(parseAppRoute('/id/tentang-kami/'), { lang: 'id', view: 'about', vehicleSlug: null });
   assert.deepEqual(parseAppRoute('/en/about-us/'), { lang: 'en', view: 'about', vehicleSlug: null });
   assert.deepEqual(parseAppRoute('/id/contact/'), { lang: 'id', view: 'contact', vehicleSlug: null });
   assert.deepEqual(parseAppRoute('/en/contact/'), { lang: 'en', view: 'contact', vehicleSlug: null });
+  assert.deepEqual(parseAppRoute('/id/partners/'), {
+    lang: 'id',
+    view: 'partners',
+    vehicleSlug: null,
+    partnerSlug: null,
+  });
+  assert.deepEqual(parseAppRoute('/en/partners/pickupme-laundry/'), {
+    lang: 'en',
+    view: 'partner',
+    vehicleSlug: null,
+    partnerSlug: 'pickupme-laundry',
+  });
+  assert.deepEqual(parseAppRoute('/id/partners/acaravia/'), {
+    lang: 'id',
+    view: 'partner',
+    vehicleSlug: null,
+    partnerSlug: 'acaravia',
+  });
 
   assert.deepEqual(parseAppRoute('/id/armada/alphard/'), {
     lang: 'id',
@@ -41,43 +63,61 @@ test('parseAppRoute, buildAppRoute, and isKnownPublicPath resolve all 24 ID and 
   });
 
   // Legacy bare-path checks
+  assert.deepEqual(parseAppRoute('/pricelist'), { lang: 'id', view: 'pricelist', vehicleSlug: null });
   assert.deepEqual(parseAppRoute('/booking'), { lang: 'id', view: 'booking', vehicleSlug: null });
   assert.deepEqual(parseAppRoute('/tentang-kami/'), { lang: 'id', view: 'about', vehicleSlug: null });
   assert.deepEqual(parseAppRoute('/about-us/'), { lang: 'en', view: 'about', vehicleSlug: null });
   assert.deepEqual(parseAppRoute('/contact/'), { lang: 'id', view: 'contact', vehicleSlug: null });
 
+  assert.equal(buildAppRoute('id', 'pricelist'), '/id/pricelist/');
+  assert.equal(buildAppRoute('en', 'pricelist'), '/en/pricelist/');
   assert.equal(buildAppRoute('id', 'booking'), '/id/booking/');
   assert.equal(buildAppRoute('en', 'booking'), '/en/booking/');
   assert.equal(buildAppRoute('id', 'about'), '/id/tentang-kami/');
   assert.equal(buildAppRoute('en', 'about'), '/en/about-us/');
   assert.equal(buildAppRoute('id', 'contact'), '/id/contact/');
   assert.equal(buildAppRoute('en', 'contact'), '/en/contact/');
+  assert.equal(buildAppRoute('id', 'partners'), '/id/partners/');
+  assert.equal(buildAppRoute('en', 'partner', null, 'acaravia'), '/en/partners/acaravia/');
+  assert.equal(
+    buildAppRoute('id', 'partner', null, 'pickupme-laundry'),
+    '/id/partners/pickupme-laundry/',
+  );
   assert.equal(buildAppRoute('id', 'vehicle', 'hiace-commuter'), '/id/armada/hiace-commuter/');
   assert.equal(buildAppRoute('en', 'vehicle', 'alphard'), '/en/fleet/alphard/');
   assert.equal(buildAppRoute('id', 'vehicle', 'fortuner'), '/id/armada/fortuner/');
 
-  const all24Paths = [
+  const all32Paths = [
     '/id/',
     '/en/',
     '/id/armada/',
     '/en/fleet/',
+    '/id/pricelist/',
+    '/en/pricelist/',
     '/id/booking/',
     '/en/booking/',
     '/id/tentang-kami/',
     '/en/about-us/',
     '/id/contact/',
     '/en/contact/',
+    '/id/partners/',
+    '/en/partners/',
+    '/id/partners/pickupme-laundry/',
+    '/en/partners/pickupme-laundry/',
+    '/id/partners/acaravia/',
+    '/en/partners/acaravia/',
     ...FLEET_VEHICLES.flatMap((v) => [
       `/id/armada/${v.slug}/`,
       `/en/fleet/${v.slug}/`,
     ]),
   ];
-  assert.equal(all24Paths.length, 24);
-  for (const p of all24Paths) {
+  assert.equal(all32Paths.length, 32);
+  for (const p of all32Paths) {
     assert.equal(isKnownPublicPath(p), true, `Expected known path: ${p}`);
   }
 
   assert.equal(isKnownPublicPath('/id/armada/nonexistent/'), false);
+  assert.equal(isKnownPublicPath('/id/partners/nonexistent/'), false);
   assert.equal(isKnownPublicPath('/id/about-us/'), false);
   assert.equal(isKnownPublicPath('/en/tentang-kami/'), false);
   assert.equal(isKnownPublicPath('/unknown-page/'), false);
@@ -326,4 +366,22 @@ test('Airport transfer never displays daily rental rate as transfer price', () =
   assert.equal(airportSummary.baseTotal, 0);
   assert.equal(airportSummary.baseLabel, 'Konfirmasi harga melalui WhatsApp');
   assert.equal(airportSummary.totalLabel, 'Konfirmasi harga melalui WhatsApp');
+});
+
+test('Pricelist Driver Service and All-In WhatsApp links carry exact required inquiry messages', () => {
+  const driverIdUrl = buildDriverServiceWhatsAppUrl('6282343717712', 'id');
+  assert.ok(driverIdUrl.startsWith('https://wa.me/6282343717712?text='));
+  const driverIdMsg = decodeURIComponent(driverIdUrl.split('text=')[1]);
+  assert.ok(driverIdMsg.includes('Rp250.000 / hari'));
+
+  const allInIdUrl = buildAllInWhatsAppUrl('6282343717712', 'id');
+  assert.ok(allInIdUrl.startsWith('https://wa.me/6282343717712?text='));
+  const allInIdMsg = decodeURIComponent(allInIdUrl.split('text=')[1]);
+  assert.equal(
+    allInIdMsg,
+    'Halo Sahabat Holiday, saya ingin meminta penawaran paket All-In. Mohon informasi pilihan paket dan harga terbaru.',
+  );
+
+  const allInEnUrl = buildAllInWhatsAppUrl('6282343717712', 'en');
+  assert.ok(allInEnUrl.startsWith('https://wa.me/6282343717712?text='));
 });

@@ -8,6 +8,9 @@ export interface TranslationDictionary {
     fleetTitle: string;
     fleetDescription: string;
     fleetKeywords: string;
+    pricelistTitle: string;
+    pricelistDescription: string;
+    pricelistKeywords: string;
     bookingTitle: string;
     bookingDescription: string;
     bookingKeywords: string;
@@ -21,6 +24,7 @@ export interface TranslationDictionary {
   nav: {
     home: string;
     fleet: string;
+    pricelist: string;
     booking: string;
     about: string;
     contact: string;
@@ -278,6 +282,11 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
         'Katalog armada Sahabat Holiday di Malang Kota dan Kota Batu: Hiace Premio, Innova Zenix, Innova Reborn, Avanza, Hiace Commuter, serta Alphard & Fortuner segera hadir.',
       fleetKeywords:
         'Rental Mobil Malang, Rental Hiace Premio Malang, Rental Innova Zenix Malang, Rental Innova Reborn Malang, Rental Avanza Malang, Rental Hiace Commuter Malang, Rental Alphard Malang, Rental Fortuner Malang',
+      pricelistTitle: 'Pricelist Rental Mobil Malang | Sahabat Holiday',
+      pricelistDescription:
+        'Lihat informasi harga rental mobil dengan sopir di Malang. Tersedia Avanza, Innova, Hiace dan layanan paket All-In. Konfirmasi harga melalui WhatsApp Sahabat Holiday.',
+      pricelistKeywords:
+        'Pricelist Rental Mobil Malang, Harga Sewa Mobil Malang, Biaya Sopir Rental Mobil Malang, Harga Rental Hiace Malang, Harga Rental Innova Malang, Paket Rental Mobil All In Malang',
       bookingTitle: 'Booking Rental Mobil & Antar Jemput Bandara – Sahabat Holiday Malang',
       bookingDescription:
         'Formulir booking singkat via WhatsApp untuk rental mobil harian, perjalanan wisata, dan antar jemput Bandara Abdul Rachman Saleh Malang & Juanda Surabaya.',
@@ -297,6 +306,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     nav: {
       home: 'Beranda',
       fleet: 'Armada',
+      pricelist: 'Pricelist',
       booking: 'Booking',
       about: 'Tentang Kami',
       contact: 'Kontak',
@@ -618,6 +628,11 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
         'Browse our chauffeur-driven fleet in Malang and Batu: Hiace Premio, Innova Zenix, Innova Reborn, Avanza, Hiace Commuter, plus upcoming Alphard & Fortuner.',
       fleetKeywords:
         'Toyota Hiace Premio Malang, Toyota Innova Zenix Malang, Toyota Innova Reborn Malang, Toyota Avanza Malang, Toyota Hiace Commuter Malang, Toyota Alphard Malang, Toyota Fortuner Malang',
+      pricelistTitle: 'Malang Car Rental Prices | Sahabat Holiday',
+      pricelistDescription:
+        'Explore chauffeur-driven car rental price guidance in Malang: Avanza, Innova, Hiace, driver service rate, and custom All-In travel packages. Confirm latest rates via WhatsApp.',
+      pricelistKeywords:
+        'Malang Car Rental Prices, Malang Chauffeur Service, Private Car Rental Malang, Malang All Inclusive Car Rental',
       bookingTitle: 'Book Car Rental & Airport Transfer – Sahabat Holiday Malang',
       bookingDescription:
         'Quick WhatsApp booking for daily car rental, private tours, and airport transfers for Abdul Rachman Saleh Malang and Juanda Surabaya.',
@@ -637,6 +652,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
     nav: {
       home: 'Home',
       fleet: 'Fleet',
+      pricelist: 'Pricelist',
       booking: 'Booking',
       about: 'About Us',
       contact: 'Contact',

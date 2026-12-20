@@ -7,19 +7,25 @@ import { FleetGallerySection } from './components/FleetGallerySection';
 import { HomePage } from './components/HomePage';
 import { Navbar } from './components/Navbar';
 import { PageHeader } from './components/PageHeader';
+import { PartnerDetailPage } from './components/PartnerDetailPage';
+import { PartnersDirectoryPage } from './components/PartnersDirectoryPage';
+import { PricelistPage } from './components/PricelistPage';
 import { SiteFooter } from './components/SiteFooter';
 import { VehicleDetailPage } from './components/VehicleDetailPage';
 import { FLEET_VEHICLES } from './data/fleetData';
+import { PARTNERS } from './data/partnersData';
 import { TRANSLATIONS } from './i18n/translations';
 import type {
   AppRoute,
   FleetVehicle,
   Locale,
   PageView,
+  PartnerItem,
   TripServiceType,
   VehicleSlug,
 } from './types/rental';
 import { buildAppRoute, isVehicleComingSoon, parseAppRoute } from './utils/bookingLogic';
+import { installImageProtection } from './utils/imageProtection';
 import { applySeoMetadata } from './utils/seo';
 
 const LANG_STORAGE_KEY = 'sahabat_holiday_lang';
@@ -50,15 +56,20 @@ export default function App() {
       ? FLEET_VEHICLES.find((v) => v.slug === route.vehicleSlug) || null
       : null;
 
+  const activePartner: PartnerItem | null =
+    route.view === 'partner' && route.partnerSlug
+      ? PARTNERS.find((p) => p.slug === route.partnerSlug) || null
+      : null;
+
   // Keep SEO metadata, canonical, hreflang, and JSON-LD synced with current route & locale
   useEffect(() => {
-    applySeoMetadata(route, activeVehicle);
+    applySeoMetadata(route, activeVehicle, activePartner);
     try {
       window.localStorage.setItem(LANG_STORAGE_KEY, route.lang);
     } catch {
       // Ignore storage errors
     }
-  }, [route, activeVehicle]);
+  }, [route, activeVehicle, activePartner]);
 
   // Normalize initial bare '/' path to '/id/' or '/en/' cleanly for SEO URLs
   useEffect(() => {
@@ -78,8 +89,18 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  // Install global protection preventing direct image drag, selection, preview, and downloads
+  useEffect(() => {
+    return installImageProtection();
+  }, []);
+
   const navigate = (nextRoute: AppRoute) => {
-    const path = buildAppRoute(nextRoute.lang, nextRoute.view, nextRoute.vehicleSlug);
+    const path = buildAppRoute(
+      nextRoute.lang,
+      nextRoute.view,
+      nextRoute.vehicleSlug,
+      nextRoute.partnerSlug,
+    );
     if (window.location.pathname !== path) {
       window.history.pushState({}, '', path);
     }
@@ -91,7 +112,16 @@ export default function App() {
     if (view === 'booking') {
       setBookingServicePreset(presetService);
     }
-    navigate({ lang: route.lang, view, vehicleSlug: null });
+    navigate({ lang: route.lang, view, vehicleSlug: null, partnerSlug: null });
+  };
+
+  const handleOpenPartner = (partner: PartnerItem) => {
+    navigate({
+      lang: route.lang,
+      view: 'partner',
+      vehicleSlug: null,
+      partnerSlug: partner.slug,
+    });
   };
 
   const handleChangeLocale = (nextLang: Locale) => {
@@ -105,8 +135,14 @@ export default function App() {
       lang: nextLang,
       view: route.view,
       vehicleSlug: route.vehicleSlug,
+      partnerSlug: route.partnerSlug,
     };
-    const path = buildAppRoute(nextRoute.lang, nextRoute.view, nextRoute.vehicleSlug);
+    const path = buildAppRoute(
+      nextRoute.lang,
+      nextRoute.view,
+      nextRoute.vehicleSlug,
+      nextRoute.partnerSlug,
+    );
     window.history.pushState({}, '', path);
     setRoute(nextRoute);
   };
@@ -116,7 +152,7 @@ export default function App() {
     if (!isVehicleComingSoon(vehicle)) {
       setBookingSlug(vehicle.slug);
     }
-    navigate({ lang: route.lang, view: 'vehicle', vehicleSlug: vehicle.slug });
+    navigate({ lang: route.lang, view: 'vehicle', vehicleSlug: vehicle.slug, partnerSlug: null });
   };
 
   const handleBookVehicle = (vehicle: FleetVehicle) => {
@@ -126,7 +162,7 @@ export default function App() {
     }
     setBookingSlug(vehicle.slug);
     setBookingServicePreset('daily_rental');
-    navigate({ lang: route.lang, view: 'booking', vehicleSlug: null });
+    navigate({ lang: route.lang, view: 'booking', vehicleSlug: null, partnerSlug: null });
   };
 
   const dict = TRANSLATIONS[route.lang];
@@ -152,6 +188,7 @@ export default function App() {
             onOpenVehicleDetail={handleOpenVehicleDetail}
             onBookVehicle={handleBookVehicle}
             onNavigateView={handleNavigateView}
+            onOpenPartner={handleOpenPartner}
           />
         )}
 
@@ -187,6 +224,16 @@ export default function App() {
           />
         )}
 
+        {route.view === 'pricelist' && (
+          <PricelistPage
+            locale={route.lang}
+            vehicles={FLEET_VEHICLES}
+            onNavigateView={handleNavigateView}
+            onOpenVehicleDetail={handleOpenVehicleDetail}
+            onBookVehicle={handleBookVehicle}
+          />
+        )}
+
         {route.view === 'booking' && (
           <>
             <PageHeader
@@ -215,6 +262,23 @@ export default function App() {
         {route.view === 'contact' && (
           <ContactPage locale={route.lang} onNavigateView={handleNavigateView} />
         )}
+
+        {route.view === 'partners' && (
+          <PartnersDirectoryPage
+            locale={route.lang}
+            onNavigateView={handleNavigateView}
+            onOpenPartner={handleOpenPartner}
+          />
+        )}
+
+        {route.view === 'partner' && activePartner && (
+          <PartnerDetailPage
+            locale={route.lang}
+            partner={activePartner}
+            onNavigateView={handleNavigateView}
+            onOpenPartner={handleOpenPartner}
+          />
+        )}
       </main>
 
       <SiteFooter
@@ -224,6 +288,7 @@ export default function App() {
         onChangeLocale={handleChangeLocale}
         onNavigateView={handleNavigateView}
         onSelectVehicle={handleOpenVehicleDetail}
+        onOpenPartner={handleOpenPartner}
       />
 
       <BackToTopButton label={dict.footer.backToTop} />

@@ -5,6 +5,7 @@ import type {
   FleetVehicle,
   Locale,
   PageView,
+  PartnerSlug,
   PickupDropoffArea,
   PriceDisplayMode,
   TripServiceType,
@@ -22,10 +23,16 @@ export const VALID_SLUGS: VehicleSlug[] = [
   'fortuner',
 ];
 
+export const VALID_PARTNER_SLUGS: PartnerSlug[] = ['pickupme-laundry', 'acaravia'];
+
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export function isValidVehicleSlug(slug: string): slug is VehicleSlug {
   return VALID_SLUGS.includes(slug as VehicleSlug);
+}
+
+export function isValidPartnerSlug(slug: string): slug is PartnerSlug {
+  return VALID_PARTNER_SLUGS.includes(slug as PartnerSlug);
 }
 
 export function isVehicleComingSoon(
@@ -50,17 +57,21 @@ export function isKnownPublicPath(pathname: string): boolean {
     if (parts[0] === 'id') {
       return (
         parts[1] === 'armada' ||
+        parts[1] === 'pricelist' ||
         parts[1] === 'booking' ||
         parts[1] === 'tentang-kami' ||
-        parts[1] === 'contact'
+        parts[1] === 'contact' ||
+        parts[1] === 'partners'
       );
     }
     if (parts[0] === 'en') {
       return (
         parts[1] === 'fleet' ||
+        parts[1] === 'pricelist' ||
         parts[1] === 'booking' ||
         parts[1] === 'about-us' ||
-        parts[1] === 'contact'
+        parts[1] === 'contact' ||
+        parts[1] === 'partners'
       );
     }
   }
@@ -69,6 +80,13 @@ export function isKnownPublicPath(pathname: string): boolean {
       return true;
     }
     if (parts[0] === 'en' && parts[1] === 'fleet' && isValidVehicleSlug(parts[2])) {
+      return true;
+    }
+    if (
+      (parts[0] === 'id' || parts[0] === 'en') &&
+      parts[1] === 'partners' &&
+      isValidPartnerSlug(parts[2])
+    ) {
       return true;
     }
   }
@@ -94,12 +112,19 @@ export function parseAppRoute(pathname: string, fallbackLocale: Locale = 'id'): 
       }
       return { lang: 'id', view: 'fleet', vehicleSlug: null };
     }
+    if (second === 'pricelist') return { lang: 'id', view: 'pricelist', vehicleSlug: null };
     if (second === 'booking') return { lang: 'id', view: 'booking', vehicleSlug: null };
     if (second === 'tentang-kami' || second === 'about-us') {
       return { lang: 'id', view: 'about', vehicleSlug: null };
     }
     if (second === 'contact' || second === 'kontak') {
       return { lang: 'id', view: 'contact', vehicleSlug: null };
+    }
+    if (second === 'partners') {
+      if (parts[2] && isValidPartnerSlug(parts[2])) {
+        return { lang: 'id', view: 'partner', vehicleSlug: null, partnerSlug: parts[2] };
+      }
+      return { lang: 'id', view: 'partners', vehicleSlug: null, partnerSlug: null };
     }
     return { lang: 'id', view: 'home', vehicleSlug: null };
   }
@@ -112,11 +137,18 @@ export function parseAppRoute(pathname: string, fallbackLocale: Locale = 'id'): 
       }
       return { lang: 'en', view: 'fleet', vehicleSlug: null };
     }
+    if (second === 'pricelist') return { lang: 'en', view: 'pricelist', vehicleSlug: null };
     if (second === 'booking') return { lang: 'en', view: 'booking', vehicleSlug: null };
     if (second === 'about-us' || second === 'tentang-kami') {
       return { lang: 'en', view: 'about', vehicleSlug: null };
     }
     if (second === 'contact') return { lang: 'en', view: 'contact', vehicleSlug: null };
+    if (second === 'partners') {
+      if (parts[2] && isValidPartnerSlug(parts[2])) {
+        return { lang: 'en', view: 'partner', vehicleSlug: null, partnerSlug: parts[2] };
+      }
+      return { lang: 'en', view: 'partners', vehicleSlug: null, partnerSlug: null };
+    }
     return { lang: 'en', view: 'home', vehicleSlug: null };
   }
 
@@ -132,6 +164,15 @@ export function parseAppRoute(pathname: string, fallbackLocale: Locale = 'id'): 
       return { lang: 'en', view: 'vehicle', vehicleSlug: parts[1] };
     }
     return { lang: 'en', view: 'fleet', vehicleSlug: null };
+  }
+  if (first === 'partners') {
+    if (parts[1] && isValidPartnerSlug(parts[1])) {
+      return { lang: fallbackLocale, view: 'partner', vehicleSlug: null, partnerSlug: parts[1] };
+    }
+    return { lang: fallbackLocale, view: 'partners', vehicleSlug: null, partnerSlug: null };
+  }
+  if (first === 'pricelist') {
+    return { lang: fallbackLocale, view: 'pricelist', vehicleSlug: null };
   }
   if (first === 'booking') {
     return { lang: fallbackLocale, view: 'booking', vehicleSlug: null };
@@ -153,6 +194,7 @@ export function buildAppRoute(
   lang: Locale,
   view: PageView,
   vehicleSlug?: VehicleSlug | null,
+  partnerSlug?: PartnerSlug | null,
 ): string {
   const fleetSegment = lang === 'id' ? 'armada' : 'fleet';
   if (view === 'vehicle' && vehicleSlug) {
@@ -160,6 +202,9 @@ export function buildAppRoute(
   }
   if (view === 'fleet') {
     return `/${lang}/${fleetSegment}/`;
+  }
+  if (view === 'pricelist') {
+    return `/${lang}/pricelist/`;
   }
   if (view === 'booking') {
     return `/${lang}/booking/`;
@@ -169,6 +214,12 @@ export function buildAppRoute(
   }
   if (view === 'contact') {
     return `/${lang}/contact/`;
+  }
+  if (view === 'partner' && partnerSlug) {
+    return `/${lang}/partners/${partnerSlug}/`;
+  }
+  if (view === 'partners') {
+    return `/${lang}/partners/`;
   }
   return `/${lang}/`;
 }
@@ -765,5 +816,29 @@ export function buildSimpleWhatsAppUrl(
       : vehicleName
         ? `Halo Sahabat Holiday, saya ingin menanyakan ketersediaan dan tarif ${vehicleName} dengan sopir profesional.`
         : 'Halo Sahabat Holiday, saya ingin menanyakan layanan rental mobil dengan sopir profesional di Malang.';
+  return `https://wa.me/${target}?text=${encodeURIComponent(text)}`;
+}
+
+export function buildDriverServiceWhatsAppUrl(
+  whatsappNumber: string,
+  locale: Locale,
+): string {
+  const target = normalizeWhatsAppNumber(whatsappNumber);
+  const text =
+    locale === 'en'
+      ? 'Hello Sahabat Holiday, I would like to inquire about the professional driver service (Rp250.000 / day) and confirm whether it is already included in my vehicle package.'
+      : 'Halo Sahabat Holiday, saya ingin menanyakan layanan jasa sopir profesional (Rp250.000 / hari) dan memastikan apakah sudah termasuk dalam paket kendaraan.';
+  return `https://wa.me/${target}?text=${encodeURIComponent(text)}`;
+}
+
+export function buildAllInWhatsAppUrl(
+  whatsappNumber: string,
+  locale: Locale,
+): string {
+  const target = normalizeWhatsAppNumber(whatsappNumber);
+  const text =
+    locale === 'en'
+      ? 'Hello Sahabat Holiday, I would like to request an All-In travel package quotation. Please share available package options and the latest pricing.'
+      : 'Halo Sahabat Holiday, saya ingin meminta penawaran paket All-In. Mohon informasi pilihan paket dan harga terbaru.';
   return `https://wa.me/${target}?text=${encodeURIComponent(text)}`;
 }

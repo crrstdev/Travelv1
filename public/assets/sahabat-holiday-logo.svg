@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="248" height="40" viewBox="0 0 248 40" fill="none" role="img" aria-label="Sahabat Holiday – Premium Car Rental Malang">
+  <g transform="translate(4 3)">
+    <path d="M3 4.5C3 3.67157 3.67157 3 4.5 3H25.5C26.3284 3 27 3.67157 27 4.5V18.2C27 23.6 22.8 28.4 15 31.2C7.2 28.4 3 23.6 3 18.2V4.5Z" stroke="#15191D" stroke-width="1.7"/>
+    <path d="M15 3.5V30.5" stroke="#303840" stroke-width="0.9" stroke-opacity="0.45"/>
+    <path d="M3.5 14.5H26.5" stroke="#303840" stroke-width="0.9" stroke-opacity="0.45"/>
+    <path d="M8.5 19.5L13.5 9.5H16.5L11.5 19.5H8.5Z" fill="#15191D"/>
+    <path d="M15.8 19.5L20.8 9.5H22.2L17.2 19.5H15.8Z" fill="#303840"/>
+  </g>
+  <text x="44" y="25.5" fill="#15191D" font-family="Urbanist, Manrope, system-ui, sans-serif" font-size="16" font-weight="600" letter-spacing="3">SAHABAT HOLIDAY</text>
+</svg>

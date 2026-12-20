@@ -1,9 +1,17 @@
 import React from 'react';
 import { ArrowRight, MessageCircle, Plane, ShieldCheck } from 'lucide-react';
 import { TRANSLATIONS } from '../i18n/translations';
-import type { FleetVehicle, Locale, PageView, TripServiceType, VehicleSlug } from '../types/rental';
+import type {
+  FleetVehicle,
+  Locale,
+  PageView,
+  PartnerItem,
+  TripServiceType,
+  VehicleSlug,
+} from '../types/rental';
 import { buildAppRoute, formatVehicleRateLabel } from '../utils/bookingLogic';
 import { HeroShowcase } from './HeroShowcase';
+import { PartnersSliderSection } from './PartnersSliderSection';
 import { VehiclePicture } from './VehiclePicture';
 
 interface HomePageProps {
@@ -14,6 +22,7 @@ interface HomePageProps {
   onOpenVehicleDetail: (vehicle: FleetVehicle) => void;
   onBookVehicle: (vehicle: FleetVehicle) => void;
   onNavigateView: (view: PageView, presetService?: TripServiceType) => void;
+  onOpenPartner: (partner: PartnerItem) => void;
 }
 
 export const HomePage: React.FC<HomePageProps> = ({
@@ -24,6 +33,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   onOpenVehicleDetail,
   onBookVehicle,
   onNavigateView,
+  onOpenPartner,
 }) => {
   const dict = TRANSLATIONS[locale];
   const featured = vehicles.filter((v) => v.status === 'available').slice(0, 3);
@@ -300,6 +310,13 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
       </section>
+
+      {/* 6. Our Partners Horizontal Logo Slider */}
+      <PartnersSliderSection
+        locale={locale}
+        onNavigateView={onNavigateView}
+        onOpenPartner={onOpenPartner}
+      />
     </>
   );
 };

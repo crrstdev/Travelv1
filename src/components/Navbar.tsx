@@ -41,6 +41,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const navItems: Array<{ view: PageView; label: string }> = [
     { view: 'home', label: locale === 'id' ? 'Beranda' : 'Home' },
     { view: 'fleet', label: locale === 'id' ? 'Armada' : 'Fleet' },
+    { view: 'pricelist', label: 'Pricelist' },
     { view: 'booking', label: dict.booking },
     { view: 'about', label: locale === 'id' ? 'Tentang Kami' : 'About Us' },
     { view: 'contact', label: locale === 'id' ? 'Kontak' : 'Contact' },

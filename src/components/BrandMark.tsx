@@ -13,7 +13,7 @@ export const BrandMark: React.FC<BrandMarkProps> = ({
   const fillAccent = variant === 'light' ? '#C9D0D5' : '#303840';
 
   return (
-    <span className={`inline-flex items-center gap-2.5 select-none ${className}`}>
+    <span className={`protected-brand-mark inline-flex items-center gap-2.5 select-none ${className}`}>
       <svg
         width="30"
         height="34"

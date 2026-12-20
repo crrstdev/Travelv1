@@ -117,7 +117,7 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
         <div className="relative max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           {/* Active Gallery Frame */}
           <div className="lg:col-span-8 flex flex-col gap-4">
-            <div className="relative aspect-[16/9] bg-gradient-to-br from-[#DCE1E5] via-[#C9D0D5] to-[#B7C1C8] border border-white/40 overflow-hidden flex items-center justify-center">
+            <div className="protected-media relative aspect-[16/9] bg-gradient-to-br from-[#DCE1E5] via-[#C9D0D5] to-[#B7C1C8] border border-white/40 overflow-hidden flex items-center justify-center">
               {isComingSoon && (
                 <span className="absolute top-4 left-4 z-20 inline-flex items-center px-3.5 py-1.5 bg-[#15191D] text-white border border-white/25 text-[10px] font-semibold tracking-[0.22em] uppercase">
                   {dict.comingSoonBadge}

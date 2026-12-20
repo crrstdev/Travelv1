@@ -1,6 +1,7 @@
 import { FLEET_VEHICLES, SITE_CONFIG } from '../data/fleetData';
+import { PARTNERS } from '../data/partnersData';
 import { TRANSLATIONS } from '../i18n/translations';
-import type { AppRoute, FleetVehicle } from '../types/rental';
+import type { AppRoute, FleetVehicle, PartnerItem } from '../types/rental';
 import { buildAppRoute, isVehicleComingSoon } from './bookingLogic';
 
 export interface RouteSeoData {
@@ -105,6 +106,7 @@ export function buildVehicleJsonLd(
 export function buildRouteSeoData(
   route: AppRoute,
   vehicle: FleetVehicle | null,
+  partner: PartnerItem | null = null,
 ): RouteSeoData {
   const { lang, view } = route;
   const dict = TRANSLATIONS[lang];
@@ -118,6 +120,10 @@ export function buildRouteSeoData(
     title = dict.meta.fleetTitle;
     description = dict.meta.fleetDescription;
     keywords = dict.meta.fleetKeywords;
+  } else if (view === 'pricelist') {
+    title = dict.meta.pricelistTitle;
+    description = dict.meta.pricelistDescription;
+    keywords = dict.meta.pricelistKeywords;
   } else if (view === 'booking') {
     title = dict.meta.bookingTitle;
     description = dict.meta.bookingDescription;
@@ -131,6 +137,24 @@ export function buildRouteSeoData(
     title = dict.meta.contactTitle;
     description = dict.meta.contactDescription;
     keywords = dict.meta.contactKeywords;
+  } else if (view === 'partners') {
+    title =
+      lang === 'id'
+        ? 'Our Partners – Direktori Partner Sahabat Holiday Malang'
+        : 'Our Partners – Sahabat Holiday Partner Directory';
+    description =
+      lang === 'id'
+        ? 'Growing Together, Creating Better Experiences. Jelajahi profil partner Sahabat Holiday: PickupMe Laundry dan Acaravia.'
+        : 'Growing Together, Creating Better Experiences. Explore partners featured by Sahabat Holiday: PickupMe Laundry and Acaravia.';
+    keywords =
+      lang === 'id'
+        ? 'Our Partners Sahabat Holiday, Partner Malang, PickupMe Laundry, Acaravia'
+        : 'Sahabat Holiday Partners, Malang Partner Directory, PickupMe Laundry, Acaravia';
+  } else if (view === 'partner' && partner) {
+    title = partner.seo.title[lang];
+    description = partner.seo.description[lang];
+    keywords = partner.seo.keywords[lang];
+    ogImage = `${SITE_CONFIG.canonicalOrigin}${partner.logoUrl}`;
   } else if (view === 'vehicle' && vehicle) {
     title = vehicle.seo.title[lang];
     description = vehicle.seo.description[lang];
@@ -138,9 +162,9 @@ export function buildRouteSeoData(
     ogImage = `${SITE_CONFIG.canonicalOrigin}${vehicle.sideImage}`;
   }
 
-  const canonicalPath = buildAppRoute(lang, view, vehicle?.slug);
-  const idPath = buildAppRoute('id', view, vehicle?.slug);
-  const enPath = buildAppRoute('en', view, vehicle?.slug);
+  const canonicalPath = buildAppRoute(lang, view, vehicle?.slug, partner?.slug);
+  const idPath = buildAppRoute('id', view, vehicle?.slug, partner?.slug);
+  const enPath = buildAppRoute('en', view, vehicle?.slug, partner?.slug);
 
   const canonicalUrl = `${SITE_CONFIG.canonicalOrigin}${canonicalPath}`;
   const idUrl = `${SITE_CONFIG.canonicalOrigin}${idPath}`;
@@ -161,6 +185,13 @@ export function buildRouteSeoData(
       position: 2,
       name: lang === 'id' ? 'Armada' : 'Fleet',
       item: `${SITE_CONFIG.canonicalOrigin}${buildAppRoute(lang, 'fleet')}`,
+    });
+  } else if (view === 'pricelist') {
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Pricelist',
+      item: canonicalUrl,
     });
   } else if (view === 'booking') {
     breadcrumbItems.push({
@@ -183,6 +214,13 @@ export function buildRouteSeoData(
       name: lang === 'id' ? 'Kontak' : 'Contact',
       item: canonicalUrl,
     });
+  } else if (view === 'partners' || view === 'partner') {
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Our Partners',
+      item: `${SITE_CONFIG.canonicalOrigin}${buildAppRoute(lang, 'partners')}`,
+    });
   }
 
   if (view === 'vehicle' && vehicle) {
@@ -190,6 +228,13 @@ export function buildRouteSeoData(
       '@type': 'ListItem',
       position: 3,
       name: vehicle.name,
+      item: canonicalUrl,
+    });
+  } else if (view === 'partner' && partner) {
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: 3,
+      name: partner.name,
       item: canonicalUrl,
     });
   }
@@ -210,6 +255,19 @@ export function buildRouteSeoData(
         position: idx + 1,
         name: v.name,
         url: `${SITE_CONFIG.canonicalOrigin}${buildAppRoute(lang, 'vehicle', v.slug)}`,
+      })),
+    });
+  }
+
+  if (view === 'partners') {
+    graph.push({
+      '@type': 'ItemList',
+      name: 'Sahabat Holiday Partners',
+      itemListElement: PARTNERS.map((p, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: p.name,
+        url: `${SITE_CONFIG.canonicalOrigin}${buildAppRoute(lang, 'partner', null, p.slug)}`,
       })),
     });
   }
@@ -237,8 +295,9 @@ export function buildRouteSeoData(
 export function applySeoMetadata(
   route: AppRoute,
   vehicle: FleetVehicle | null,
+  partner: PartnerItem | null = null,
 ): void {
-  const seo = buildRouteSeoData(route, vehicle);
+  const seo = buildRouteSeoData(route, vehicle, partner);
   document.documentElement.lang = seo.lang;
 
   document.title = seo.title;

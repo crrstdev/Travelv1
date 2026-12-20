@@ -46,6 +46,7 @@ export const VehiclePicture: React.FC<VehiclePictureProps> = ({
         loading={loading}
         decoding={decoding}
         fetchPriority={fetchPriority}
+        draggable={false}
         referrerPolicy="no-referrer"
         className={className}
       />

@@ -114,12 +114,48 @@ export interface ServiceStandardItem {
   description: LocalizedText;
 }
 
-export type PageView = 'home' | 'fleet' | 'vehicle' | 'booking' | 'about' | 'contact';
+export type PartnerSlug = 'pickupme-laundry' | 'acaravia';
+
+export interface PartnerItem {
+  slug: PartnerSlug;
+  orderNumber: string;
+  name: string;
+  websiteUrl: string;
+  websiteDisplay: string;
+  category: LocalizedText;
+  logoUrl: string;
+  logoWidth: number;
+  logoHeight: number;
+  logoBgHex: string;
+  logoAlt: LocalizedText;
+  recommendedSahabatLogo: 'dark' | 'light';
+  summary: LocalizedText;
+  description: LocalizedText;
+  partnershipInfo: LocalizedText;
+  visitLabel: string;
+  seo: {
+    title: LocalizedText;
+    description: LocalizedText;
+    keywords: LocalizedText;
+  };
+}
+
+export type PageView =
+  | 'home'
+  | 'fleet'
+  | 'vehicle'
+  | 'pricelist'
+  | 'booking'
+  | 'about'
+  | 'contact'
+  | 'partners'
+  | 'partner';
 
 export interface AppRoute {
   lang: Locale;
   view: PageView;
   vehicleSlug: VehicleSlug | null;
+  partnerSlug?: PartnerSlug | null;
 }
 
 export interface SiteConfig {

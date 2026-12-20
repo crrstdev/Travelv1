@@ -1,8 +1,9 @@
 import React from 'react';
 import { MessageCircle } from 'lucide-react';
 import { SITE_CONFIG } from '../data/fleetData';
+import { PARTNERS } from '../data/partnersData';
 import { TRANSLATIONS } from '../i18n/translations';
-import type { FleetVehicle, Locale, PageView } from '../types/rental';
+import type { FleetVehicle, Locale, PageView, PartnerItem } from '../types/rental';
 import { buildAppRoute, isVehicleComingSoon } from '../utils/bookingLogic';
 import { BrandMark } from './BrandMark';
 
@@ -13,6 +14,7 @@ interface SiteFooterProps {
   onChangeLocale: (next: Locale) => void;
   onNavigateView: (view: PageView) => void;
   onSelectVehicle: (vehicle: FleetVehicle) => void;
+  onOpenPartner: (partner: PartnerItem) => void;
 }
 
 export const SiteFooter: React.FC<SiteFooterProps> = ({
@@ -22,12 +24,14 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
   onChangeLocale,
   onNavigateView,
   onSelectVehicle,
+  onOpenPartner,
 }) => {
   const dict = TRANSLATIONS[locale];
   const bookingHref = buildAppRoute(locale, 'booking');
   const navLinks: Array<{ view: PageView; label: string }> = [
     { view: 'home', label: locale === 'id' ? 'Beranda' : 'Home' },
     { view: 'fleet', label: locale === 'id' ? 'Armada' : 'Fleet' },
+    { view: 'pricelist', label: 'Pricelist' },
     { view: 'booking', label: 'Booking' },
     { view: 'about', label: locale === 'id' ? 'Tentang Kami' : 'About Us' },
     { view: 'contact', label: locale === 'id' ? 'Kontak' : 'Contact' },
@@ -38,7 +42,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
       <footer className="bg-[#15191D] text-[#C9D0D5] pt-14 pb-24 lg:pb-12 border-t border-white/10">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
-            <div className="lg:col-span-4">
+            <div className="lg:col-span-3">
               <BrandMark variant="light" />
               <p className="mt-4 text-[13px] leading-relaxed text-[#A5B2BB] max-w-xs">
                 {dict.footer.tagline}
@@ -48,7 +52,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
               </p>
             </div>
 
-            <div className="lg:col-span-3">
+            <div className="lg:col-span-2">
               <h4 className="text-[11px] font-semibold tracking-[0.16em] uppercase text-white mb-4">
                 {dict.footer.colNavigation}
               </h4>
@@ -104,11 +108,57 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
 
             <div className="lg:col-span-2">
               <h4 className="text-[11px] font-semibold tracking-[0.16em] uppercase text-white mb-4">
+                Our Partners
+              </h4>
+              <ul className="space-y-2.5 text-[13px]">
+                <li>
+                  <a
+                    href={buildAppRoute(locale, 'partners')}
+                    aria-current={activeView === 'partners' ? 'page' : undefined}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigateView('partners');
+                    }}
+                    className={
+                      activeView === 'partners'
+                        ? 'text-white font-semibold'
+                        : 'hover:text-white transition-colors'
+                    }
+                  >
+                    Our Partners
+                  </a>
+                </li>
+                {PARTNERS.map((p) => (
+                  <li key={p.slug}>
+                    <a
+                      href={buildAppRoute(locale, 'partner', null, p.slug)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onOpenPartner(p);
+                      }}
+                      className="hover:text-white transition-colors"
+                    >
+                      {p.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="lg:col-span-2">
+              <h4 className="text-[11px] font-semibold tracking-[0.16em] uppercase text-white mb-4">
                 {dict.footer.colLanguage}
               </h4>
               <div className="flex flex-col gap-2 items-start text-[13px]">
                 <a
-                  href={buildAppRoute('id', activeView === 'vehicle' ? 'fleet' : activeView)}
+                  href={buildAppRoute(
+                    'id',
+                    activeView === 'vehicle'
+                      ? 'fleet'
+                      : activeView === 'partner'
+                        ? 'partners'
+                        : activeView,
+                  )}
                   onClick={(e) => {
                     e.preventDefault();
                     onChangeLocale('id');
@@ -122,7 +172,14 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
                   ID – Bahasa Indonesia
                 </a>
                 <a
-                  href={buildAppRoute('en', activeView === 'vehicle' ? 'fleet' : activeView)}
+                  href={buildAppRoute(
+                    'en',
+                    activeView === 'vehicle'
+                      ? 'fleet'
+                      : activeView === 'partner'
+                        ? 'partners'
+                        : activeView,
+                  )}
                   onClick={(e) => {
                     e.preventDefault();
                     onChangeLocale('en');
