@@ -24,11 +24,13 @@ import type {
   FleetVehicle,
   Locale,
   PickupDropoffArea,
+  TripDirection,
   TripServiceType,
   VehicleSlug,
 } from '../types/rental';
 import {
   BOOKING_SERVICE_FEE,
+  DRIVER_FEE_PER_DAY,
   buildWhatsAppDirectBookingMessage,
   buildWhatsAppDirectBookingUrl,
   calculateBookingCostSummary,
@@ -38,6 +40,7 @@ import {
   getBookableVehicles,
   getServiceTypeLabel,
   getTomorrowIso,
+  getTripDirectionLabel,
   isValidFutureRentalDate,
   resolveEffectiveAreas,
 } from '../utils/bookingLogic';
@@ -99,6 +102,9 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const [durationDays, setDurationDays] = useState(1);
   const [passengerCount, setPassengerCount] = useState(4);
   const [tourDestination, setTourDestination] = useState('');
+  const [additionalStops, setAdditionalStops] = useState<string[]>([]);
+  const [newStopInput, setNewStopInput] = useState('');
+  const [tripDirection, setTripDirection] = useState<TripDirection>('round_trip');
 
   // Standard daily / tour locations
   const [pickupArea, setPickupArea] = useState<PickupDropoffArea>('malang_kota');
@@ -131,10 +137,10 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const [copied, setCopied] = useState(false);
   const resultRef = useRef<HTMLDivElement | null>(null);
 
-  // Mandatory legal consent state persisted per session
+  // Mandatory legal consent state persisted per session (3 active checkboxes)
   const [consent, setConsent] = useState<BookingConsentState>(() => loadSessionConsent());
   const [openLegalDoc, setOpenLegalDoc] = useState<LegalDocKind | null>(null);
-  const bothConsented = hasFullConsent(consent);
+  const allConsented = hasFullConsent(consent);
 
   const handleToggleTerms = (checked: boolean) => {
     setConsent((prev) => {
@@ -155,6 +161,19 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
         ...prev,
         mouAccepted: checked,
         mouAcceptedAt: checked ? new Date().toISOString() : null,
+      };
+      saveSessionConsent(next);
+      return next;
+    });
+    if (checked) setFormError(null);
+  };
+
+  const handleToggleFuelTerms = (checked: boolean) => {
+    setConsent((prev) => {
+      const next: BookingConsentState = {
+        ...prev,
+        fuelTermsAccepted: checked,
+        fuelTermsAcceptedAt: checked ? new Date().toISOString() : null,
       };
       saveSessionConsent(next);
       return next;
@@ -221,15 +240,50 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     });
   };
 
+  const allStopsForBooking = [
+    ...additionalStops.map((s) => s.trim()).filter(Boolean),
+    ...(newStopInput.trim() ? [newStopInput.trim()] : []),
+  ];
+
+  const effDaysForEst = isAirport ? 1 : Math.max(1, Number(durationDays) || 1);
+  const effectiveTripDirection: TripDirection = isAirport
+    ? airportDirection === 'round_trip'
+      ? 'round_trip'
+      : 'one_way'
+    : tripDirection;
+
+  const estBreakdown = calculatePricelistEstimate({
+    dailyRate: activeVehicle.pricing.dailyRate,
+    priceMode: isAirport ? 'call_me' : activeVehicle.pricing.priceMode,
+    rentalDays: effDaysForEst,
+    driverDays: effDaysForEst,
+    pickupLocation: addressLandmark,
+    destination: tourDestination || costSummary.locationFeeInfo.dropoffLabel,
+    additionalStops: allStopsForBooking,
+    tripDirection: effectiveTripDirection,
+    locale,
+  });
+
+  const handleAddStop = () => {
+    const trimmed = newStopInput.trim();
+    if (!trimmed) return;
+    setAdditionalStops((prev) => [...prev, trimmed]);
+    setNewStopInput('');
+  };
+
+  const handleRemoveStop = (index: number) => {
+    setAdditionalStops((prev) => prev.filter((_, idx) => idx !== index));
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
 
-    if (!bothConsented) {
+    if (!allConsented) {
       setFormError(
         locale === 'id'
-          ? 'Mohon centang kedua persetujuan Syarat & Ketentuan serta MOU Pemesanan sebelum melanjutkan booking via WhatsApp.'
-          : 'Please check both Terms & Conditions and Booking MOU consent boxes before continuing via WhatsApp.',
+          ? 'Mohon centang ketiga persetujuan (Syarat & Ketentuan, MOU Pemesanan, dan ketentuan biaya BBM/tol/parkir terpisah) sebelum melanjutkan booking via WhatsApp.'
+          : 'Please check all three agreement boxes (Terms & Conditions, Booking MOU, and separate fuel/tolls/parking notice) before continuing via WhatsApp.',
       );
       return;
     }
@@ -259,6 +313,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       locale,
       whatsappNumber: SITE_CONFIG.whatsappNumber,
       serviceType,
+      tripDirection: effectiveTripDirection,
       airportDirection: isAirport ? airportDirection : undefined,
       airportId: isAirport ? airportId : undefined,
       flightNumber: isAirport ? flightNumber.trim() : undefined,
@@ -270,9 +325,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       vehicleName: activeVehicle.name,
       rentalDate,
       pickupTime,
-      durationDays: isAirport ? 1 : Math.max(1, Number(durationDays) || 1),
+      durationDays: effDaysForEst,
+      driverDays: effDaysForEst,
       passengerCount: Math.max(1, Number(passengerCount) || 1),
-      destination: serviceType === 'tour_trip' ? tourDestination.trim() : undefined,
+      destination: tourDestination.trim() || undefined,
+      additionalDestinations: allStopsForBooking,
       pickupArea: effectivePickupArea,
       pickupAddress: addressLandmark.trim(),
       pickupLat: optionalPin ? optionalPin.lat : null,
@@ -331,6 +388,9 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     setDurationDays(1);
     setPassengerCount(4);
     setTourDestination('');
+    setAdditionalStops([]);
+    setNewStopInput('');
+    setTripDirection('round_trip');
     setPickupArea('malang_kota');
     setDropoffArea('malang_kota');
     setAddressLandmark('');
@@ -808,21 +868,100 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     </div>
                   </div>
 
-                  {serviceType === 'tour_trip' && (
+                  <div>
+                    <label htmlFor="bk-tour-dest" className={labelCls}>
+                      {locale === 'id' ? 'Tujuan Utama Perjalanan (Opsional)' : 'Main Destination (Optional)'}
+                    </label>
+                    <input
+                      id="bk-tour-dest"
+                      type="text"
+                      value={tourDestination}
+                      onChange={(e) => setTourDestination(e.target.value)}
+                      placeholder={dict.placeholderTourDestination}
+                      className={inputCls}
+                    />
+                  </div>
+
+                  {/* Additional stops & Trip Direction */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="bk-tour-dest" className={labelCls}>
-                        {dict.fieldTourDestination}
+                      <label htmlFor="bk-extra-stop" className={labelCls}>
+                        {locale === 'id' ? 'Tujuan Tambahan (Opsional)' : 'Additional Stops (Optional)'}
                       </label>
-                      <input
-                        id="bk-tour-dest"
-                        type="text"
-                        value={tourDestination}
-                        onChange={(e) => setTourDestination(e.target.value)}
-                        placeholder={dict.placeholderTourDestination}
-                        className={inputCls}
-                      />
+                      <div className="flex gap-2">
+                        <input
+                          id="bk-extra-stop"
+                          type="text"
+                          value={newStopInput}
+                          onChange={(e) => setNewStopInput(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleAddStop();
+                            }
+                          }}
+                          placeholder={locale === 'id' ? 'Contoh: Coban Rondo / Jatim Park' : 'e.g., Coban Rondo'}
+                          className={inputCls}
+                        />
+                        <button
+                          type="button"
+                          onClick={handleAddStop}
+                          data-booking-add-stop="true"
+                          className="px-4 bg-[#15191D] hover:bg-[#303840] text-white text-[11px] font-semibold tracking-[0.1em] uppercase cursor-pointer shrink-0 transition-colors"
+                        >
+                          {locale === 'id' ? '+ Tambah' : '+ Add'}
+                        </button>
+                      </div>
+                      {additionalStops.length > 0 && (
+                        <ul className="mt-2 space-y-1">
+                          {additionalStops.map((stop, idx) => (
+                            <li
+                              key={`${stop}-${idx}`}
+                              className="flex items-center justify-between gap-2 bg-white border border-[#C9D0D5] px-3 py-1.5 text-[12px] text-[#15191D]"
+                            >
+                              <span className="truncate">
+                                {idx + 1}. {stop}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveStop(idx)}
+                                className="text-[#303840] hover:text-[#15191D] cursor-pointer"
+                                aria-label={locale === 'id' ? 'Hapus tujuan tambahan' : 'Remove stop'}
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
-                  )}
+                    <div>
+                      <p className={labelCls}>
+                        {locale === 'id' ? 'Pilihan Perjalanan' : 'Trip Direction'}
+                      </p>
+                      <div className="grid grid-cols-2 gap-2">
+                        {(['one_way', 'round_trip'] as const).map((dir) => {
+                          const active = tripDirection === dir;
+                          return (
+                            <button
+                              key={dir}
+                              type="button"
+                              data-booking-direction={dir}
+                              aria-pressed={active}
+                              onClick={() => setTripDirection(dir)}
+                              className={`py-3 px-3 border text-[12px] font-semibold transition-colors cursor-pointer ${
+                                active
+                                  ? 'bg-[#303840] text-white border-[#303840]'
+                                  : 'bg-white text-[#15191D] border-[#C9D0D5] hover:border-[#15191D]'
+                              }`}
+                            >
+                              {getTripDirectionLabel(dir, locale)}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
@@ -1112,13 +1251,54 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   </>
                 )}
 
-                <div className="pt-4 border-t border-white/15 flex items-baseline justify-between gap-3">
-                  <dt className="text-[12px] tracking-[0.12em] uppercase text-[#C9D0D5]">
-                    {dict.summaryTotal}
+                {!isAirport && (
+                  <div className="flex items-start justify-between gap-3">
+                    <dt className="text-[#A5B2BB]">
+                      {locale === 'id' ? `Driver (${effDaysForEst} hari)` : `Driver (${effDaysForEst} day(s))`}
+                    </dt>
+                    <dd className="font-mono-num text-white text-right">
+                      {formatCompactRupiah(DRIVER_FEE_PER_DAY * effDaysForEst, locale)}
+                    </dd>
+                  </div>
+                )}
+                <div className="flex items-start justify-between gap-3">
+                  <dt className="text-[#A5B2BB]">
+                    {locale === 'id' ? 'Biaya BBM' : 'Fuel (BBM)'}
                   </dt>
-                  <dd className="font-mono-num text-[18px] sm:text-[20px] font-semibold text-white text-right">
-                    {costSummary.totalLabel}
+                  <dd className="text-[#F4D9A0] font-medium text-right">
+                    {estBreakdown.fuelStatusLabel}
                   </dd>
+                </div>
+                <div className="flex items-start justify-between gap-3">
+                  <dt className="text-[#A5B2BB]">
+                    {locale === 'id' ? 'Biaya Tol & Parkir' : 'Tolls & Parking'}
+                  </dt>
+                  <dd className="text-[#C9D0D5] text-right">
+                    {estBreakdown.tollStatusLabel}
+                  </dd>
+                </div>
+                <div className="flex items-start justify-between gap-3">
+                  <dt className="text-[#A5B2BB]">
+                    {locale === 'id' ? 'Jasa Booking' : 'Booking Fee'}
+                  </dt>
+                  <dd className="font-mono-num text-white text-right">
+                    {locale === 'id' ? 'Mulai ' : 'From '}
+                    {formatCompactRupiah(BOOKING_SERVICE_FEE, locale)}
+                  </dd>
+                </div>
+
+                <div className="pt-4 border-t border-white/15 space-y-1">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <dt className="text-[12px] tracking-[0.12em] uppercase text-[#C9D0D5]">
+                      {dict.summaryTotal}
+                    </dt>
+                    <dd className="font-mono-num text-[16px] sm:text-[18px] font-semibold text-white text-right">
+                      {costSummary.totalLabel}
+                    </dd>
+                  </div>
+                  <p className="text-[11px] text-[#F4D9A0] text-right">
+                    {estBreakdown.totalStatusLabel}
+                  </p>
                 </div>
               </dl>
 
@@ -1156,6 +1336,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 idPrefix="booking"
                 onToggleTerms={handleToggleTerms}
                 onToggleMou={handleToggleMou}
+                onToggleFuelTerms={handleToggleFuelTerms}
                 onOpenDoc={setOpenLegalDoc}
               />
 
@@ -1164,11 +1345,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               <div className="mt-5 flex flex-col gap-2.5">
                 <button
                   type="submit"
-                  disabled={!bothConsented}
-                  aria-disabled={!bothConsented}
+                  disabled={!allConsented}
+                  aria-disabled={!allConsented}
                   data-booking-submit="whatsapp"
                   className={`w-full inline-flex items-center justify-center gap-2.5 py-4 px-5 text-[13px] font-bold tracking-[0.1em] uppercase transition-colors ${
-                    bothConsented
+                    allConsented
                       ? 'bg-white hover:bg-[#DFE4E8] text-[#15191D] cursor-pointer'
                       : 'bg-[#303840] text-[#A5B2BB] border border-white/15 cursor-not-allowed'
                   }`}
@@ -1266,15 +1447,13 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
         locale={locale}
         onClose={() => setOpenLegalDoc(null)}
         mouSummary={(() => {
-          const effDays = isAirport ? 1 : Math.max(1, Number(durationDays) || 1);
-          const est = calculatePricelistEstimate({
-            dailyRate: activeVehicle.pricing.dailyRate,
-            priceMode: isAirport ? 'call_me' : activeVehicle.pricing.priceMode,
-            rentalDays: effDays,
-            driverDays: effDays,
-          });
           const pending =
-            locale === 'id' ? 'Dikonfirmasi via WhatsApp' : 'Confirmed via WhatsApp';
+            locale === 'id' ? 'Menunggu Konfirmasi' : 'Awaiting Confirmation';
+          const pickupFull = addressLandmark.trim()
+            ? `${costSummary.locationFeeInfo.pickupLabel} — ${addressLandmark.trim()}`
+            : costSummary.locationFeeInfo.pickupLabel;
+          const destFull = tourDestination.trim() || costSummary.locationFeeInfo.dropoffLabel;
+          const routeNodes = [pickupFull, destFull, ...allStopsForBooking].join(' → ');
           return {
             bookingRefId: consent.bookingRefId,
             customerName: customerName.trim() || undefined,
@@ -1282,16 +1461,39 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
             vehicleName: activeVehicle.name,
             orderDate: new Date().toISOString().slice(0, 10),
             usageDate: rentalDate,
-            agreedTotalLabel: est.isCallMe
+            pickupLocation: pickupFull,
+            destination: destFull,
+            travelRoute: `${getTripDirectionLabel(effectiveTripDirection, locale)} · ${routeNodes}`,
+            rentalCostLabel:
+              estBreakdown.isCallMe || isAirport
+                ? pending
+                : `${formatCompactRupiah(estBreakdown.rentalSubtotal, locale)} (${effDaysForEst} ${locale === 'id' ? 'hari' : 'day(s)'})`,
+            driverCostLabel: isAirport
               ? pending
-              : `${formatCompactRupiah(est.rentalAndDriverTotal, locale)} (${locale === 'id' ? 'estimasi sebelum tol & parkir' : 'estimate before tolls & parking'})`,
-            dpAmountLabel: est.isCallMe
-              ? pending
-              : `${formatCompactRupiah(est.dpAmount, locale)} (50%)`,
-            bookingFeeLabel: formatCompactRupiah(BOOKING_SERVICE_FEE, locale),
-            remainingPaymentLabel: est.isCallMe
-              ? pending
-              : `${formatCompactRupiah(est.remainingPayment, locale)} (50%)`,
+              : `${formatCompactRupiah(estBreakdown.driverSubtotal, locale)} (${effDaysForEst} ${locale === 'id' ? 'hari' : 'day(s)'})`,
+            fuelEstimateLabel: estBreakdown.fuelDetailLabel,
+            tollEstimateLabel: estBreakdown.tollDetailLabel,
+            parkingEstimateLabel: estBreakdown.parkingDetailLabel,
+            bookingFeeLabel: `${locale === 'id' ? 'Mulai ' : 'From '}${formatCompactRupiah(BOOKING_SERVICE_FEE, locale)}`,
+            agreedTotalLabel:
+              estBreakdown.isCallMe || isAirport
+                ? estBreakdown.totalStatusLabel
+                : `${formatCompactRupiah(estBreakdown.subtotalBeforeFuelTollParking, locale)} — ${estBreakdown.totalStatusLabel}`,
+            dpAmountLabel:
+              estBreakdown.isCallMe || isAirport
+                ? pending
+                : `${formatCompactRupiah(estBreakdown.dpAmount, locale)} (${locale === 'id' ? '50% sementara' : '50% provisional'})`,
+            remainingPaymentLabel:
+              estBreakdown.isCallMe || isAirport
+                ? pending
+                : `${formatCompactRupiah(estBreakdown.remainingPayment, locale)} + BBM/tol/parkir`,
+            consentStatusLabel: allConsented
+              ? locale === 'id'
+                ? `Disetujui 3/3 (${consent.bookingRefId})`
+                : `Agreed 3/3 (${consent.bookingRefId})`
+              : locale === 'id'
+                ? 'Menunggu persetujuan 3 checkbox'
+                : 'Awaiting 3 consent checkboxes',
           };
         })()}
       />

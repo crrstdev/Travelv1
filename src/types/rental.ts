@@ -19,6 +19,8 @@ export type PriceDisplayMode = 'starting_estimate' | 'call_me' | 'coming_soon';
 
 export type TripServiceType = 'daily_rental' | 'airport_transfer' | 'tour_trip';
 
+export type TripDirection = 'one_way' | 'round_trip';
+
 export type AirportTransferDirection = 'pickup' | 'dropoff' | 'round_trip';
 
 export type AirportId = 'airport_mlg' | 'airport_sub';

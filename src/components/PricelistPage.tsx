@@ -63,44 +63,54 @@ export const PricelistPage: React.FC<PricelistPageProps> = ({
         {
           component: 'Jasa driver',
           rate: 'Rp250.000',
-          note: 'Per hari',
+          note: 'Per hari (terpisah dari harga kendaraan)',
+        },
+        {
+          component: 'Biaya BBM',
+          rate: 'Menyesuaikan rute',
+          note: 'Berdasarkan rute, tujuan, jarak & jenis kendaraan · diinformasikan sebelum konfirmasi',
         },
         {
           component: 'Jasa booking',
           rate: 'Mulai Rp25.000',
-          note: 'Biaya layanan pemesanan',
+          note: 'Biaya layanan pemesanan (terpisah dari DP & non-refundable)',
         },
         {
           component: 'Tol',
-          rate: 'Menyesuaikan',
-          note: 'Berdasarkan lokasi dan rute perjalanan',
+          rate: 'Menyesuaikan rute',
+          note: 'Berdasarkan lokasi penjemputan dan gerbang tol yang dilalui',
         },
         {
           component: 'Parkir',
-          rate: 'Menyesuaikan',
-          note: 'Berdasarkan lokasi dan durasi parkir',
+          rate: 'Menyesuaikan lokasi',
+          note: 'Berdasarkan tarif aktual lokasi dan durasi parkir',
         },
       ]
     : [
         {
           component: 'Driver service',
-          rate: 'Rp250.000',
-          note: 'Per day',
+          rate: 'Rp250,000',
+          note: 'Per day (separate from vehicle rate)',
+        },
+        {
+          component: 'Fuel (BBM)',
+          rate: 'Route-dependent',
+          note: 'Based on route, destinations, distance & vehicle · communicated before confirmation',
         },
         {
           component: 'Booking service fee',
-          rate: 'From Rp25.000',
-          note: 'Reservation handling fee',
+          rate: 'From Rp25,000',
+          note: 'Reservation handling fee (separate from DP & non-refundable)',
         },
         {
           component: 'Tolls',
-          rate: 'As applicable',
-          note: 'Based on location and travel route',
+          rate: 'Route-dependent',
+          note: 'Based on pickup point and highway toll gates traversed',
         },
         {
           component: 'Parking',
-          rate: 'As applicable',
-          note: 'Based on location and parking duration',
+          rate: 'Location-dependent',
+          note: 'Based on actual fees at each destination',
         },
       ];
 
@@ -203,11 +213,11 @@ export const PricelistPage: React.FC<PricelistPageProps> = ({
                       : 'Vehicle is being prepared and cannot be booked yet.'
                     : isCallMe
                       ? isId
-                        ? 'Wajib dengan driver · Harga dikonfirmasi via WhatsApp sesuai rute.'
-                        : 'Driver required · Rate confirmed via WhatsApp based on route.'
+                        ? 'Wajib dengan driver · Harga & estimasi BBM dikonfirmasi via WhatsApp sesuai rute.'
+                        : 'Driver required · Rate & fuel estimate confirmed via WhatsApp based on route.'
                       : isId
-                        ? 'Layanan dengan driver (tanpa lepas kunci) · Belum termasuk driver, tol & parkir.'
-                        : 'Driver-required service (no self-drive) · Excludes driver, tolls & parking.';
+                        ? 'Layanan dengan driver (tanpa lepas kunci) · Belum termasuk driver, BBM, tol & parkir.'
+                        : 'Driver-required service (no self-drive) · Excludes driver, fuel (BBM), tolls & parking.';
 
                   return (
                     <tr
@@ -383,8 +393,8 @@ export const PricelistPage: React.FC<PricelistPageProps> = ({
           <div className="mt-6 bg-[#F4F6F7] border border-[#C9D0D5] border-l-4 border-l-[#15191D] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[14px]">
             <p className="font-semibold text-[#15191D]">
               {isId
-                ? 'Harga rental belum termasuk biaya driver, tol, dan parkir.'
-                : 'Rental rates exclude driver fee, tolls, and parking.'}
+                ? 'Harga rental belum termasuk biaya driver, BBM, tol, parkir, dan biaya layanan booking.'
+                : 'Rental rates exclude driver fee, fuel (BBM), tolls, parking, and booking service fee.'}
             </p>
             <p className="text-[12px] text-[#303840]">
               {isId
@@ -453,20 +463,20 @@ export const PricelistPage: React.FC<PricelistPageProps> = ({
           <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-[13px] leading-relaxed text-[#303840]">
             {(isId
               ? [
-                  'Biaya driver dihitung terpisah dari harga rental kendaraan.',
-                  'Tarif tol tidak dibuat tetap karena mengikuti rute perjalanan.',
-                  'Tarif parkir mengikuti biaya aktual di lokasi.',
-                  'Biaya jasa booking ditampilkan terpisah dari DP rental.',
-                  'Biaya wilayah Kota Batu: Rp250.000 sekali jalan (Rp500.000 PP).',
-                  'Biaya tambahan lain diinformasikan sebelum pembayaran.',
+                  'Biaya driver (Rp250.000/hari) dihitung terpisah dari harga sewa kendaraan.',
+                  'Biaya BBM dihitung berdasarkan rute dan tujuan perjalanan serta diinformasikan sebelum konfirmasi.',
+                  'Tarif tol menyesuaikan ruas tol dan lokasi penjemputan perjalanan.',
+                  'Tarif parkir mengikuti biaya aktual di lokasi wisata, hotel, bandara, atau pemberhentian.',
+                  'Biaya jasa booking mulai Rp25.000 terpisah dari DP 50% dan bersifat non-refundable.',
+                  'Biaya wilayah Kota Batu: Rp250.000 sekali jalan (Rp500.000 PP). Semua biaya tambahan dikonfirmasi sebelum pembayaran.',
                 ]
               : [
-                  'Driver fees are calculated separately from the vehicle rental rate.',
-                  'Toll charges vary based on the selected travel route.',
-                  'Parking charges follow actual fees at each location.',
-                  'The booking service fee is shown separately from the rental DP.',
-                  'Kota Batu regional fee: Rp250,000 one-way (Rp500,000 round-trip).',
-                  'Any additional fees are communicated before payment.',
+                  'Driver fees (Rp250,000/day) are calculated separately from base vehicle rates.',
+                  'Fuel (BBM) costs are calculated by travel route and destinations, and shared before confirmation.',
+                  'Toll charges depend on pickup points and highway toll gates traversed.',
+                  'Parking charges follow actual fees at hotels, attractions, airports, or stops.',
+                  'Booking service fee starts from Rp25,000, separate from 50% DP and non-refundable.',
+                  'Kota Batu regional fee: Rp250,000 one-way (Rp500,000 round-trip). All fees confirmed before payment.',
                 ]
             ).map((note) => (
               <li

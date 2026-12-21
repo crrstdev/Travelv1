@@ -1,13 +1,15 @@
 import { MOU_DOC_VERSION, TERMS_DOC_VERSION } from '../data/legalData';
 
-export const CONSENT_STORAGE_KEY = 'sahabat_holiday_booking_consent_v1';
+export const CONSENT_STORAGE_KEY = 'sahabat_holiday_booking_consent_v2';
 
 export interface BookingConsentState {
   bookingRefId: string;
   termsAccepted: boolean;
   mouAccepted: boolean;
+  fuelTermsAccepted: boolean;
   termsAcceptedAt: string | null;
   mouAcceptedAt: string | null;
+  fuelTermsAcceptedAt: string | null;
   termsVersion: string;
   mouVersion: string;
 }
@@ -23,8 +25,10 @@ export function createInitialConsentState(): BookingConsentState {
     bookingRefId: generateBookingRefId(),
     termsAccepted: false,
     mouAccepted: false,
+    fuelTermsAccepted: false,
     termsAcceptedAt: null,
     mouAcceptedAt: null,
+    fuelTermsAcceptedAt: null,
     termsVersion: TERMS_DOC_VERSION,
     mouVersion: MOU_DOC_VERSION,
   };
@@ -49,9 +53,12 @@ export function loadSessionConsent(): BookingConsentState {
           : generateBookingRefId(),
       termsAccepted: Boolean(parsed.termsAccepted),
       mouAccepted: Boolean(parsed.mouAccepted),
+      fuelTermsAccepted: Boolean(parsed.fuelTermsAccepted),
       termsAcceptedAt:
         typeof parsed.termsAcceptedAt === 'string' ? parsed.termsAcceptedAt : null,
       mouAcceptedAt: typeof parsed.mouAcceptedAt === 'string' ? parsed.mouAcceptedAt : null,
+      fuelTermsAcceptedAt:
+        typeof parsed.fuelTermsAcceptedAt === 'string' ? parsed.fuelTermsAcceptedAt : null,
       termsVersion: TERMS_DOC_VERSION,
       mouVersion: MOU_DOC_VERSION,
     };
@@ -75,5 +82,5 @@ export function clearSessionConsent(): BookingConsentState {
 }
 
 export function hasFullConsent(state: BookingConsentState): boolean {
-  return Boolean(state.termsAccepted && state.mouAccepted);
+  return Boolean(state.termsAccepted && state.mouAccepted && state.fuelTermsAccepted);
 }

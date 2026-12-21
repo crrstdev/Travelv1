@@ -284,7 +284,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
         'Rental Mobil Malang, Rental Hiace Premio Luxury Malang, Rental Hiace Premio Malang, Rental Innova Zenix Malang, Rental Innova Reborn Malang, Rental Avanza Malang, Rental Hiace Commuter Malang, Rental Alphard Malang, Rental Fortuner Malang, Honda Brio Malang',
       pricelistTitle: 'Pricelist Rental Mobil Malang – Sahabat Holiday',
       pricelistDescription:
-        'Daftar harga rental mobil Malang dengan driver Sahabat Holiday: Avanza mulai Rp700.000, Innova Reborn Rp1.100.000, Innova Zenix Rp1.200.000, biaya driver Rp250.000/hari, jasa booking mulai Rp25.000, serta simulasi estimasi biaya.',
+        'Daftar harga rental mobil Malang dengan driver Sahabat Holiday: Avanza mulai Rp700.000, Innova Reborn Rp1.100.000, Innova Zenix Rp1.200.000, driver Rp250.000/hari, BBM sesuai rute, jasa booking mulai Rp25.000, serta simulasi estimasi biaya.',
       pricelistKeywords:
         'Pricelist Rental Mobil Malang, Harga Sewa Mobil Malang, Biaya Driver Rental Mobil Malang, Harga Avanza Malang, Harga Innova Reborn Malang, Harga Innova Zenix Malang, Booking Rental Mobil Malang',
       bookingTitle: 'Booking Rental Mobil & Antar Jemput Bandara – Sahabat Holiday Malang',
@@ -630,7 +630,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
         'Toyota Hiace Premio Luxury Malang, Toyota Hiace Premio Malang, Toyota Innova Zenix Malang, Toyota Innova Reborn Malang, Toyota Avanza Malang, Toyota Hiace Commuter Malang, Toyota Alphard Malang, Toyota Fortuner Malang, Honda Brio Malang',
       pricelistTitle: 'Malang Car Rental Pricelist – Sahabat Holiday',
       pricelistDescription:
-        'Sahabat Holiday Malang car rental pricelist with driver: Avanza from Rp700,000, Innova Reborn Rp1,100,000, Innova Zenix Rp1,200,000, driver fee Rp250,000/day, booking fee from Rp25,000, and cost estimator.',
+        'Sahabat Holiday Malang car rental pricelist with driver: Avanza from Rp700,000, Innova Reborn Rp1,100,000, Innova Zenix Rp1,200,000, driver fee Rp250,000/day, route-based fuel (BBM), booking fee from Rp25,000, and cost estimator.',
       pricelistKeywords:
         'Malang Car Rental Pricelist, Malang Chauffeur Service Rates, Avanza Innova Zenix Malang Price, Malang Booking Policy',
       bookingTitle: 'Book Car Rental & Airport Transfer – Sahabat Holiday Malang',

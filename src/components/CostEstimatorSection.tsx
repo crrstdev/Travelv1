@@ -1,13 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { Calculator, Info, MessageCircle, Minus, Plus } from 'lucide-react';
+import { Calculator, Info, MessageCircle, Minus, Plus, Trash2 } from 'lucide-react';
 import { SITE_CONFIG } from '../data/fleetData';
-import type { FleetVehicle, Locale, VehicleSlug } from '../types/rental';
+import type { FleetVehicle, Locale, TripDirection, VehicleSlug } from '../types/rental';
 import {
   DRIVER_FEE_PER_DAY,
   buildPricelistInquiryWhatsAppUrl,
   calculatePricelistEstimate,
   formatCompactRupiah,
   getBookableVehicles,
+  getTripDirectionLabel,
 } from '../utils/bookingLogic';
 import {
   hasFullConsent,
@@ -49,11 +50,16 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
   const [selectedSlug, setSelectedSlug] = useState<VehicleSlug>(
     availableVehicles[0]?.slug || 'avanza',
   );
+  const [pickupLocation, setPickupLocation] = useState('');
+  const [destination, setDestination] = useState('');
+  const [additionalStops, setAdditionalStops] = useState<string[]>([]);
+  const [newStopInput, setNewStopInput] = useState('');
+  const [tripDirection, setTripDirection] = useState<TripDirection>('round_trip');
   const [rentalDays, setRentalDays] = useState(1);
   const [driverDays, setDriverDays] = useState(1);
   const [consent, setConsent] = useState<BookingConsentState>(() => loadSessionConsent());
   const [openLegalDoc, setOpenLegalDoc] = useState<LegalDocKind | null>(null);
-  const bothConsented = hasFullConsent(consent);
+  const allConsented = hasFullConsent(consent);
 
   const handleToggleTerms = (checked: boolean) => {
     setConsent((prev) => {
@@ -79,14 +85,37 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
     });
   };
 
+  const handleToggleFuelTerms = (checked: boolean) => {
+    setConsent((prev) => {
+      const next: BookingConsentState = {
+        ...prev,
+        fuelTermsAccepted: checked,
+        fuelTermsAcceptedAt: checked ? new Date().toISOString() : null,
+      };
+      saveSessionConsent(next);
+      return next;
+    });
+  };
+
   const activeVehicle =
     availableVehicles.find((v) => v.slug === selectedSlug) || availableVehicles[0];
+
+  const allStopsForEstimate = useMemo(() => {
+    const cleaned = additionalStops.map((s) => s.trim()).filter(Boolean);
+    const pendingStop = newStopInput.trim();
+    return pendingStop ? [...cleaned, pendingStop] : cleaned;
+  }, [additionalStops, newStopInput]);
 
   const estimate = calculatePricelistEstimate({
     dailyRate: activeVehicle.pricing.dailyRate,
     priceMode: activeVehicle.pricing.priceMode,
     rentalDays,
     driverDays,
+    pickupLocation,
+    destination,
+    additionalStops: allStopsForEstimate,
+    tripDirection,
+    locale,
   });
 
   const handleRentalDaysChange = (nextVal: number) => {
@@ -100,7 +129,18 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
     setDriverDays(clamped);
   };
 
-  const waUrl = bothConsented
+  const handleAddStop = () => {
+    const trimmed = newStopInput.trim();
+    if (!trimmed) return;
+    setAdditionalStops((prev) => [...prev, trimmed]);
+    setNewStopInput('');
+  };
+
+  const handleRemoveStop = (index: number) => {
+    setAdditionalStops((prev) => prev.filter((_, idx) => idx !== index));
+  };
+
+  const waUrl = allConsented
     ? buildPricelistInquiryWhatsAppUrl(
         SITE_CONFIG.whatsappNumber,
         activeVehicle.name,
@@ -111,8 +151,23 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
           termsVersion: consent.termsVersion,
           mouVersion: consent.mouVersion,
         },
+        {
+          driverDays: estimate.driverDays,
+          dailyRate: activeVehicle.pricing.dailyRate,
+          priceMode: activeVehicle.pricing.priceMode,
+          pickupLocation,
+          destination,
+          additionalDestinations: allStopsForEstimate,
+          tripDirection,
+        },
       )
     : null;
+
+  const routeSummaryText = [
+    pickupLocation.trim() || (isId ? 'Titik jemput belum diisi' : 'Pickup not specified'),
+    destination.trim() || (isId ? 'Tujuan belum diisi' : 'Destination not specified'),
+    ...allStopsForEstimate,
+  ].join(' → ');
 
   return (
     <section
@@ -124,24 +179,24 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
         <div className="max-w-2xl mb-10">
           <p className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.2em] uppercase text-[#303840] mb-2">
             <Calculator className="w-3.5 h-3.5" />
-            <span>{isId ? '03 · Simulasi Estimasi Biaya' : '03 · Cost Estimator'}</span>
+            <span>{isId ? '03 · Simulasi Estimasi Biaya & Rute' : '03 · Route & Cost Estimator'}</span>
           </p>
           <h2
             id="estimator-heading"
             className="font-display text-[clamp(1.75rem,3vw,2.6rem)] font-light text-[#15191D]"
           >
-            {isId ? 'Kalkulator Estimasi Awal Rental' : 'Initial Rental Cost Simulation'}
+            {isId ? 'Simulasi Pembayaran & Rute Perjalanan' : 'Payment & Route Simulation'}
           </h2>
           <p className="mt-3 text-[15px] leading-relaxed text-[#303840]/85">
             {isId
-              ? 'Pilih kendaraan, durasi rental, dan jumlah hari jasa driver untuk melihat estimasi awal sebelum biaya tol dan parkir.'
-              : 'Select a vehicle, rental duration, and driver days to preview an initial estimate before tolls and parking.'}
+              ? 'Masukkan kendaraan, durasi, serta rute perjalanan Anda. Biaya BBM, tol, dan parkir dihitung terpisah berdasarkan rute dan dikonfirmasi langsung via WhatsApp sebelum pembayaran.'
+              : 'Select your vehicle, duration, and travel route. Fuel (BBM), tolls, and parking are calculated separately by route and confirmed via WhatsApp before payment.'}
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Controls Panel */}
-          <div className="lg:col-span-5 bg-white border border-[#C9D0D5] p-6 sm:p-8 space-y-6">
+          <div className="lg:col-span-5 bg-white border border-[#C9D0D5] p-6 sm:p-8 space-y-5">
             <div>
               <label
                 htmlFor="estimator-vehicle"
@@ -169,6 +224,126 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                   );
                 })}
               </select>
+            </div>
+
+            {/* Pickup & Main Destination */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="estimator-pickup"
+                  className="block text-[11px] font-semibold tracking-[0.16em] uppercase text-[#303840] mb-1.5"
+                >
+                  {isId ? 'Lokasi Penjemputan' : 'Pickup Location'}
+                </label>
+                <input
+                  id="estimator-pickup"
+                  type="text"
+                  value={pickupLocation}
+                  onChange={(e) => setPickupLocation(e.target.value)}
+                  placeholder={isId ? 'Contoh: Stasiun Malang Kota Baru' : 'Example: Malang Station'}
+                  className="w-full h-11 px-3.5 bg-[#F4F6F7] border border-[#C9D0D5] focus:border-[#15191D] focus:outline-none text-[13px] text-[#15191D] placeholder:text-[#A5B2BB]"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="estimator-destination"
+                  className="block text-[11px] font-semibold tracking-[0.16em] uppercase text-[#303840] mb-1.5"
+                >
+                  {isId ? 'Lokasi Tujuan Utama' : 'Main Destination'}
+                </label>
+                <input
+                  id="estimator-destination"
+                  type="text"
+                  value={destination}
+                  onChange={(e) => setDestination(e.target.value)}
+                  placeholder={isId ? 'Contoh: Kota Batu / Bromo / Surabaya' : 'Example: Batu / Mount Bromo'}
+                  className="w-full h-11 px-3.5 bg-[#F4F6F7] border border-[#C9D0D5] focus:border-[#15191D] focus:outline-none text-[13px] text-[#15191D] placeholder:text-[#A5B2BB]"
+                />
+              </div>
+            </div>
+
+            {/* Additional Stops List */}
+            <div>
+              <label
+                htmlFor="estimator-extra-stop"
+                className="block text-[11px] font-semibold tracking-[0.16em] uppercase text-[#303840] mb-1.5"
+              >
+                {isId ? 'Daftar Tujuan Tambahan (Opsional)' : 'Additional Stops (Optional)'}
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="estimator-extra-stop"
+                  type="text"
+                  value={newStopInput}
+                  onChange={(e) => setNewStopInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddStop();
+                    }
+                  }}
+                  placeholder={isId ? 'Tambah titik tujuan (mis: Coban Rondo)' : 'Add stop (e.g., Coban Rondo)'}
+                  className="flex-1 min-w-0 h-10 px-3.5 bg-[#F4F6F7] border border-[#C9D0D5] focus:border-[#15191D] focus:outline-none text-[13px] text-[#15191D] placeholder:text-[#A5B2BB]"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddStop}
+                  data-estimator-add-stop="true"
+                  className="h-10 px-3.5 bg-[#15191D] hover:bg-[#303840] text-white text-[11px] font-semibold tracking-[0.1em] uppercase cursor-pointer shrink-0 transition-colors"
+                >
+                  {isId ? '+ Tambah' : '+ Add'}
+                </button>
+              </div>
+              {additionalStops.length > 0 && (
+                <ul className="mt-2.5 space-y-1.5">
+                  {additionalStops.map((stop, idx) => (
+                    <li
+                      key={`${stop}-${idx}`}
+                      className="flex items-center justify-between gap-2 bg-[#F4F6F7] border border-[#C9D0D5] px-3 py-1.5 text-[12px] text-[#15191D]"
+                    >
+                      <span className="truncate">
+                        {idx + 1}. {stop}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveStop(idx)}
+                        aria-label={isId ? 'Hapus tujuan tambahan' : 'Remove stop'}
+                        className="text-[#303840] hover:text-[#15191D] cursor-pointer p-0.5"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            {/* One-Way vs Round-Trip Choice */}
+            <div>
+              <p className="block text-[11px] font-semibold tracking-[0.16em] uppercase text-[#303840] mb-1.5">
+                {isId ? 'Pilihan Perjalanan' : 'Trip Direction'}
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {(['one_way', 'round_trip'] as const).map((dir) => {
+                  const active = tripDirection === dir;
+                  return (
+                    <button
+                      key={dir}
+                      type="button"
+                      data-estimator-direction={dir}
+                      aria-pressed={active}
+                      onClick={() => setTripDirection(dir)}
+                      className={`py-2.5 px-3 border text-[12px] font-semibold tracking-[0.06em] uppercase transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#15191D] text-white border-[#15191D]'
+                          : 'bg-[#F4F6F7] text-[#15191D] border-[#C9D0D5] hover:border-[#15191D]'
+                      }`}
+                    >
+                      {getTripDirectionLabel(dir, locale)}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -215,7 +390,7 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                   htmlFor="estimator-driver-days"
                   className="block text-[11px] font-semibold tracking-[0.16em] uppercase text-[#303840] mb-2"
                 >
-                  {isId ? 'Jasa Driver (Hari)' : 'Driver Service (Days)'}
+                  {isId ? 'Durasi Driver (Hari)' : 'Driver Duration (Days)'}
                 </label>
                 <div className="flex items-center border border-[#C9D0D5] bg-[#F4F6F7]">
                   <button
@@ -251,8 +426,8 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
               <Info className="w-4 h-4 text-[#15191D] shrink-0 mt-0.5" />
               <p>
                 {isId
-                  ? `Biaya jasa driver dihitung terpisah sebesar ${formatCompactRupiah(DRIVER_FEE_PER_DAY, locale)}/hari. Seluruh armada wajib dengan driver (tanpa lepas kunci). Toyota Alphard, Toyota Fortuner, dan Honda Brio belum dapat disimulasikan karena berstatus Coming Soon.`
-                  : `Driver service is calculated separately at ${formatCompactRupiah(DRIVER_FEE_PER_DAY, locale)}/day. All vehicles require a driver (no self-drive). Toyota Alphard, Fortuner, and Honda Brio are excluded while Coming Soon.`}
+                  ? `Biaya driver (${formatCompactRupiah(DRIVER_FEE_PER_DAY, locale)}/hari), BBM sesuai rute, tol, dan parkir terpisah dari harga sewa kendaraan. Toyota Alphard, Fortuner, dan Honda Brio belum disimulasikan (Coming Soon).`
+                  : `Driver fee (${formatCompactRupiah(DRIVER_FEE_PER_DAY, locale)}/day), route-based fuel (BBM), tolls, and parking are separate from base rental. Toyota Alphard, Fortuner, and Honda Brio are excluded while Coming Soon.`}
               </p>
             </div>
           </div>
@@ -260,9 +435,14 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
           {/* Live Estimate Output Table */}
           <div className="lg:col-span-7 bg-[#15191D] text-white p-6 sm:p-8 lg:p-10 space-y-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-white/15">
-              <h3 className="font-display text-[22px] font-light text-white">
-                {isId ? 'Rincian Estimasi Biaya' : 'Estimated Cost Breakdown'}
-              </h3>
+              <div>
+                <h3 className="font-display text-[22px] font-light text-white">
+                  {isId ? 'Rincian Simulasi Biaya' : 'Estimated Cost Breakdown'}
+                </h3>
+                <p className="text-[12px] text-[#A5B2BB] mt-0.5">
+                  {getTripDirectionLabel(tripDirection, locale)} · {routeSummaryText}
+                </p>
+              </div>
               <span className="text-[11px] font-mono-num tracking-[0.14em] uppercase text-[#C9D0D5]">
                 {activeVehicle.name}
               </span>
@@ -271,14 +451,14 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
             <table className="w-full text-left text-[14px]">
               <thead className="sr-only">
                 <tr>
-                  <th scope="col">{isId ? 'Rincian' : 'Item'}</th>
-                  <th scope="col">{isId ? 'Biaya' : 'Cost'}</th>
+                  <th scope="col">{isId ? 'Komponen Biaya' : 'Cost Item'}</th>
+                  <th scope="col">{isId ? 'Estimasi' : 'Estimate'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/10">
                 <tr>
                   <td className="py-3 pr-4 text-[#DFE4E8]">
-                    Rental {activeVehicle.name}
+                    {isId ? 'Rental kendaraan' : 'Vehicle rental'} ({activeVehicle.name})
                     <span className="block text-[11px] text-[#A5B2BB]">
                       {estimate.isCallMe
                         ? isId
@@ -297,7 +477,7 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                 </tr>
                 <tr>
                   <td className="py-3 pr-4 text-[#DFE4E8]">
-                    {isId ? `Driver ${estimate.driverDays} hari` : `Driver ${estimate.driverDays} day(s)`}
+                    {isId ? 'Driver' : 'Driver'} ({estimate.driverDays} {isId ? 'hari' : 'day(s)'})
                     <span className="block text-[11px] text-[#A5B2BB]">
                       {`${estimate.driverDays} × ${formatCompactRupiah(DRIVER_FEE_PER_DAY, locale)}`}
                     </span>
@@ -308,35 +488,58 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                 </tr>
                 <tr>
                   <td className="py-3 pr-4 text-[#DFE4E8]">
-                    {isId ? 'Jasa booking' : 'Booking service fee'}
-                    <span className="block text-[11px] text-[#A5B2BB]">
-                      {isId ? 'Mulai dari Rp25.000 · terpisah dari DP rental' : 'From Rp25,000 · separate from rental DP'}
+                    {isId ? 'BBM' : 'Fuel (BBM)'}
+                    <span className="block text-[11px] text-[#F4D9A0]">
+                      {estimate.fuelDetailLabel}
                     </span>
                   </td>
-                  <td className="py-3 text-right font-mono-num font-semibold text-white whitespace-nowrap">
-                    {formatCompactRupiah(estimate.bookingFee, locale)}
+                  <td
+                    data-estimator-fuel="true"
+                    className="py-3 text-right text-[#F4D9A0] font-semibold text-[12px] whitespace-nowrap"
+                  >
+                    {estimate.fuelStatusLabel}
                   </td>
                 </tr>
                 <tr>
                   <td className="py-3 pr-4 text-[#DFE4E8]">
                     {isId ? 'Tol' : 'Tolls'}
                     <span className="block text-[11px] text-[#A5B2BB]">
-                      {isId ? 'Belum termasuk estimasi · mengikuti rute' : 'Excluded from estimate · route-dependent'}
+                      {estimate.tollDetailLabel}
                     </span>
                   </td>
-                  <td className="py-3 text-right text-[#C9D0D5] whitespace-nowrap">
-                    {isId ? 'Menyesuaikan' : 'As applicable'}
+                  <td
+                    data-estimator-toll="true"
+                    className="py-3 text-right text-[#C9D0D5] font-medium text-[12px] whitespace-nowrap"
+                  >
+                    {estimate.tollStatusLabel}
                   </td>
                 </tr>
                 <tr>
                   <td className="py-3 pr-4 text-[#DFE4E8]">
                     {isId ? 'Parkir' : 'Parking'}
                     <span className="block text-[11px] text-[#A5B2BB]">
-                      {isId ? 'Belum termasuk estimasi · biaya aktual lokasi' : 'Excluded from estimate · actual location fee'}
+                      {estimate.parkingDetailLabel}
                     </span>
                   </td>
-                  <td className="py-3 text-right text-[#C9D0D5] whitespace-nowrap">
-                    {isId ? 'Menyesuaikan' : 'As applicable'}
+                  <td
+                    data-estimator-parking="true"
+                    className="py-3 text-right text-[#C9D0D5] font-medium text-[12px] whitespace-nowrap"
+                  >
+                    {estimate.parkingStatusLabel}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-3 pr-4 text-[#DFE4E8]">
+                    {isId ? 'Jasa booking' : 'Booking service fee'}
+                    <span className="block text-[11px] text-[#A5B2BB]">
+                      {isId
+                        ? 'Terpisah dari DP 50% · non-refundable'
+                        : 'Separate from 50% DP · non-refundable'}
+                    </span>
+                  </td>
+                  <td className="py-3 text-right font-mono-num font-semibold text-white whitespace-nowrap">
+                    {isId ? 'Mulai ' : 'From '}
+                    {formatCompactRupiah(estimate.bookingFee, locale)}
                   </td>
                 </tr>
               </tbody>
@@ -344,62 +547,70 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
                 <tr className="border-t border-white/30">
                   <th
                     scope="row"
-                    className="pt-5 pr-4 font-medium text-[13px] tracking-[0.08em] uppercase text-[#C9D0D5]"
+                    className="pt-5 pr-4 font-medium text-[13px] tracking-[0.06em] uppercase text-[#C9D0D5]"
                   >
-                    {isId
-                      ? 'Subtotal sebelum tol dan parkir'
-                      : 'Subtotal before tolls and parking'}
+                    {isId ? 'Total Biaya' : 'Total Cost'}
+                    <span className="block text-[11px] font-normal normal-case tracking-normal text-[#A5B2BB] mt-0.5">
+                      {!estimate.isCallMe
+                        ? isId
+                          ? `Subtotal sementara (sewa + driver + booking): ${formatCompactRupiah(estimate.subtotalBeforeFuelTollParking, locale)}`
+                          : `Provisional subtotal (rental + driver + fee): ${formatCompactRupiah(estimate.subtotalBeforeFuelTollParking, locale)}`
+                        : isId
+                          ? 'Tarif kendaraan, BBM, tol & parkir dikonfirmasi via WhatsApp'
+                          : 'Vehicle rate, fuel, tolls & parking confirmed via WhatsApp'}
+                    </span>
                   </th>
                   <td
                     data-estimator-subtotal="true"
-                    className="pt-5 text-right font-mono-num text-[22px] sm:text-[26px] font-semibold text-white whitespace-nowrap"
+                    className="pt-5 text-right text-[14px] sm:text-[15px] font-semibold text-[#F4D9A0] align-top"
                   >
-                    {estimate.isCallMe
-                      ? isId
-                        ? 'Konfirmasi WA'
-                        : 'Confirm via WA'
-                      : formatCompactRupiah(estimate.subtotalBeforeTollParking, locale)}
+                    {estimate.totalStatusLabel}
                   </td>
                 </tr>
               </tfoot>
             </table>
 
-            {/* DP Breakdown Preview for Priced Vehicles */}
+            {/* DP Breakdown Preview (Explicitly Provisional) */}
             {!estimate.isCallMe && (
-              <div className="bg-[#303840]/65 border border-white/15 p-4 grid grid-cols-1 sm:grid-cols-3 gap-4 text-[12px]">
-                <div>
-                  <p className="text-[#C9D0D5] uppercase tracking-[0.1em] text-[10px]">
-                    {isId ? 'DP 50% Rental + Driver' : '50% Rental + Driver DP'}
-                  </p>
-                  <p
-                    data-estimator-dp="true"
-                    className="font-mono-num text-[15px] font-semibold text-white mt-0.5"
-                  >
-                    {formatCompactRupiah(estimate.dpAmount, locale)}
-                  </p>
+              <div className="bg-[#303840]/65 border border-white/15 p-4 space-y-3 text-[12px]">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <p className="text-[#C9D0D5] uppercase tracking-[0.1em] text-[10px]">
+                      {isId ? 'DP 50% (Sementara)' : '50% DP (Provisional)'}
+                    </p>
+                    <p
+                      data-estimator-dp="true"
+                      className="font-mono-num text-[15px] font-semibold text-white mt-0.5"
+                    >
+                      {formatCompactRupiah(estimate.dpAmount, locale)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[#C9D0D5] uppercase tracking-[0.1em] text-[10px]">
+                      {isId ? 'Pembayaran Awal (DP + Booking)' : 'Initial Payment (DP + Fee)'}
+                    </p>
+                    <p
+                      data-estimator-initial="true"
+                      className="font-mono-num text-[15px] font-semibold text-white mt-0.5"
+                    >
+                      {formatCompactRupiah(estimate.initialPayment, locale)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[#C9D0D5] uppercase tracking-[0.1em] text-[10px]">
+                      {isId ? 'Sisa Pembayaran' : 'Remaining Balance'}
+                    </p>
+                    <p
+                      data-estimator-remaining="true"
+                      className="font-mono-num text-[15px] font-semibold text-white mt-0.5"
+                    >
+                      {formatCompactRupiah(estimate.remainingPayment, locale)}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-[#C9D0D5] uppercase tracking-[0.1em] text-[10px]">
-                    {isId ? 'Pembayaran Awal (DP + Booking)' : 'Initial Payment (DP + Fee)'}
-                  </p>
-                  <p
-                    data-estimator-initial="true"
-                    className="font-mono-num text-[15px] font-semibold text-white mt-0.5"
-                  >
-                    {formatCompactRupiah(estimate.initialPayment, locale)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[#C9D0D5] uppercase tracking-[0.1em] text-[10px]">
-                    {isId ? 'Sisa Pembayaran 50%' : 'Remaining 50% Balance'}
-                  </p>
-                  <p
-                    data-estimator-remaining="true"
-                    className="font-mono-num text-[15px] font-semibold text-white mt-0.5"
-                  >
-                    {formatCompactRupiah(estimate.remainingPayment, locale)}
-                  </p>
-                </div>
+                <p className="text-[11px] leading-relaxed text-[#DFE4E8] border-t border-white/15 pt-2.5">
+                  {estimate.dpNoticeLabel}
+                </p>
               </div>
             )}
 
@@ -409,16 +620,17 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
               idPrefix="estimator"
               onToggleTerms={handleToggleTerms}
               onToggleMou={handleToggleMou}
+              onToggleFuelTerms={handleToggleFuelTerms}
               onOpenDoc={setOpenLegalDoc}
             />
 
             <div className="flex flex-col gap-3 pt-1">
               <p className="text-[12px] leading-relaxed text-[#A5B2BB]">
                 {isId
-                  ? 'Simulasi ini merupakan estimasi awal dan bukan tagihan final. Harga akhir, tol, parkir, dan ketersediaan unit wajib dikonfirmasi melalui WhatsApp.'
-                  : 'This simulation is an initial estimate, not a final invoice. Final rates, tolls, parking, and availability must be confirmed via WhatsApp.'}
+                  ? 'Simulasi ini merupakan estimasi sementara dan bukan tagihan final. Estimasi biaya BBM sesuai rute, tol, parkir, harga akhir, dan ketersediaan kendaraan wajib dikonfirmasi via WhatsApp.'
+                  : 'This simulation is a provisional estimate, not a final invoice. Route-based fuel (BBM), tolls, parking, final rates, and availability must be confirmed via WhatsApp.'}
               </p>
-              {bothConsented && waUrl ? (
+              {allConsented && waUrl ? (
                 <a
                   href={waUrl}
                   target="_blank"
@@ -463,22 +675,39 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
           bookingRefId: consent.bookingRefId,
           vehicleName: `${activeVehicle.name} (${estimate.rentalDays} ${isId ? 'hari' : 'day(s)'})`,
           orderDate: new Date().toISOString().slice(0, 10),
-          agreedTotalLabel: estimate.isCallMe
+          pickupLocation: pickupLocation.trim() || undefined,
+          destination: destination.trim() || undefined,
+          travelRoute: `${getTripDirectionLabel(tripDirection, locale)} · ${routeSummaryText}`,
+          rentalCostLabel: estimate.isCallMe
             ? isId
               ? 'Konfirmasi via WhatsApp'
               : 'Confirm via WhatsApp'
-            : `${formatCompactRupiah(estimate.rentalAndDriverTotal, locale)} (${isId ? 'estimasi sebelum tol & parkir' : 'estimate before tolls & parking'})`,
+            : `${formatCompactRupiah(estimate.rentalSubtotal, locale)} (${estimate.rentalDays} ${isId ? 'hari' : 'day(s)'})`,
+          driverCostLabel: `${formatCompactRupiah(estimate.driverSubtotal, locale)} (${estimate.driverDays} ${isId ? 'hari' : 'day(s)'})`,
+          fuelEstimateLabel: estimate.fuelDetailLabel,
+          tollEstimateLabel: estimate.tollDetailLabel,
+          parkingEstimateLabel: estimate.parkingDetailLabel,
+          bookingFeeLabel: `${isId ? 'Mulai ' : 'From '}${formatCompactRupiah(estimate.bookingFee, locale)}`,
+          agreedTotalLabel: estimate.isCallMe
+            ? estimate.totalStatusLabel
+            : `${formatCompactRupiah(estimate.subtotalBeforeFuelTollParking, locale)} — ${estimate.totalStatusLabel}`,
           dpAmountLabel: estimate.isCallMe
             ? isId
               ? 'Konfirmasi via WhatsApp'
               : 'Confirm via WhatsApp'
-            : `${formatCompactRupiah(estimate.dpAmount, locale)} (50%)`,
-          bookingFeeLabel: formatCompactRupiah(estimate.bookingFee, locale),
+            : `${formatCompactRupiah(estimate.dpAmount, locale)} (${isId ? '50% sementara' : '50% provisional'})`,
           remainingPaymentLabel: estimate.isCallMe
             ? isId
               ? 'Konfirmasi via WhatsApp'
               : 'Confirm via WhatsApp'
-            : `${formatCompactRupiah(estimate.remainingPayment, locale)} (50%)`,
+            : `${formatCompactRupiah(estimate.remainingPayment, locale)} + BBM/tol/parkir`,
+          consentStatusLabel: allConsented
+            ? isId
+              ? `Disetujui 3/3 (${consent.bookingRefId})`
+              : `Agreed 3/3 (${consent.bookingRefId})`
+            : isId
+              ? 'Menunggu persetujuan 3 checkbox'
+              : 'Awaiting 3 consent checkboxes',
         }}
       />
     </section>

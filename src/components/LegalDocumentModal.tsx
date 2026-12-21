@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { ArrowLeft, ExternalLink, FileText, ShieldCheck, X } from 'lucide-react';
+import { ArrowLeft, ExternalLink, FileText, Printer, ShieldCheck, X } from 'lucide-react';
 import {
   LEGAL_EFFECTIVE_DATE,
   MOU_DOC_VERSION,
@@ -49,26 +49,48 @@ export const LegalDocumentModal: React.FC<LegalDocumentModalProps> = ({
   const mou = getMouContent(locale);
   const docVersion = isTerms ? TERMS_DOC_VERSION : MOU_DOC_VERSION;
   const standaloneHref = buildAppRoute(locale, isTerms ? 'terms' : 'mou');
-  const pendingConfirm = isId ? 'Dikonfirmasi via WhatsApp' : 'Confirmed via WhatsApp';
+  const pendingConfirm = isId ? 'Menunggu Konfirmasi' : 'Awaiting Confirmation';
+  const routeFuelPending = isId
+    ? 'Menunggu Konfirmasi Rute dan Biaya BBM'
+    : 'Awaiting Route and Fuel (BBM) Confirmation';
 
   const summaryRows = [
     { label: mou.fieldLabels.customerName, value: mouSummary?.customerName || '—' },
     { label: mou.fieldLabels.customerPhone, value: mouSummary?.customerPhone || '—' },
     { label: mou.fieldLabels.vehicleName, value: mouSummary?.vehicleName || '—' },
-    {
-      label: mou.fieldLabels.orderDate,
-      value: mouSummary?.orderDate || new Date().toISOString().slice(0, 10),
-    },
     { label: mou.fieldLabels.usageDate, value: mouSummary?.usageDate || '—' },
-    { label: mou.fieldLabels.agreedTotal, value: mouSummary?.agreedTotalLabel || pendingConfirm },
-    { label: mou.fieldLabels.dpAmount, value: mouSummary?.dpAmountLabel || pendingConfirm },
+    { label: mou.fieldLabels.pickupLocation, value: mouSummary?.pickupLocation || '—' },
+    { label: mou.fieldLabels.destination, value: mouSummary?.destination || '—' },
+    { label: mou.fieldLabels.travelRoute, value: mouSummary?.travelRoute || '—' },
+    {
+      label: mou.fieldLabels.estimatedDistance,
+      value:
+        mouSummary?.estimatedDistance ||
+        (isId ? 'Dikonfirmasi via WhatsApp bila tersedia' : 'Confirmed via WhatsApp if available'),
+    },
+    { label: mou.fieldLabels.rentalCost, value: mouSummary?.rentalCostLabel || pendingConfirm },
+    {
+      label: mou.fieldLabels.driverCost,
+      value: mouSummary?.driverCostLabel || (isId ? 'Rp250.000 / hari' : 'Rp250,000 / day'),
+    },
+    { label: mou.fieldLabels.fuelEstimate, value: mouSummary?.fuelEstimateLabel || routeFuelPending },
+    { label: mou.fieldLabels.tollEstimate, value: mouSummary?.tollEstimateLabel || pendingConfirm },
+    { label: mou.fieldLabels.parkingEstimate, value: mouSummary?.parkingEstimateLabel || pendingConfirm },
     {
       label: mou.fieldLabels.bookingFee,
       value: mouSummary?.bookingFeeLabel || (isId ? 'Mulai Rp25.000' : 'From Rp25,000'),
     },
+    { label: mou.fieldLabels.agreedTotal, value: mouSummary?.agreedTotalLabel || pendingConfirm },
+    { label: mou.fieldLabels.dpAmount, value: mouSummary?.dpAmountLabel || pendingConfirm },
     {
       label: mou.fieldLabels.remainingPayment,
       value: mouSummary?.remainingPaymentLabel || pendingConfirm,
+    },
+    {
+      label: mou.fieldLabels.consentStatus,
+      value:
+        mouSummary?.consentStatusLabel ||
+        (isId ? 'Belum disetujui penuh' : 'Not yet fully agreed'),
     },
   ];
 
@@ -96,7 +118,7 @@ export const LegalDocumentModal: React.FC<LegalDocumentModalProps> = ({
             </p>
             <h2
               id="legal-modal-title"
-              className="mt-1 font-display text-[19px] sm:text-[23px] font-light leading-snug text-white"
+              className="mt-1 font-display text-[18px] sm:text-[22px] font-light leading-snug text-white"
             >
               {isTerms ? terms.title : mou.title}
             </h2>
@@ -115,8 +137,8 @@ export const LegalDocumentModal: React.FC<LegalDocumentModalProps> = ({
         <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-7 sm:py-7 space-y-6">
           <p className="text-[12px] text-[#303840]/85 bg-[#F4F6F7] border border-[#C9D0D5] px-4 py-3 leading-relaxed">
             {isId
-              ? `Versi dokumen: ${docVersion} · Berlaku mulai ${LEGAL_EFFECTIVE_DATE.id}. Membaca dokumen ini tidak otomatis mencentang persetujuan — silakan kembali dan centang checkbox secara aktif.`
-              : `Document version: ${docVersion} · Effective ${LEGAL_EFFECTIVE_DATE.en}. Opening this document does not automatically grant consent — please return and check the boxes actively.`}
+              ? `Versi dokumen: ${docVersion} · Berlaku mulai ${LEGAL_EFFECTIVE_DATE.id}. Membaca dokumen ini tidak otomatis mencentang persetujuan — silakan kembali dan centang ketiga checkbox secara aktif.`
+              : `Document version: ${docVersion} · Effective ${LEGAL_EFFECTIVE_DATE.en}. Opening this document does not automatically grant consent — please return and check all three boxes actively.`}
           </p>
 
           {isTerms ? (
@@ -126,29 +148,89 @@ export const LegalDocumentModal: React.FC<LegalDocumentModalProps> = ({
                   key={section.code}
                   className="border-t border-[#C9D0D5] pt-5 space-y-3"
                 >
-                  <h3 className="font-display text-[19px] font-medium text-[#15191D]">
-                    {section.code}. {section.title}
+                  <h3 className="font-display text-[18px] font-medium text-[#15191D]">
+                    {section.code} – {section.title}
                   </h3>
+
+                  {section.highlight && (
+                    <div className="bg-[#15191D] text-white px-4 py-3 text-[13px] border-l-4 border-l-[#C9D0D5]">
+                      <span className="block text-[10px] tracking-[0.16em] uppercase text-[#C9D0D5]">
+                        {section.highlight.label}
+                      </span>
+                      <span className="block mt-1 leading-relaxed">“{section.highlight.text}”</span>
+                    </div>
+                  )}
+
+                  {section.table && (
+                    <div className="border border-[#C9D0D5] overflow-x-auto">
+                      <table className="w-full border-collapse text-left text-[12px]">
+                        <thead className="bg-[#15191D] text-white">
+                          <tr className="text-[10px] tracking-[0.12em] uppercase">
+                            <th scope="col" className="py-2.5 px-3">{section.table.headers[0]}</th>
+                            <th scope="col" className="py-2.5 px-3">{section.table.headers[1]}</th>
+                            <th scope="col" className="py-2.5 px-3">{section.table.headers[2]}</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#C9D0D5]">
+                          {section.table.rows.map((row) => (
+                            <tr key={row.vehicle} className="bg-white even:bg-[#F4F6F7]/70">
+                              <td className="py-2 px-3 font-medium text-[#15191D]">{row.vehicle}</td>
+                              <td className="py-2 px-3 font-mono-num font-semibold text-[#15191D]">{row.price}</td>
+                              <td className="py-2 px-3 text-[#303840]">{row.status}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+
                   {section.formula && (
-                    <div className="bg-[#15191D] text-white px-4 py-3 text-[13px]">
+                    <div className="bg-[#15191D] text-white px-4 py-3 text-[13px] space-y-1">
                       <span className="block text-[10px] tracking-[0.16em] uppercase text-[#C9D0D5]">
                         {section.formula.label}
                       </span>
-                      <span className="font-mono-num font-semibold mt-0.5 block">
-                        {section.formula.expression}
-                      </span>
+                      {section.formula.expressions.map((expr) => (
+                        <span key={expr} className="font-mono-num font-semibold block">
+                          {expr}
+                        </span>
+                      ))}
                     </div>
                   )}
-                  <ol className="space-y-2.5 text-[14px] leading-relaxed text-[#303840]">
-                    {section.items.map((item, idx) => (
-                      <li key={idx} className="flex items-start gap-3">
-                        <span className="font-mono-num text-[11px] font-semibold text-[#15191D] bg-[#F4F6F7] border border-[#C9D0D5] w-6 h-6 shrink-0 inline-flex items-center justify-center mt-0.5">
-                          {idx + 1}
-                        </span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ol>
+
+                  {section.items && (
+                    <ol className="space-y-2 text-[13px] sm:text-[14px] leading-relaxed text-[#303840]">
+                      {section.items.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-2.5">
+                          <span className="font-mono-num text-[10px] font-semibold text-[#15191D] bg-[#F4F6F7] border border-[#C9D0D5] w-5 h-5 shrink-0 inline-flex items-center justify-center mt-0.5">
+                            {idx + 1}
+                          </span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+
+                  {section.subsections && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {section.subsections.map((sub) => (
+                        <div key={sub.heading} className="bg-[#F4F6F7] border border-[#C9D0D5] p-3.5 space-y-2">
+                          <h4 className="font-display text-[15px] font-semibold text-[#15191D]">
+                            {sub.heading}
+                          </h4>
+                          <ol className="space-y-1.5 text-[13px] leading-relaxed text-[#303840]">
+                            {sub.items.map((item, subIdx) => (
+                              <li key={subIdx} className="flex items-start gap-2">
+                                <span className="font-mono-num text-[10px] font-semibold text-[#15191D] bg-white border border-[#C9D0D5] w-5 h-5 shrink-0 inline-flex items-center justify-center mt-0.5">
+                                  {subIdx + 1}
+                                </span>
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ol>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </section>
               ))}
             </div>
@@ -174,25 +256,58 @@ export const LegalDocumentModal: React.FC<LegalDocumentModalProps> = ({
                 </div>
               </div>
 
+              {/* 10-Row Cost Component Table */}
+              <div className="space-y-2.5">
+                <h3 className="font-display text-[17px] font-medium text-[#15191D]">
+                  {mou.componentTableHeading}
+                </h3>
+                <div className="border border-[#C9D0D5] overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-[12px] sm:text-[13px]">
+                    <thead className="bg-[#15191D] text-white">
+                      <tr className="text-[10px] tracking-[0.12em] uppercase">
+                        <th scope="col" className="py-2.5 px-3.5">{mou.componentHeaders[0]}</th>
+                        <th scope="col" className="py-2.5 px-3.5">{mou.componentHeaders[1]}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#C9D0D5]">
+                      {mou.componentTable.map((row) => (
+                        <tr key={row.component} className="bg-white even:bg-[#F4F6F7]/70">
+                          <td className="py-2 px-3.5 font-medium text-[#15191D]">{row.component}</td>
+                          <td className="py-2 px-3.5 text-[#303840]">{row.provision}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Highlighted Fuel / Toll / Parking Clause */}
+              <div className="bg-[#15191D] text-white p-4 border-l-4 border-l-[#C9D0D5] text-[13px]">
+                <p className="text-[10px] font-semibold tracking-[0.16em] uppercase text-[#C9D0D5]">
+                  {mou.fuelTollParkingClauseLabel}
+                </p>
+                <p className="mt-1.5 leading-relaxed">“{mou.fuelTollParkingClause}”</p>
+              </div>
+
               {/* Articles */}
               {mou.articles.map((article) => (
                 <section
                   key={article.number}
                   className="border-t border-[#C9D0D5] pt-4 space-y-2.5"
                 >
-                  <h3 className="font-display text-[18px] font-medium text-[#15191D]">
+                  <h3 className="font-display text-[17px] font-medium text-[#15191D]">
                     {article.title}
                   </h3>
                   {article.paragraphs?.map((p, idx) => (
-                    <p key={idx} className="text-[14px] leading-relaxed text-[#303840]">
+                    <p key={idx} className="text-[13px] sm:text-[14px] leading-relaxed text-[#303840]">
                       {p}
                     </p>
                   ))}
                   {article.items && (
-                    <ol className="space-y-2 text-[14px] leading-relaxed text-[#303840]">
+                    <ol className="space-y-2 text-[13px] sm:text-[14px] leading-relaxed text-[#303840]">
                       {article.items.map((item, idx) => (
-                        <li key={idx} className="flex items-start gap-3">
-                          <span className="font-mono-num text-[11px] font-semibold text-[#15191D] bg-[#F4F6F7] border border-[#C9D0D5] w-6 h-6 shrink-0 inline-flex items-center justify-center mt-0.5">
+                        <li key={idx} className="flex items-start gap-2.5">
+                          <span className="font-mono-num text-[10px] font-semibold text-[#15191D] bg-[#F4F6F7] border border-[#C9D0D5] w-5 h-5 shrink-0 inline-flex items-center justify-center mt-0.5">
                             {idx + 1}
                           </span>
                           <span>{item}</span>
@@ -203,12 +318,12 @@ export const LegalDocumentModal: React.FC<LegalDocumentModalProps> = ({
                 </section>
               ))}
 
-              {/* Information Summary Table */}
+              {/* 18-Field Booking Information Summary Table */}
               <div className="border-t-2 border-[#15191D] pt-5 space-y-3">
-                <h3 className="font-display text-[18px] font-medium text-[#15191D]">
+                <h3 className="font-display text-[17px] font-medium text-[#15191D]">
                   {mou.summaryHeading}
                 </h3>
-                <dl className="divide-y divide-[#C9D0D5] border border-[#C9D0D5] text-[13px]">
+                <dl className="divide-y divide-[#C9D0D5] border border-[#C9D0D5] text-[12px] sm:text-[13px]">
                   {summaryRows.map((row) => (
                     <div
                       key={row.label}
@@ -237,15 +352,25 @@ export const LegalDocumentModal: React.FC<LegalDocumentModalProps> = ({
 
         {/* Sticky Footer */}
         <div className="shrink-0 bg-[#F4F6F7] border-t border-[#C9D0D5] px-5 py-4 sm:px-7 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
-          <a
-            href={standaloneHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold tracking-[0.12em] uppercase text-[#303840] hover:text-[#15191D]"
-          >
-            <span>{isId ? 'Buka Halaman Penuh' : 'Open Full Page'}</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href={standaloneHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold tracking-[0.12em] uppercase text-[#303840] hover:text-[#15191D]"
+            >
+              <span>{isId ? 'Buka Halaman Penuh' : 'Open Full Page'}</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold tracking-[0.12em] uppercase text-[#303840] hover:text-[#15191D] cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              <span>{isId ? 'Cetak / PDF' : 'Print / PDF'}</span>
+            </button>
+          </div>
           <button
             type="button"
             onClick={onClose}

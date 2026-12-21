@@ -183,12 +183,12 @@ export function buildRouteSeoData(
         : 'Sahabat Holiday Service Terms and Conditions';
     description =
       lang === 'id'
-        ? 'Syarat dan ketentuan resmi layanan rental mobil dengan sopir Sahabat Holiday Malang: biaya tambahan, DP 50%, jasa booking, pembatalan, refund maksimal 25%, dan perubahan jadwal.'
-        : 'Official terms and conditions for Sahabat Holiday chauffeur-driven car rental in Malang: fees, 50% DP, booking service fee, cancellations, max 25% refund, and schedule changes.';
+        ? 'Syarat dan ketentuan lengkap (13 Pasal) layanan rental mobil dengan sopir Sahabat Holiday Malang: cakupan wilayah, biaya driver, BBM berdasarkan rute, tol, parkir, DP 50%, jasa booking, serta kebijakan pembatalan & refund.'
+        : 'Complete 13-article terms and conditions for Sahabat Holiday chauffeur-driven car rental in Malang: service coverage, driver fee, route-based fuel (BBM), tolls, parking, 50% DP, booking fee, and cancellation/refund policy.';
     keywords =
       lang === 'id'
-        ? 'Syarat dan Ketentuan Sahabat Holiday, Ketentuan DP 50%, Kebijakan Refund Rental Mobil Malang'
-        : 'Sahabat Holiday Terms and Conditions, 50% DP Policy, Malang Car Rental Refund Policy';
+        ? 'Syarat dan Ketentuan Sahabat Holiday, Ketentuan Biaya BBM Rute, Ketentuan DP 50%, Kebijakan Refund Rental Mobil Malang'
+        : 'Sahabat Holiday Terms and Conditions, Route Fuel Policy, 50% DP Policy, Malang Car Rental Refund Policy';
   } else if (view === 'mou') {
     title =
       lang === 'id'
@@ -196,12 +196,12 @@ export function buildRouteSeoData(
         : 'Booking Memorandum of Understanding (MOU) – Sahabat Holiday';
     description =
       lang === 'id'
-        ? 'Ringkasan kesepakatan pemesanan (MOU) layanan rental mobil Sahabat Holiday mencakup pasal pemesanan, DP 50%, biaya layanan, pembatalan, dan refund.'
-        : 'Booking agreement summary (MOU) for Sahabat Holiday car rental services covering booking terms, 50% DP, booking fee, cancellation, and refund.';
+        ? 'Ringkasan kesepakatan pemesanan (MOU) Sahabat Holiday mencakup komponen biaya (kendaraan, driver, BBM, tol, parkir, booking fee), ketentuan DP 50%, perubahan rute, pembatalan, dan 18 informasi pemesanan.'
+        : 'Booking agreement summary (MOU) for Sahabat Holiday covering vehicle, driver, fuel (BBM), tolls, parking, booking fee, 50% DP, route changes, cancellation, and 18 booking summary fields.';
     keywords =
       lang === 'id'
-        ? 'MOU Pemesanan Sahabat Holiday, Kesepakatan Rental Mobil Malang, Ketentuan DP dan Refund'
-        : 'Sahabat Holiday Booking MOU, Car Rental Agreement Malang, DP and Refund Summary';
+        ? 'MOU Pemesanan Sahabat Holiday, Kesepakatan Rental Mobil Malang, Klausul BBM Tol Parkir, Ketentuan DP dan Refund'
+        : 'Sahabat Holiday Booking MOU, Car Rental Agreement Malang, Fuel Tolls Parking Clause, DP and Refund Summary';
   } else if (view === 'vehicle' && vehicle) {
     title = vehicle.seo.title[lang];
     description = vehicle.seo.description[lang];

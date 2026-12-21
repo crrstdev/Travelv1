@@ -124,3 +124,23 @@
     scroll-behavior: auto !important;
   }
 }
+
+@media print {
+  header,
+  footer,
+  nav,
+  .no-print,
+  [data-sticky-whatsapp] {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #15191d !important;
+  }
+
+  [data-accordion-panel] {
+    display: block !important;
+  }
+}
+

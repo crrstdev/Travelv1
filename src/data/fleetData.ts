@@ -250,8 +250,8 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
       priceMode: 'starting_estimate',
       dailyRate: 1200000,
       note: {
-        id: 'Harga mulai per hari untuk layanan rental dengan driver. Belum termasuk biaya driver (Rp250.000/hari), jasa booking (mulai Rp25.000), tol, dan parkir.',
-        en: 'Starting daily rate for chauffeur-driven rental. Excludes driver service (Rp250,000/day), booking fee (from Rp25,000), tolls, and parking.',
+        id: 'Harga mulai per hari untuk layanan rental dengan driver. Belum termasuk biaya driver (Rp250.000/hari), BBM sesuai rute, jasa booking (mulai Rp25.000), tol, dan parkir.',
+        en: 'Starting daily rate for chauffeur-driven rental. Excludes driver service (Rp250,000/day), route-based fuel (BBM), booking fee (from Rp25,000), tolls, and parking.',
       },
     },
     seo: {
@@ -260,8 +260,8 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         en: 'Toyota Innova Zenix Rental Malang With Driver – Sahabat Holiday',
       },
       description: {
-        id: 'Sewa mobil Innova Zenix di Malang Kota dan Batu dengan sopir profesional. Harga mulai Rp1.200.000/hari (belum termasuk driver, tol, dan parkir), tanpa lepas kunci.',
-        en: 'Rent a Toyota Innova Zenix in Malang and Batu with a professional driver. Starting from Rp1,200,000/day (excludes driver, tolls, and parking).',
+        id: 'Sewa mobil Innova Zenix di Malang Kota dan Batu dengan sopir profesional. Harga mulai Rp1.200.000/hari (belum termasuk driver, BBM, tol, dan parkir), tanpa lepas kunci.',
+        en: 'Rent a Toyota Innova Zenix in Malang and Batu with a professional driver. Starting from Rp1,200,000/day (excludes driver, fuel, tolls, and parking).',
       },
       keywords: {
         id: 'Rental Innova Zenix Malang, Sewa Innova Zenix Malang, Rental Mobil Malang, Rental Mobil Kota Batu',
@@ -371,8 +371,8 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
       priceMode: 'starting_estimate',
       dailyRate: 1100000,
       note: {
-        id: 'Harga mulai per hari untuk layanan rental dengan driver. Belum termasuk biaya driver (Rp250.000/hari), jasa booking (mulai Rp25.000), tol, dan parkir.',
-        en: 'Starting daily rate for chauffeur-driven rental. Excludes driver service (Rp250,000/day), booking fee (from Rp25,000), tolls, and parking.',
+        id: 'Harga mulai per hari untuk layanan rental dengan driver. Belum termasuk biaya driver (Rp250.000/hari), BBM sesuai rute, jasa booking (mulai Rp25.000), tol, dan parkir.',
+        en: 'Starting daily rate for chauffeur-driven rental. Excludes driver service (Rp250,000/day), route-based fuel (BBM), booking fee (from Rp25,000), tolls, and parking.',
       },
     },
     seo: {
@@ -381,8 +381,8 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         en: 'Toyota Innova Reborn Rental Malang With Driver – Sahabat Holiday',
       },
       description: {
-        id: 'Sewa Toyota Innova Reborn di Malang Kota dengan sopir profesional. Harga mulai Rp1.100.000/hari (belum termasuk driver, tol, dan parkir), tanpa lepas kunci.',
-        en: 'Book a Toyota Innova Reborn in Malang with driver. Starting from Rp1,100,000/day (excludes driver, tolls, and parking).',
+        id: 'Sewa Toyota Innova Reborn di Malang Kota dengan sopir profesional. Harga mulai Rp1.100.000/hari (belum termasuk driver, BBM, tol, dan parkir), tanpa lepas kunci.',
+        en: 'Book a Toyota Innova Reborn in Malang with driver. Starting from Rp1,100,000/day (excludes driver, fuel, tolls, and parking).',
       },
       keywords: {
         id: 'Rental Innova Reborn Malang, Sewa Mobil Malang, Rental Mobil Dengan Sopir Malang, Rental Mobil Kota Batu',
@@ -492,8 +492,8 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
       priceMode: 'starting_estimate',
       dailyRate: 700000,
       note: {
-        id: 'Harga mulai per hari untuk layanan rental dengan driver. Belum termasuk biaya driver (Rp250.000/hari), jasa booking (mulai Rp25.000), tol, dan parkir.',
-        en: 'Starting daily rate for chauffeur-driven rental. Excludes driver service (Rp250,000/day), booking fee (from Rp25,000), tolls, and parking.',
+        id: 'Harga mulai per hari untuk layanan rental dengan driver. Belum termasuk biaya driver (Rp250.000/hari), BBM sesuai rute, jasa booking (mulai Rp25.000), tol, dan parkir.',
+        en: 'Starting daily rate for chauffeur-driven rental. Excludes driver service (Rp250,000/day), route-based fuel (BBM), booking fee (from Rp25,000), tolls, and parking.',
       },
     },
     seo: {
@@ -502,8 +502,8 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
         en: 'Toyota Avanza Rental Malang With Driver – Sahabat Holiday',
       },
       description: {
-        id: 'Sewa Toyota Avanza di Malang Kota dan Kota Batu dengan sopir profesional. Harga mulai Rp700.000/hari (belum termasuk driver, tol, dan parkir), tanpa lepas kunci.',
-        en: 'Rent a Toyota Avanza in Malang with a professional driver. Starting from Rp700,000/day (excludes driver, tolls, and parking).',
+        id: 'Sewa Toyota Avanza di Malang Kota dan Kota Batu dengan sopir profesional. Harga mulai Rp700.000/hari (belum termasuk driver, BBM, tol, dan parkir), tanpa lepas kunci.',
+        en: 'Rent a Toyota Avanza in Malang with a professional driver. Starting from Rp700,000/day (excludes driver, fuel, tolls, and parking).',
       },
       keywords: {
         id: 'Rental Avanza Malang, Sewa Avanza Malang, Rental Mobil Malang, Rental Mobil Dengan Sopir Malang',
@@ -746,8 +746,8 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
       priceMode: 'call_me',
       dailyRate: 0,
       note: {
-        id: 'Konfirmasi harga melalui WhatsApp. Harga rental belum termasuk biaya driver (Rp250.000/hari), jasa booking (mulai Rp25.000), tol, dan parkir.',
-        en: 'Confirm pricing via WhatsApp. Rental rate excludes driver fee (Rp250,000/day), booking service fee (from Rp25,000), tolls, and parking.',
+        id: 'Konfirmasi harga melalui WhatsApp. Harga rental belum termasuk biaya driver (Rp250.000/hari), BBM sesuai rute, jasa booking (mulai Rp25.000), tol, dan parkir.',
+        en: 'Confirm pricing via WhatsApp. Rental rate excludes driver fee (Rp250,000/day), route-based fuel (BBM), booking service fee (from Rp25,000), tolls, and parking.',
       },
     },
     seo: {

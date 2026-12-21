@@ -28,18 +28,18 @@ export const PaymentRefundPolicy: React.FC<PaymentRefundPolicyProps> = ({
         <ul className="space-y-1.5 list-disc pl-4 text-[#C9D0D5]">
           <li>
             {isId
-              ? 'Pembayaran awal = DP 50% (dari total rental + driver) + jasa booking Rp25.000 terpisah. Sisa 50% dibayar sebelum atau saat layanan berlangsung.'
-              : 'Initial payment = 50% DP (of agreed rental + driver total) + separate Rp25,000 booking fee. Remaining 50% is paid before or during service.'}
+              ? 'Pembayaran awal = DP 50% (dari total biaya disepakati) + jasa booking mulai Rp25.000 terpisah. Sisa pembayaran = Total disepakati − DP.'
+              : 'Initial payment = 50% DP (of agreed total) + separate booking fee from Rp25,000. Remaining balance = Agreed total − DP.'}
           </li>
           <li>
             {isId
-              ? 'Jika batal setelah DP diterima, refund maksimal 25% dari DP rental (contoh DP Rp475.000 → maks Rp118.750). Jasa booking Rp25.000 tidak dikembalikan.'
-              : 'If canceled after DP is received, maximum refund is 25% of the rental DP (e.g., DP Rp475,000 → max Rp118,750). Booking fee Rp25,000 is non-refundable.'}
+              ? 'Biaya BBM, tol, dan parkir yang belum dikonfirmasi tidak dimasukkan ke perhitungan DP sementara sebagai Rp0.'
+              : 'Unconfirmed fuel (BBM), tolls, and parking are excluded from provisional DP and never assumed to be Rp0.'}
           </li>
           <li>
             {isId
-              ? 'Refund tidak otomatis sebesar 25%; nominal final dan estimasi waktu proses dikonfirmasi oleh admin melalui WhatsApp.'
-              : 'Refund up to 25% is not automatic; final amount and processing timeframe are confirmed by our admin via WhatsApp.'}
+              ? 'Jika batal setelah DP diterima, refund maksimal 25% dari DP rental; jasa booking tidak dikembalikan dan nominal final dikonfirmasi via WhatsApp.'
+              : 'If canceled after DP is received, max refund is 25% of rental DP; booking fee is non-refundable and final refund is confirmed via WhatsApp.'}
           </li>
         </ul>
       </div>
@@ -48,34 +48,34 @@ export const PaymentRefundPolicy: React.FC<PaymentRefundPolicyProps> = ({
 
   const paymentRules = isId
     ? [
-        'Pelanggan wajib melakukan pembayaran DP sebesar 50% dari total biaya rental dan driver yang telah disepakati.',
-        'Biaya jasa booking sebesar Rp25.000 ditambahkan secara terpisah pada pembayaran awal.',
-        'Sisa pembayaran sebesar 50% dibayarkan sesuai kesepakatan sebelum atau saat layanan berlangsung.',
-        'Pemesanan baru diproses setelah pembayaran awal diterima dan diverifikasi.',
-        'Semua biaya tambahan seperti tol dan parkir dapat dibayarkan sesuai biaya aktual atau kesepakatan sebelum perjalanan.',
+        'Pelanggan wajib membayar DP minimal 50% dari total biaya pemesanan yang telah disepakati (DP = 50% × Total biaya disepakati).',
+        'Biaya layanan booking mulai Rp25.000 ditambahkan terpisah (Pembayaran awal = DP + biaya layanan booking) dan tidak masuk perhitungan DP 50%.',
+        'Sisa pembayaran (Total biaya disepakati − DP) dilunasi sesuai kesepakatan sebelum atau saat layanan berlangsung.',
+        'Jika estimasi BBM berdasarkan rute, tol, atau parkir belum diketahui, komponen tersebut tidak dihitung sebagai Rp0 dan dasar DP dikonfirmasi lebih dulu.',
+        'Pemesanan belum terkonfirmasi sebelum pembayaran awal diterima dan diverifikasi melalui saluran resmi Sahabat Holiday.',
       ]
     : [
-        'Customers must pay a 50% down payment (DP) of the agreed rental and driver total.',
-        'The Rp25,000 booking service fee is added separately to the initial payment.',
-        'The remaining 50% balance is settled as agreed before or during the service.',
-        'Bookings are only processed once the initial payment is received and verified.',
-        'All additional charges such as tolls and parking are paid based on actual costs or prior agreement before the trip.',
+        'Customers must pay a minimum 50% DP of the agreed total booking cost (DP = 50% × Agreed total).',
+        'The booking service fee starting from Rp25,000 is added separately (Initial payment = DP + booking fee) and excluded from the 50% DP base.',
+        'The remaining balance (Agreed total − DP) is settled before or during service as agreed.',
+        'If route-based fuel (BBM), tolls, or parking are unknown, they are not treated as Rp0 and the DP basis is confirmed prior to payment.',
+        'A booking is not confirmed until the initial payment is received and verified through official Sahabat Holiday channels.',
       ];
 
   const refundRules = isId
     ? [
+        'Pembatalan booking wajib disampaikan melalui WhatsApp resmi Sahabat Holiday.',
         'Jika pelanggan membatalkan pesanan setelah pembayaran DP diterima, pengembalian dana maksimal sebesar 25% dari nominal DP rental yang telah dibayarkan.',
-        'Biaya jasa booking Rp25.000 tidak termasuk dalam perhitungan refund dan tidak dikembalikan.',
-        'Refund maksimal 25% bukan berarti pengembalian otomatis sebesar 25%; nominal final harus diinformasikan dan dikonfirmasi oleh pihak Sahabat Holiday.',
-        'Proses refund dilakukan setelah pembatalan diverifikasi oleh admin melalui WhatsApp.',
-        'Estimasi waktu proses refund diinformasikan kepada pelanggan sebelum pembayaran dilakukan.',
+        'Biaya layanan booking tidak termasuk dalam perhitungan refund dan tidak dapat dikembalikan.',
+        'Refund maksimal 25% bukan jaminan otomatis; nominal refund final ditentukan dan dikonfirmasi Sahabat Holiday setelah verifikasi pembatalan.',
+        'Estimasi waktu pengembalian dana diinformasikan kepada pelanggan sebelum pembayaran dilakukan.',
       ]
     : [
-        'If a customer cancels after the DP is received, the maximum refund is 25% of the rental DP paid.',
-        'The Rp25,000 booking service fee is excluded from refund calculations and is non-refundable.',
-        'A maximum 25% refund does not mean an automatic 25% payout; the final amount must be communicated and confirmed by Sahabat Holiday.',
-        'Refund processing begins after the cancellation is verified by our admin via WhatsApp.',
-        'Estimated refund processing time is communicated to customers before payment.',
+        'Booking cancellations must be submitted via Sahabat Holiday’s official WhatsApp.',
+        'If a customer cancels after DP is received, the maximum refund is 25% of the rental DP paid.',
+        'The booking service fee is excluded from refund calculations and is non-refundable.',
+        'A maximum 25% refund is not automatic; the final amount is confirmed by Sahabat Holiday after cancellation verification.',
+        'Estimated refund processing timeframes are communicated to customers prior to payment.',
       ];
 
   return (

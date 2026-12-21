@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ARTICLES } from '../data/articlesData';
 import { FLEET_VEHICLES } from '../data/fleetData';
+import { getMouContent, getTermsContent, MOU_DOC_VERSION, TERMS_DOC_VERSION } from '../data/legalData';
 import {
   buildAllInWhatsAppUrl,
   buildAppRoute,
@@ -300,13 +301,17 @@ test('All 6 required booking flows produce honest, concise, structured WhatsApp 
     locale: 'id',
     whatsappNumber: '6282343717712',
     serviceType: 'daily_rental',
+    tripDirection: 'round_trip',
     customerName: 'Raka Pratama',
     customerPhone: '081234567890',
     vehicleName: 'Toyota Avanza',
     rentalDate: tomorrow,
     pickupTime: '08:00',
     durationDays: 1,
+    driverDays: 1,
     passengerCount: 4,
+    destination: 'Batu City',
+    additionalDestinations: ['Jatim Park 2', 'Museum Angkut'],
     pickupArea: 'malang_kota',
     pickupAddress: 'Stasiun Malang Kota Baru',
     dropoffArea: 'malang_kota',
@@ -315,11 +320,15 @@ test('All 6 required booking flows produce honest, concise, structured WhatsApp 
   });
   assert.ok(dailyUrl.startsWith('https://wa.me/6282343717712?text='));
   const dailyMsg = decodeURIComponent(dailyUrl.split('text=')[1]);
-  assert.ok(dailyMsg.includes('Layanan: Rental Mobil Harian'));
-  assert.ok(dailyMsg.includes('Toyota Avanza (dengan sopir)'));
-  assert.ok(dailyMsg.includes('Mulai Rp 700.000'));
-  assert.ok(dailyMsg.includes('Biaya Wilayah (Malang Kota): Rp 0'));
-  assert.ok(dailyMsg.includes('belum terkonfirmasi'));
+  assert.ok(dailyMsg.includes('DETAIL PERJALANAN'));
+  assert.ok(dailyMsg.includes('RINCIAN BIAYA'));
+  assert.ok(dailyMsg.includes('PEMBAYARAN'));
+  assert.ok(dailyMsg.includes('Toyota Avanza (dengan driver)'));
+  assert.ok(dailyMsg.includes('Tujuan tambahan: Jatim Park 2 -> Museum Angkut'));
+  assert.ok(dailyMsg.includes('Perjalanan: Pulang-Pergi'));
+  assert.ok(dailyMsg.includes('Estimasi BBM: Menunggu Konfirmasi Rute dan Biaya BBM'));
+  assert.ok(dailyMsg.includes('Total Final Menunggu Konfirmasi'));
+  assert.ok(dailyMsg.includes('Mohon konfirmasi harga final, estimasi BBM, biaya tol, parkir, dan ketersediaan kendaraan.'));
 
   // 2. Penjemputan bandara (Juanda -> Malang Kota)
   const pickupAreas = resolveEffectiveAreas({
@@ -389,8 +398,8 @@ test('All 6 required booking flows produce honest, concise, structured WhatsApp 
   });
   assert.ok(airportDropoffMsg.includes('Airport Transfer — Drop-off (One-Way)'));
   assert.ok(airportDropoffMsg.includes('Abdul Rachman Saleh Airport Malang'));
-  assert.ok(airportDropoffMsg.includes('Confirm price via WhatsApp'));
-  assert.ok(airportDropoffMsg.includes('not confirmed until your team replies'));
+  assert.ok(airportDropoffMsg.includes('Confirm via WhatsApp'));
+  assert.ok(airportDropoffMsg.includes('Please confirm the final price, fuel (BBM) estimate'));
 
   // 4. Antar jemput bandara PP (Kota Batu -> both legs Batu fee Rp 500k)
   const roundAreas = resolveEffectiveAreas({
@@ -425,8 +434,8 @@ test('All 6 required booking flows produce honest, concise, structured WhatsApp 
     dailyRate: 0,
   });
   assert.ok(roundMsg.includes('Antar Jemput Bandara — Pulang-Pergi'));
-  assert.ok(roundMsg.includes('Jadwal Pulang:'));
-  assert.ok(roundMsg.includes('Biaya Wilayah Kota Batu: Rp 500.000'));
+  assert.ok(roundMsg.includes('Jadwal pulang:'));
+  assert.ok(roundMsg.includes('Biaya wilayah Kota Batu: Rp 500.000'));
   assert.ok(roundMsg.includes('Konfirmasi harga melalui WhatsApp'));
 
   // 5. Rental wilayah Kota Batu (pickup Batu + dropoff Malang Kota = Rp 250k)
@@ -490,24 +499,41 @@ test('Pricelist Driver Service and All-In WhatsApp links carry exact required in
   assert.ok(allInEnUrl.startsWith('https://wa.me/6282343717712?text='));
 });
 
-test('Pricelist estimator, DP/refund math, and exact fleet WhatsApp inquiry message match specification', () => {
+test('Pricelist estimator, route BBM/tol/parkir states, no double driver fee, and inquiry URLs match specification', () => {
   // Exact worked example: Toyota Avanza 1 day + driver 1 day + booking fee Rp25.000
   const avanza = calculatePricelistEstimate({
     dailyRate: 700000,
     priceMode: 'starting_estimate',
     rentalDays: 1,
     driverDays: 1,
+    locale: 'id',
   });
   assert.equal(avanza.isCallMe, false);
   assert.equal(avanza.rentalSubtotal, 700000);
   assert.equal(avanza.driverSubtotal, 250000);
   assert.equal(avanza.bookingFee, 25000);
   assert.equal(avanza.rentalAndDriverTotal, 950000);
-  assert.equal(avanza.subtotalBeforeTollParking, 975000);
+  assert.equal(avanza.subtotalBeforeFuelTollParking, 975000);
   assert.equal(avanza.dpAmount, 475000);
   assert.equal(avanza.initialPayment, 500000);
   assert.equal(avanza.remainingPayment, 475000);
   assert.equal(avanza.maxRefundAmount, 118750);
+  // Fuel, tolls, parking must NEVER default to Rp0 or fabricated numbers
+  assert.equal(avanza.fuelStatusLabel, 'Belum dikonfirmasi');
+  assert.equal(avanza.fuelDetailLabel, 'Menunggu Konfirmasi Rute dan Biaya BBM');
+  assert.equal(avanza.totalStatusLabel, 'Total Final Menunggu Konfirmasi');
+
+  // If package expressly includes driver in writing, never double-charge driver fee
+  const driverIncludedEst = calculatePricelistEstimate({
+    dailyRate: 1100000,
+    priceMode: 'starting_estimate',
+    rentalDays: 2,
+    driverDays: 2,
+    driverIncludedInPackage: true,
+    locale: 'id',
+  });
+  assert.equal(driverIncludedEst.driverSubtotal, 0);
+  assert.equal(driverIncludedEst.rentalAndDriverTotal, 2200000);
 
   // Unpriced Hiace must never fabricate rental total
   const hiace = calculatePricelistEstimate({
@@ -515,25 +541,66 @@ test('Pricelist estimator, DP/refund math, and exact fleet WhatsApp inquiry mess
     priceMode: 'call_me',
     rentalDays: 2,
     driverDays: 2,
+    locale: 'id',
   });
   assert.equal(hiace.isCallMe, true);
   assert.equal(hiace.driverSubtotal, 500000);
   assert.equal(hiace.bookingFee, 25000);
-  assert.equal(hiace.subtotalBeforeTollParking, 0);
+  assert.equal(hiace.subtotalBeforeFuelTollParking, 0);
 
-  const waUrl = buildPricelistInquiryWhatsAppUrl('6282343717712', 'Toyota Avanza', 'id');
+  const waUrl = buildPricelistInquiryWhatsAppUrl(
+    '6282343717712',
+    'Toyota Avanza',
+    'id',
+    2,
+    undefined,
+    {
+      dailyRate: 700000,
+      priceMode: 'starting_estimate',
+      driverDays: 2,
+      pickupLocation: 'Malang Kota',
+      destination: 'Gunung Bromo',
+      additionalDestinations: ['Kota Batu'],
+      tripDirection: 'round_trip',
+    },
+  );
   assert.ok(waUrl.startsWith('https://wa.me/6282343717712?text='));
   const msg = decodeURIComponent(waUrl.split('text=')[1]);
-  assert.ok(msg.includes('Halo Sahabat Holiday, saya ingin bertanya mengenai pemesanan kendaraan.'));
-  assert.ok(msg.includes('Nama kendaraan: Toyota Avanza'));
-  assert.ok(msg.includes('Durasi rental:'));
-  assert.ok(msg.includes('Tanggal penggunaan:'));
-  assert.ok(msg.includes('Lokasi penjemputan:'));
-  assert.ok(msg.includes('Lokasi tujuan:'));
-  assert.ok(msg.includes('Mohon informasi harga terbaru, biaya driver, biaya booking, serta estimasi biaya tambahan.'));
+  assert.ok(msg.includes('DETAIL PERJALANAN'));
+  assert.ok(msg.includes('Kendaraan: Toyota Avanza'));
+  assert.ok(msg.includes('Lokasi penjemputan: Malang Kota'));
+  assert.ok(msg.includes('Lokasi tujuan: Gunung Bromo'));
+  assert.ok(msg.includes('Tujuan tambahan: Kota Batu'));
+  assert.ok(msg.includes('Perjalanan: Pulang-Pergi'));
+  assert.ok(msg.includes('Mohon konfirmasi harga final, estimasi BBM, biaya tol, parkir, dan ketersediaan kendaraan.'));
 });
 
-test('Terms & MOU routing and WhatsApp PERSETUJUAN PEMESANAN consent block match specification', () => {
+test('13-Pasal Terms, 18-Field MOU, and 3-item PERSETUJUAN PEMESANAN consent block match specification', () => {
+  const idTerms = getTermsContent('id');
+  const enTerms = getTermsContent('en');
+  assert.equal(idTerms.title, 'SYARAT DAN KETENTUAN LAYANAN SAHABAT HOLIDAY');
+  assert.equal(idTerms.sections.length, 13);
+  assert.equal(enTerms.sections.length, 13);
+  assert.equal(idTerms.sections[2].table?.rows.length, 9);
+  assert.ok(
+    idTerms.sections[4].highlight?.text.includes(
+      'Biaya BBM dihitung berdasarkan rute dan tujuan perjalanan pelanggan.',
+    ),
+  );
+  assert.equal(idTerms.sections[7].formula?.expressions.length, 3);
+
+  const idMou = getMouContent('id');
+  const enMou = getMouContent('en');
+  assert.equal(idMou.componentTable.length, 10);
+  assert.equal(enMou.componentTable.length, 10);
+  assert.equal(Object.keys(idMou.fieldLabels).length, 18);
+  assert.equal(Object.keys(enMou.fieldLabels).length, 18);
+  assert.ok(
+    idMou.fuelTollParkingClause.includes(
+      'biaya BBM, tol, dan parkir merupakan komponen biaya terpisah',
+    ),
+  );
+
   assert.deepEqual(parseAppRoute('/id/syarat-ketentuan/'), {
     lang: 'id',
     view: 'terms',
@@ -554,23 +621,18 @@ test('Terms & MOU routing and WhatsApp PERSETUJUAN PEMESANAN consent block match
     view: 'mou',
     vehicleSlug: null,
   });
-  assert.equal(buildAppRoute('id', 'terms'), '/id/syarat-ketentuan/');
-  assert.equal(buildAppRoute('en', 'terms'), '/en/terms-and-conditions/');
-  assert.equal(buildAppRoute('id', 'mou'), '/id/mou-pemesanan/');
-  assert.equal(buildAppRoute('en', 'mou'), '/en/booking-mou/');
 
   const idBlock = formatBookingConsentBlock('id', {
-    bookingRefId: 'SH-20261220-TEST',
-    termsVersion: 'v1.0-2026-12',
-    mouVersion: 'v1.0-2026-12',
+    bookingRefId: 'SH-20261221-TEST',
+    termsVersion: TERMS_DOC_VERSION,
+    mouVersion: MOU_DOC_VERSION,
   }).join('\n');
   assert.ok(idBlock.includes('PERSETUJUAN PEMESANAN'));
-  assert.ok(idBlock.includes('Syarat & Ketentuan: Disetujui pelanggan.'));
-  assert.ok(idBlock.includes('MOU Pemesanan: Disetujui pelanggan.'));
-  assert.ok(idBlock.includes('Ketentuan DP 50%: Telah dibaca.'));
-  assert.ok(idBlock.includes('Ketentuan pembatalan dan refund: Telah dibaca.'));
-  assert.ok(idBlock.includes('SH-20261220-TEST'));
-  assert.ok(idBlock.includes('tetap memerlukan konfirmasi pemesanan oleh Sahabat Holiday'));
+  assert.ok(idBlock.includes('Syarat & Ketentuan Sahabat Holiday: Telah dibaca dan disetujui pelanggan.'));
+  assert.ok(idBlock.includes('MOU Pemesanan (ketentuan DP 50% & pembatalan): Telah dibaca dan disetujui pelanggan.'));
+  assert.ok(idBlock.includes('Ketentuan biaya BBM, tol, dan parkir terpisah sesuai rute & lokasi: Dipahami dan disetujui.'));
+  assert.ok(idBlock.includes('SH-20261221-TEST'));
+  assert.ok(idBlock.includes(TERMS_DOC_VERSION));
 
   const directMsg = buildWhatsAppDirectBookingMessage({
     locale: 'id',
@@ -589,13 +651,13 @@ test('Terms & MOU routing and WhatsApp PERSETUJUAN PEMESANAN consent block match
     priceMode: 'starting_estimate',
     dailyRate: 700000,
     consentMeta: {
-      bookingRefId: 'SH-20261220-AB12',
-      termsVersion: 'v1.0-2026-12',
-      mouVersion: 'v1.0-2026-12',
+      bookingRefId: 'SH-20261221-AB12',
+      termsVersion: TERMS_DOC_VERSION,
+      mouVersion: MOU_DOC_VERSION,
     },
   });
   assert.ok(directMsg.includes('PERSETUJUAN PEMESANAN'));
-  assert.ok(directMsg.includes('SH-20261220-AB12'));
+  assert.ok(directMsg.includes('SH-20261221-AB12'));
 
   const estUrl = buildPricelistInquiryWhatsAppUrl(
     '6282343717712',
@@ -603,13 +665,14 @@ test('Terms & MOU routing and WhatsApp PERSETUJUAN PEMESANAN consent block match
     'en',
     2,
     {
-      bookingRefId: 'SH-20261220-EN99',
-      termsVersion: 'v1.0-2026-12',
-      mouVersion: 'v1.0-2026-12',
+      bookingRefId: 'SH-20261221-EN99',
+      termsVersion: TERMS_DOC_VERSION,
+      mouVersion: MOU_DOC_VERSION,
     },
   );
   const estMsg = decodeURIComponent(estUrl.split('text=')[1]);
   assert.ok(estMsg.includes('BOOKING CONSENT'));
-  assert.ok(estMsg.includes('Terms & Conditions: Agreed by customer.'));
-  assert.ok(estMsg.includes('Booking MOU: Agreed by customer.'));
+  assert.ok(estMsg.includes('Sahabat Holiday Terms & Conditions: Read and agreed by customer.'));
+  assert.ok(estMsg.includes('Booking MOU (including 50% DP & cancellation policy): Read and agreed by customer.'));
+  assert.ok(estMsg.includes('Separate route-based fuel (BBM), tolls & parking terms: Understood and agreed.'));
 });

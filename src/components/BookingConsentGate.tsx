@@ -2,7 +2,7 @@ import React from 'react';
 import { AlertCircle, FileText, ShieldCheck } from 'lucide-react';
 import { MOU_DOC_VERSION, TERMS_DOC_VERSION } from '../data/legalData';
 import type { Locale } from '../types/rental';
-import type { BookingConsentState } from '../utils/consentStorage';
+import { hasFullConsent, type BookingConsentState } from '../utils/consentStorage';
 import type { LegalDocKind } from './LegalDocumentModal';
 
 interface BookingConsentGateProps {
@@ -11,6 +11,7 @@ interface BookingConsentGateProps {
   idPrefix: string;
   onToggleTerms: (checked: boolean) => void;
   onToggleMou: (checked: boolean) => void;
+  onToggleFuelTerms: (checked: boolean) => void;
   onOpenDoc: (kind: LegalDocKind) => void;
 }
 
@@ -20,12 +21,14 @@ export const BookingConsentGate: React.FC<BookingConsentGateProps> = ({
   idPrefix,
   onToggleTerms,
   onToggleMou,
+  onToggleFuelTerms,
   onOpenDoc,
 }) => {
   const isId = locale === 'id';
-  const bothAccepted = consent.termsAccepted && consent.mouAccepted;
+  const allAccepted = hasFullConsent(consent);
   const termsId = `${idPrefix}-consent-terms`;
   const mouId = `${idPrefix}-consent-mou`;
+  const fuelId = `${idPrefix}-consent-fuel`;
 
   return (
     <div
@@ -37,20 +40,25 @@ export const BookingConsentGate: React.FC<BookingConsentGateProps> = ({
           <ShieldCheck className="w-4 h-4 text-[#C9D0D5] shrink-0" />
           <span>
             {isId
-              ? 'Persetujuan Syarat & Ketentuan Pemesanan'
-              : 'Booking Terms & Agreement Consent'}
+              ? 'Persetujuan Syarat, MOU & Biaya Perjalanan'
+              : 'Terms, MOU & Route Cost Agreement'}
           </span>
         </p>
         <ul className="space-y-1 text-[11px] leading-relaxed text-[#DFE4E8] list-disc pl-4">
           <li>
             {isId
-              ? 'DP minimal 50% dari total biaya rental + driver yang disepakati.'
-              : 'Minimum 50% DP of the agreed rental + driver total.'}
+              ? 'Seluruh layanan wajib menggunakan driver (Rp250.000/hari, tanpa lepas kunci).'
+              : 'All rentals include a driver (Rp250,000/day, no self-drive available).'}
           </li>
           <li>
             {isId
-              ? 'Biaya layanan booking mulai Rp25.000 ditambahkan terpisah.'
-              : 'Booking service fee starting from Rp25,000 is added separately.'}
+              ? 'Biaya BBM, tol, dan parkir terpisah berdasarkan rute dan lokasi perjalanan.'
+              : 'Fuel (BBM), tolls, and parking are separate costs based on route and location.'}
+          </li>
+          <li>
+            {isId
+              ? 'DP minimal 50% dari total yang disepakati + jasa booking mulai Rp25.000 (non-refundable).'
+              : 'Minimum 50% DP of agreed total + booking fee from Rp25,000 (non-refundable).'}
           </li>
           <li>
             {isId
@@ -60,7 +68,7 @@ export const BookingConsentGate: React.FC<BookingConsentGateProps> = ({
         </ul>
       </div>
 
-      {/* Document Reader Buttons (Modal keeps form & simulation state intact) */}
+      {/* Document Reader Buttons (Modal preserves form & estimator state) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         <button
           type="button"
@@ -82,8 +90,8 @@ export const BookingConsentGate: React.FC<BookingConsentGateProps> = ({
         </button>
       </div>
 
-      {/* Two Mandatory Active Checkboxes (Never Pre-checked) */}
-      <div className="space-y-2.5 pt-2 border-t border-white/15">
+      {/* Three Mandatory Active Checkboxes (Never Pre-checked) */}
+      <div className="space-y-3 pt-2.5 border-t border-white/15">
         <label
           htmlFor={termsId}
           className="flex items-start gap-2.5 text-[12px] leading-relaxed text-[#DFE4E8] cursor-pointer select-none"
@@ -98,8 +106,8 @@ export const BookingConsentGate: React.FC<BookingConsentGateProps> = ({
           />
           <span>
             {isId
-              ? 'Saya telah membaca dan menyetujui seluruh Syarat dan Ketentuan Sahabat Holiday.'
-              : 'I have read and agree to all Sahabat Holiday Terms and Conditions.'}
+              ? 'Saya telah membaca dan menyetujui Syarat & Ketentuan Sahabat Holiday.'
+              : 'I have read and agree to Sahabat Holiday Terms & Conditions.'}
           </span>
         </label>
 
@@ -117,14 +125,33 @@ export const BookingConsentGate: React.FC<BookingConsentGateProps> = ({
           />
           <span>
             {isId
-              ? 'Saya telah membaca dan menyetujui MOU Pemesanan, termasuk ketentuan DP, biaya layanan, pembatalan, dan refund.'
-              : 'I have read and agree to the Booking MOU, including DP, booking fee, cancellation, and refund terms.'}
+              ? 'Saya telah membaca dan menyetujui MOU Pemesanan, termasuk ketentuan DP dan pembatalan.'
+              : 'I have read and agree to the Booking MOU, including DP and cancellation terms.'}
+          </span>
+        </label>
+
+        <label
+          htmlFor={fuelId}
+          className="flex items-start gap-2.5 text-[12px] leading-relaxed text-[#DFE4E8] cursor-pointer select-none"
+        >
+          <input
+            id={fuelId}
+            type="checkbox"
+            data-consent-checkbox="fuel"
+            checked={consent.fuelTermsAccepted}
+            onChange={(e) => onToggleFuelTerms(e.target.checked)}
+            className="mt-1 w-4 h-4 shrink-0 accent-white cursor-pointer"
+          />
+          <span>
+            {isId
+              ? 'Saya memahami bahwa biaya BBM, tol, dan parkir dihitung terpisah sesuai rute dan lokasi perjalanan.'
+              : 'I understand that fuel (BBM), tolls, and parking fees are calculated separately based on the travel route and locations.'}
           </span>
         </label>
       </div>
 
       {/* Explicit Warning When Incomplete */}
-      {!bothAccepted && (
+      {!allAccepted && (
         <p
           role="status"
           data-consent-warning="true"
@@ -133,17 +160,17 @@ export const BookingConsentGate: React.FC<BookingConsentGateProps> = ({
           <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
           <span>
             {isId
-              ? 'Silakan centang kedua persetujuan di atas terlebih dahulu sebelum melanjutkan booking via WhatsApp.'
-              : 'Please check both agreement boxes above before continuing your booking via WhatsApp.'}
+              ? 'Silakan centang ketiga pernyataan persetujuan di atas terlebih dahulu sebelum melanjutkan booking via WhatsApp.'
+              : 'Please check all three agreement boxes above before continuing your booking via WhatsApp.'}
           </span>
         </p>
       )}
 
-      {/* Honest Session-Only Storage Notice (Never Claims Server DB Persistence) */}
+      {/* Honest Session-Only Storage Notice */}
       <p className="text-[10px] leading-relaxed text-[#A5B2BB]">
         {isId
-          ? `Versi S&K ${TERMS_DOC_VERSION} · MOU ${MOU_DOC_VERSION}. Status persetujuan disimpan sementara pada sesi browser ini (bukan database server) dan dicantumkan sebagai pernyataan pelanggan pada pesan WhatsApp.`
-          : `Terms ${TERMS_DOC_VERSION} · MOU ${MOU_DOC_VERSION}. Consent status is kept in this browser session only (not stored on a server database) and included as your customer declaration in the WhatsApp message.`}
+          ? `Versi S&K ${TERMS_DOC_VERSION} · MOU ${MOU_DOC_VERSION}. Status persetujuan dicatat pada sesi browser ini dan dicantumkan pada pesan WhatsApp; pemesanan belum terkonfirmasi sebelum admin membalas.`
+          : `Terms ${TERMS_DOC_VERSION} · MOU ${MOU_DOC_VERSION}. Consent is recorded in this browser session and included in your WhatsApp request; booking is not confirmed until our team replies.`}
       </p>
     </div>
   );

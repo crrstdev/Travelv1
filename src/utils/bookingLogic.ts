@@ -9,6 +9,7 @@ import type {
   PartnerSlug,
   PickupDropoffArea,
   PriceDisplayMode,
+  TripDirection,
   TripServiceType,
   VehicleSlug,
   VehicleStatus,
@@ -441,6 +442,13 @@ export function getServiceTypeLabel(serviceType: TripServiceType, locale: Locale
   return locale === 'en' ? 'Daily Car Rental' : 'Rental Mobil Harian';
 }
 
+export function getTripDirectionLabel(direction: TripDirection, locale: Locale): string {
+  if (direction === 'round_trip') {
+    return locale === 'en' ? 'Round-Trip' : 'Pulang-Pergi';
+  }
+  return locale === 'en' ? 'One-Way' : 'Satu Arah';
+}
+
 export function getAirportDirectionLabel(
   direction: AirportTransferDirection,
   locale: Locale,
@@ -613,6 +621,7 @@ export interface WhatsAppBookingPayload {
   locale: Locale;
   whatsappNumber: string;
   serviceType?: TripServiceType;
+  tripDirection?: TripDirection;
   airportDirection?: AirportTransferDirection;
   airportId?: AirportId;
   flightNumber?: string;
@@ -625,8 +634,11 @@ export interface WhatsAppBookingPayload {
   rentalDate: string;
   pickupTime: string;
   durationDays: number;
+  driverDays?: number;
+  driverIncludedInPackage?: boolean;
   passengerCount: number;
   destination?: string;
+  additionalDestinations?: string[];
   pickupArea: PickupDropoffArea;
   pickupAddress: string;
   pickupLat?: number | null;
@@ -668,27 +680,25 @@ export function formatBookingConsentBlock(
   if (locale === 'en') {
     return [
       'BOOKING CONSENT',
-      '- Terms & Conditions: Agreed by customer.',
-      '- Booking MOU: Agreed by customer.',
-      '- 50% DP terms: Read and understood.',
-      '- Cancellation and refund policy: Read and understood.',
+      '- Sahabat Holiday Terms & Conditions: Read and agreed by customer.',
+      '- Booking MOU (including 50% DP & cancellation policy): Read and agreed by customer.',
+      '- Separate route-based fuel (BBM), tolls & parking terms: Understood and agreed.',
       ...(refLine ? [refLine] : []),
       ...(versionLine ? [versionLine] : []),
       '',
-      'Note: This consent is a customer declaration submitted via the website and still requires booking confirmation from Sahabat Holiday.',
+      'Note: This consent is a customer declaration submitted via the website and still requires availability and final cost confirmation from Sahabat Holiday.',
     ];
   }
 
   return [
     'PERSETUJUAN PEMESANAN',
-    '- Syarat & Ketentuan: Disetujui pelanggan.',
-    '- MOU Pemesanan: Disetujui pelanggan.',
-    '- Ketentuan DP 50%: Telah dibaca.',
-    '- Ketentuan pembatalan dan refund: Telah dibaca.',
+    '- Syarat & Ketentuan Sahabat Holiday: Telah dibaca dan disetujui pelanggan.',
+    '- MOU Pemesanan (ketentuan DP 50% & pembatalan): Telah dibaca dan disetujui pelanggan.',
+    '- Ketentuan biaya BBM, tol, dan parkir terpisah sesuai rute & lokasi: Dipahami dan disetujui.',
     ...(refLine ? [refLine] : []),
     ...(versionLine ? [versionLine] : []),
     '',
-    'Catatan: Persetujuan tersebut merupakan pernyataan pelanggan melalui website dan tetap memerlukan konfirmasi pemesanan oleh Sahabat Holiday.',
+    'Catatan: Persetujuan tersebut merupakan pernyataan aktif pelanggan melalui website dan tetap memerlukan konfirmasi ketersediaan serta rincian biaya final oleh Sahabat Holiday.',
   ];
 }
 
@@ -743,14 +753,37 @@ export function buildWhatsAppDirectBookingMessage(payload: WhatsAppBookingPayloa
   const isAirport = serviceType === 'airport_transfer';
   const airportDir: AirportTransferDirection = payload.airportDirection || 'pickup';
   const airportId: AirportId = payload.airportId || 'airport_mlg';
+  const tripDir: TripDirection = isAirport
+    ? airportDir === 'round_trip'
+      ? 'round_trip'
+      : 'one_way'
+    : payload.tripDirection || 'round_trip';
+
+  const effDays = isAirport ? 1 : Math.max(1, Math.floor(payload.durationDays || 1));
+  const effDriverDays = isAirport
+    ? 1
+    : Math.max(1, Math.floor(payload.driverDays || effDays));
 
   const cost = calculateBookingCostSummary({
     serviceType,
     priceMode: payload.priceMode,
     dailyRate: payload.dailyRate,
-    durationDays: payload.durationDays,
+    durationDays: effDays,
     pickupArea: payload.pickupArea,
     dropoffArea: payload.dropoffArea,
+    locale,
+  });
+
+  const est = calculatePricelistEstimate({
+    dailyRate: payload.dailyRate,
+    priceMode: isAirport ? 'call_me' : payload.priceMode,
+    rentalDays: effDays,
+    driverDays: effDriverDays,
+    driverIncludedInPackage: payload.driverIncludedInPackage,
+    pickupLocation: payload.pickupAddress,
+    destination: payload.destination || cost.locationFeeInfo.dropoffLabel,
+    additionalStops: payload.additionalDestinations,
+    tripDirection: tripDir,
     locale,
   });
 
@@ -768,174 +801,208 @@ export function buildWhatsAppDirectBookingMessage(payload: WhatsAppBookingPayloa
   const cleanNotes = payload.notes?.trim() || '';
   const cleanFlight = payload.flightNumber?.trim() || '';
   const cleanDest = payload.destination?.trim() || '';
-
+  const cleanAdditionalStops = (payload.additionalDestinations || [])
+    .map((s) => s.trim())
+    .filter(Boolean);
   const airportName = getAirportLabel(airportId, locale);
 
+  const pickupText = isAirport
+    ? airportDir === 'pickup'
+      ? airportName
+      : `${cost.locationFeeInfo.pickupLabel}${cleanAddress ? ` — ${cleanAddress}` : ''}`
+    : `${cost.locationFeeInfo.pickupLabel}${cleanAddress ? ` — ${cleanAddress}` : ''}`;
+
+  const destinationText = isAirport
+    ? airportDir === 'dropoff'
+      ? airportName
+      : `${cost.locationFeeInfo.dropoffLabel}${cleanAddress ? ` — ${cleanAddress}` : ''}`
+    : cleanDest ||
+      `${cost.locationFeeInfo.dropoffLabel}${cleanDropoffAddress ? ` — ${cleanDropoffAddress}` : ''}`;
+
+  const totalWithAreaAndDriver = !est.isCallMe
+    ? est.rentalAndDriverTotal + cost.locationFeeInfo.totalFee
+    : 0;
+  const provisionalDpWithArea = !est.isCallMe
+    ? Math.round(totalWithAreaAndDriver * DOWN_PAYMENT_RATE)
+    : 0;
+  const provisionalInitialWithArea = !est.isCallMe
+    ? provisionalDpWithArea + BOOKING_SERVICE_FEE
+    : 0;
+  const provisionalRemainingWithArea = !est.isCallMe
+    ? totalWithAreaAndDriver - provisionalDpWithArea
+    : 0;
+
   if (locale === 'en') {
+    const rentalCostDisplay = isAirport
+      ? 'Confirm via WhatsApp'
+      : est.isCallMe
+        ? 'Confirm via WhatsApp'
+        : `${formatCompactRupiah(est.rentalSubtotal, 'en')} (${effDays} day(s))`;
+    const driverCostDisplay = isAirport
+      ? 'Confirm via WhatsApp'
+      : payload.driverIncludedInPackage
+        ? 'Included in written package (no double charge)'
+        : `${formatCompactRupiah(est.driverSubtotal, 'en')} (${effDriverDays} day(s) × Rp250,000)`;
+    const totalEstDisplay = isAirport
+      ? 'Final Total Awaiting Confirmation'
+      : est.isCallMe
+        ? 'Final Total Awaiting Confirmation (vehicle rate via WA)'
+        : `${formatCompactRupiah(totalWithAreaAndDriver + BOOKING_SERVICE_FEE, 'en')} (before BBM, tolls & parking) — Final Total Awaiting Confirmation`;
+
     const lines = [
-      'Hello Sahabat Holiday, I would like to request a booking (with driver).',
+      'Hello Sahabat Holiday, I would like to request a vehicle booking (with driver).',
       '',
-      `Service: ${serviceLabel}`,
-      `Vehicle: ${payload.vehicleName} (with driver)`,
-    ];
-
-    if (isAirport) {
-      const dateLabel = airportDir === 'dropoff' ? 'Pickup Date' : 'Arrival Date';
-      const timeLabel = airportDir === 'dropoff' ? 'Pickup Time' : 'Arrival Time';
-      lines.push(`Airport: ${airportName}`);
-      lines.push(`${dateLabel}: ${payload.rentalDate} · ${timeLabel}: ${payload.pickupTime}`);
-      if (airportDir === 'round_trip' && payload.returnDate) {
-        lines.push(`Return: ${payload.returnDate} · ${payload.returnTime || '-'}`);
-      }
-      if (cleanFlight) lines.push(`Flight No.: ${cleanFlight}`);
-      lines.push(
-        `Passengers: ${payload.passengerCount} · Luggage: ${payload.luggageCount ?? 0} bag(s)`,
-      );
-      if (airportDir === 'pickup') {
-        lines.push(`Pickup: ${airportName}`);
-        lines.push(`Drop-off: ${cleanAddress}`);
-      } else if (airportDir === 'dropoff') {
-        lines.push(`Pickup: ${cleanAddress}`);
-        lines.push(`Drop-off: ${airportName}`);
-      } else {
-        lines.push(`Route: ${airportName} <-> ${cleanAddress}`);
-      }
-      lines.push(`Rate: ${cost.baseLabel}`);
-      if (cost.locationFeeInfo.totalFee > 0) {
-        lines.push(`Kota Batu Area Fee: ${formatFeeRupiah(cost.locationFeeInfo.totalFee, 'en')}`);
-      }
-    } else {
-      lines.push(
-        `Schedule: ${payload.rentalDate} · ${payload.pickupTime} (${payload.durationDays} day(s))`,
-      );
-      lines.push(`Passengers: ${payload.passengerCount}`);
-      if (cleanDest) lines.push(`Destination: ${cleanDest}`);
-      lines.push(
-        `Pickup: ${cost.locationFeeInfo.pickupLabel}${cleanAddress ? ` — ${cleanAddress}` : ''}`,
-      );
-      lines.push(
-        `Drop-off: ${cost.locationFeeInfo.dropoffLabel}${cleanDropoffAddress ? ` — ${cleanDropoffAddress}` : ''}`,
-      );
-      lines.push(`Estimated Rate: ${cost.totalLabel}`);
-      if (cost.locationFeeInfo.totalFee > 0) {
-        lines.push(
-          `Area Fee Breakdown: Pickup ${cost.pickupFeeLabel} / Drop-off ${cost.dropoffFeeLabel}`,
-        );
-      } else if (
-        payload.pickupArea === 'malang_kota' &&
-        payload.dropoffArea === 'malang_kota'
-      ) {
-        lines.push('Area Fee (Malang Kota): Rp 0');
-      }
-    }
-
-    if (cost.locationFeeInfo.requiresConfirmation && !isAirport) {
-      lines.push('Note: Additional charges require WhatsApp confirmation.');
-    }
-    if (hasPickupPin) {
-      lines.push(`Optional Map Pin: ${buildGoogleMapsUrl(payload.pickupLat!, payload.pickupLng!)}`);
-    }
-    if (hasDropoffPin) {
-      lines.push(
-        `Optional Drop-off Pin: ${buildGoogleMapsUrl(payload.dropoffLat!, payload.dropoffLng!)}`,
-      );
-    }
-    if (payload.pickupPhotoName) {
-      lines.push(`Location Photo (will attach manually): ${payload.pickupPhotoName}`);
-    }
-    if (cleanNotes) lines.push(`Notes: ${cleanNotes}`);
-
-    lines.push(
+      'DETAIL PERJALANAN / TRIP DETAILS',
+      `- Customer Name: ${payload.customerName}`,
+      `- WhatsApp Number: ${payload.customerPhone}`,
+      `- Service: ${serviceLabel}`,
+      `- Vehicle: ${payload.vehicleName} (with driver)`,
+      `- Usage Date: ${payload.rentalDate} · Pickup Time: ${payload.pickupTime}`,
+      `- Duration: ${effDays} day(s) · Passengers: ${payload.passengerCount}`,
+      ...(isAirport && airportDir === 'round_trip' && payload.returnDate
+        ? [`- Return Schedule: ${payload.returnDate} · ${payload.returnTime || '-'}`]
+        : []),
+      ...(isAirport && cleanFlight ? [`- Flight No.: ${cleanFlight}`] : []),
+      ...(isAirport ? [`- Luggage: ${payload.luggageCount ?? 0} bag(s)`] : []),
+      `- Pickup Location: ${pickupText}`,
+      `- Destination: ${destinationText}`,
+      ...(cleanAdditionalStops.length > 0
+        ? [`- Additional Stops: ${cleanAdditionalStops.join(' -> ')}`]
+        : []),
+      `- Trip Direction: ${getTripDirectionLabel(tripDir, 'en')}`,
+      ...(hasPickupPin
+        ? [`- Optional Map Pin: ${buildGoogleMapsUrl(payload.pickupLat!, payload.pickupLng!)}`]
+        : []),
+      ...(hasDropoffPin
+        ? [`- Optional Drop-off Pin: ${buildGoogleMapsUrl(payload.dropoffLat!, payload.dropoffLng!)}`]
+        : []),
+      ...(payload.pickupPhotoName
+        ? [`- Location Photo (will attach manually): ${payload.pickupPhotoName}`]
+        : []),
+      ...(cleanNotes ? [`- Notes: ${cleanNotes}`] : []),
       '',
-      `Name: ${payload.customerName}`,
-      `WhatsApp: ${payload.customerPhone}`,
+      'RINCIAN BIAYA / COST BREAKDOWN',
+      `- Vehicle Rental: ${rentalCostDisplay}`,
+      `- Driver: ${driverCostDisplay}`,
+      ...(cost.locationFeeInfo.totalFee > 0
+        ? [`- Kota Batu Area Fee: ${formatFeeRupiah(cost.locationFeeInfo.totalFee, 'en')}`]
+        : payload.pickupArea === 'malang_kota' && payload.dropoffArea === 'malang_kota' && !isAirport
+          ? ['- Area Fee (Malang Kota): Rp 0']
+          : []),
+      `- Fuel (BBM) Estimate: ${est.fuelDetailLabel}`,
+      `- Toll Estimate: ${est.tollDetailLabel}`,
+      `- Parking Estimate: ${est.parkingDetailLabel}`,
+      `- Booking Service Fee: From ${formatCompactRupiah(BOOKING_SERVICE_FEE, 'en')}`,
+      `- Estimated Total: ${totalEstDisplay}`,
+      '',
+      'PEMBAYARAN / PAYMENT SUMMARY',
+      `- Minimum DP (50%): ${
+        !est.isCallMe && !isAirport
+          ? `${formatCompactRupiah(provisionalDpWithArea, 'en')} (provisional prior to BBM/tolls/parking confirmation)`
+          : '50% of agreed total (confirmed via WhatsApp)'
+      }`,
+      `- Booking Service Fee: From ${formatCompactRupiah(BOOKING_SERVICE_FEE, 'en')} (separate & non-refundable)`,
+      `- Total Initial Payment (DP + Fee): ${
+        !est.isCallMe && !isAirport
+          ? `${formatCompactRupiah(provisionalInitialWithArea, 'en')} (provisional)`
+          : 'Confirmed via WhatsApp'
+      }`,
+      `- Remaining Balance: ${
+        !est.isCallMe && !isAirport
+          ? `${formatCompactRupiah(provisionalRemainingWithArea, 'en')} + confirmed route BBM/tolls/parking`
+          : 'Agreed total − DP'
+      }`,
       ...(payload.consentMeta ? ['', ...formatBookingConsentBlock('en', payload.consentMeta)] : []),
       '',
-      'Please confirm availability and final price. (Booking is not confirmed until your team replies.)',
-    );
+      'Please confirm the final price, fuel (BBM) estimate, toll fees, parking, and vehicle availability.',
+    ];
     return lines.join('\n');
   }
 
-  // Indonesian concise structured message
+  // Indonesian structured booking message
+  const rentalCostDisplay = isAirport
+    ? 'Konfirmasi harga melalui WhatsApp'
+    : est.isCallMe
+      ? 'Konfirmasi WhatsApp'
+      : `${formatCompactRupiah(est.rentalSubtotal, 'id')} (${effDays} hari)`;
+  const driverCostDisplay = isAirport
+    ? 'Konfirmasi melalui WhatsApp'
+    : payload.driverIncludedInPackage
+      ? 'Sudah termasuk dalam paket tertulis (tidak ditagihkan ganda)'
+      : `${formatCompactRupiah(est.driverSubtotal, 'id')} (${effDriverDays} hari × Rp250.000)`;
+  const totalEstDisplay = isAirport
+    ? 'Total Final Menunggu Konfirmasi'
+    : est.isCallMe
+      ? 'Total Final Menunggu Konfirmasi (tarif unit dikonfirmasi WA)'
+      : `${formatCompactRupiah(totalWithAreaAndDriver + BOOKING_SERVICE_FEE, 'id')} (sebelum BBM, tol & parkir) — Total Final Menunggu Konfirmasi`;
+
   const lines = [
-    'Halo Sahabat Holiday, saya ingin memesan kendaraan dengan sopir.',
+    'Halo Sahabat Holiday, saya ingin memesan kendaraan dengan driver.',
     '',
-    `Layanan: ${serviceLabel}`,
-    `Kendaraan: ${payload.vehicleName} (dengan sopir)`,
-  ];
-
-  if (isAirport) {
-    const dateLabel = airportDir === 'dropoff' ? 'Tanggal Jemput' : 'Tanggal Kedatangan';
-    const timeLabel = airportDir === 'dropoff' ? 'Jam Jemput' : 'Jam Kedatangan';
-    lines.push(`Bandara: ${airportName}`);
-    lines.push(`${dateLabel}: ${payload.rentalDate} · ${timeLabel}: ${payload.pickupTime}`);
-    if (airportDir === 'round_trip' && payload.returnDate) {
-      lines.push(`Jadwal Pulang: ${payload.returnDate} · ${payload.returnTime || '-'}`);
-    }
-    if (cleanFlight) lines.push(`No. Penerbangan: ${cleanFlight}`);
-    lines.push(
-      `Penumpang: ${payload.passengerCount} orang · Koper: ${payload.luggageCount ?? 0} buah`,
-    );
-    if (airportDir === 'pickup') {
-      lines.push(`Jemput: ${airportName}`);
-      lines.push(`Antar: ${cleanAddress}`);
-    } else if (airportDir === 'dropoff') {
-      lines.push(`Jemput: ${cleanAddress}`);
-      lines.push(`Antar: ${airportName}`);
-    } else {
-      lines.push(`Rute: ${airportName} <-> ${cleanAddress}`);
-    }
-    lines.push(`Tarif: ${cost.baseLabel}`);
-    if (cost.locationFeeInfo.totalFee > 0) {
-      lines.push(`Biaya Wilayah Kota Batu: ${formatFeeRupiah(cost.locationFeeInfo.totalFee, 'id')}`);
-    }
-  } else {
-    lines.push(
-      `Jadwal: ${payload.rentalDate} · ${payload.pickupTime} (${payload.durationDays} hari)`,
-    );
-    lines.push(`Penumpang: ${payload.passengerCount} orang`);
-    if (cleanDest) lines.push(`Tujuan: ${cleanDest}`);
-    lines.push(
-      `Jemput: ${cost.locationFeeInfo.pickupLabel}${cleanAddress ? ` — ${cleanAddress}` : ''}`,
-    );
-    lines.push(
-      `Antar: ${cost.locationFeeInfo.dropoffLabel}${cleanDropoffAddress ? ` — ${cleanDropoffAddress}` : ''}`,
-    );
-    lines.push(`Estimasi Tarif: ${cost.totalLabel}`);
-    if (cost.locationFeeInfo.totalFee > 0) {
-      lines.push(`Rincian Biaya Wilayah: Jemput ${cost.pickupFeeLabel} / Antar ${cost.dropoffFeeLabel}`);
-    } else if (
-      payload.pickupArea === 'malang_kota' &&
-      payload.dropoffArea === 'malang_kota'
-    ) {
-      lines.push('Biaya Wilayah (Malang Kota): Rp 0');
-    }
-  }
-
-  if (cost.locationFeeInfo.requiresConfirmation && !isAirport) {
-    lines.push('Catatan Wilayah: Biaya tambahan memerlukan konfirmasi melalui WhatsApp.');
-  }
-  if (hasPickupPin) {
-    lines.push(`Pin Peta (Opsional): ${buildGoogleMapsUrl(payload.pickupLat!, payload.pickupLng!)}`);
-  }
-  if (hasDropoffPin) {
-    lines.push(
-      `Pin Antar (Opsional): ${buildGoogleMapsUrl(payload.dropoffLat!, payload.dropoffLng!)}`,
-    );
-  }
-  if (payload.pickupPhotoName) {
-    lines.push(`Foto Lokasi (akan dilampirkan manual): ${payload.pickupPhotoName}`);
-  }
-  if (cleanNotes) lines.push(`Catatan: ${cleanNotes}`);
-
-  lines.push(
+    'DETAIL PERJALANAN',
+    `- Nama pelanggan: ${payload.customerName}`,
+    `- Nomor WhatsApp: ${payload.customerPhone}`,
+    `- Layanan: ${serviceLabel}`,
+    `- Kendaraan: ${payload.vehicleName} (dengan driver)`,
+    `- Tanggal penggunaan: ${payload.rentalDate} · Jam: ${payload.pickupTime}`,
+    `- Durasi: ${effDays} hari · Penumpang: ${payload.passengerCount} orang`,
+    ...(isAirport && airportDir === 'round_trip' && payload.returnDate
+      ? [`- Jadwal pulang: ${payload.returnDate} · ${payload.returnTime || '-'}`]
+      : []),
+    ...(isAirport && cleanFlight ? [`- No. Penerbangan: ${cleanFlight}`] : []),
+    ...(isAirport ? [`- Koper: ${payload.luggageCount ?? 0} buah`] : []),
+    `- Lokasi penjemputan: ${pickupText}`,
+    `- Lokasi tujuan: ${destinationText}`,
+    ...(cleanAdditionalStops.length > 0
+      ? [`- Tujuan tambahan: ${cleanAdditionalStops.join(' -> ')}`]
+      : []),
+    `- Perjalanan: ${getTripDirectionLabel(tripDir, 'id')}`,
+    ...(hasPickupPin
+      ? [`- Pin peta (opsional): ${buildGoogleMapsUrl(payload.pickupLat!, payload.pickupLng!)}`]
+      : []),
+    ...(hasDropoffPin
+      ? [`- Pin antar (opsional): ${buildGoogleMapsUrl(payload.dropoffLat!, payload.dropoffLng!)}`]
+      : []),
+    ...(payload.pickupPhotoName
+      ? [`- Foto lokasi (dilampirkan manual): ${payload.pickupPhotoName}`]
+      : []),
+    ...(cleanNotes ? [`- Catatan: ${cleanNotes}`] : []),
     '',
-    `Nama: ${payload.customerName}`,
-    `No. WhatsApp: ${payload.customerPhone}`,
+    'RINCIAN BIAYA',
+    `- Rental kendaraan: ${rentalCostDisplay}`,
+    `- Driver: ${driverCostDisplay}`,
+    ...(cost.locationFeeInfo.totalFee > 0
+      ? [`- Biaya wilayah Kota Batu: ${formatFeeRupiah(cost.locationFeeInfo.totalFee, 'id')}`]
+      : payload.pickupArea === 'malang_kota' && payload.dropoffArea === 'malang_kota' && !isAirport
+        ? ['- Biaya wilayah (Malang Kota): Rp 0']
+        : []),
+    `- Estimasi BBM: ${est.fuelDetailLabel}`,
+    `- Estimasi tol: ${est.tollDetailLabel}`,
+    `- Estimasi parkir: ${est.parkingDetailLabel}`,
+    `- Biaya booking: Mulai ${formatCompactRupiah(BOOKING_SERVICE_FEE, 'id')}`,
+    `- Total estimasi: ${totalEstDisplay}`,
+    '',
+    'PEMBAYARAN',
+    `- DP minimum 50%: ${
+      !est.isCallMe && !isAirport
+        ? `${formatCompactRupiah(provisionalDpWithArea, 'id')} (sementara sebelum konfirmasi BBM/tol/parkir)`
+        : '50% dari total yang disepakati (dikonfirmasi via WhatsApp)'
+    }`,
+    `- Biaya layanan: Mulai ${formatCompactRupiah(BOOKING_SERVICE_FEE, 'id')} (terpisah & non-refundable)`,
+    `- Total pembayaran awal: ${
+      !est.isCallMe && !isAirport
+        ? `${formatCompactRupiah(provisionalInitialWithArea, 'id')} (sementara)`
+        : 'Dikonfirmasi via WhatsApp'
+    }`,
+    `- Sisa pembayaran: ${
+      !est.isCallMe && !isAirport
+        ? `${formatCompactRupiah(provisionalRemainingWithArea, 'id')} + biaya BBM/tol/parkir yang dikonfirmasi`
+        : 'Total disepakati − DP'
+    }`,
     ...(payload.consentMeta ? ['', ...formatBookingConsentBlock('id', payload.consentMeta)] : []),
     '',
-    'Mohon konfirmasi ketersediaan unit dan total biaya. (Pemesanan belum terkonfirmasi sebelum admin membalas.)',
-  );
+    'Mohon konfirmasi harga final, estimasi BBM, biaya tol, parkir, dan ketersediaan kendaraan.',
+  ];
   return lines.join('\n');
 }
 
@@ -993,17 +1060,28 @@ export const MAX_REFUND_OF_DP_RATE = 0.25;
 
 export interface PricelistEstimateResult {
   isCallMe: boolean;
+  driverIncludedInPackage: boolean;
+  hasRouteInfo: boolean;
   rentalDays: number;
   driverDays: number;
   rentalSubtotal: number;
   driverSubtotal: number;
   bookingFee: number;
   rentalAndDriverTotal: number;
+  subtotalBeforeFuelTollParking: number;
   subtotalBeforeTollParking: number;
   dpAmount: number;
   initialPayment: number;
   remainingPayment: number;
   maxRefundAmount: number;
+  fuelStatusLabel: string;
+  fuelDetailLabel: string;
+  tollStatusLabel: string;
+  tollDetailLabel: string;
+  parkingStatusLabel: string;
+  parkingDetailLabel: string;
+  totalStatusLabel: string;
+  dpNoticeLabel: string;
 }
 
 export function calculatePricelistEstimate(params: {
@@ -1011,37 +1089,89 @@ export function calculatePricelistEstimate(params: {
   priceMode?: PriceDisplayMode;
   rentalDays: number;
   driverDays: number;
+  driverIncludedInPackage?: boolean;
+  pickupLocation?: string;
+  destination?: string;
+  additionalStops?: string[];
+  tripDirection?: TripDirection;
+  locale?: Locale;
 }): PricelistEstimateResult {
+  const locale: Locale = params.locale || 'id';
   const rentalDays = Math.max(1, Math.min(30, Math.floor(params.rentalDays || 1)));
   const driverDays = Math.max(1, Math.min(30, Math.floor(params.driverDays || 1)));
+  const driverIncludedInPackage = Boolean(params.driverIncludedInPackage);
   const callMe = isCallMePricing({
     priceMode: params.priceMode,
     dailyRate: params.dailyRate,
   });
 
-  const driverSubtotal = DRIVER_FEE_PER_DAY * driverDays;
+  const hasPickup = Boolean(params.pickupLocation && params.pickupLocation.trim().length > 0);
+  const hasDest = Boolean(params.destination && params.destination.trim().length > 0);
+  const hasRouteInfo = hasPickup && hasDest;
+
+  const fuelStatusLabel = locale === 'en' ? 'Awaiting confirmation' : 'Belum dikonfirmasi';
+  const fuelDetailLabel = hasRouteInfo
+    ? locale === 'en'
+      ? 'Awaiting Route & Fuel (BBM) Confirmation via WhatsApp'
+      : 'Menunggu Konfirmasi Rute dan Biaya BBM via WhatsApp'
+    : locale === 'en'
+      ? 'Awaiting Route and Fuel (BBM) Confirmation'
+      : 'Menunggu Konfirmasi Rute dan Biaya BBM';
+
+  const tollStatusLabel = locale === 'en' ? 'Awaiting confirmation' : 'Belum dikonfirmasi';
+  const tollDetailLabel =
+    locale === 'en'
+      ? 'Awaiting route & toll gate estimate'
+      : 'Menunggu estimasi rute dan ruas tol';
+
+  const parkingStatusLabel = locale === 'en' ? 'Awaiting confirmation' : 'Belum dikonfirmasi';
+  const parkingDetailLabel =
+    locale === 'en'
+      ? 'Based on actual location fees'
+      : 'Menyesuaikan tarif aktual lokasi';
+
+  const totalStatusLabel =
+    locale === 'en' ? 'Final Total Awaiting Confirmation' : 'Total Final Menunggu Konfirmasi';
+
+  const dpNoticeLabel =
+    locale === 'en'
+      ? 'Provisional 50% DP excludes unconfirmed fuel (BBM), tolls, and parking. Final DP basis is confirmed prior to payment.'
+      : 'DP 50% sementara belum memasukkan BBM, tol, dan parkir yang belum dikonfirmasi. Dasar DP final dikonfirmasi sebelum pembayaran.';
+
+  const driverSubtotal = driverIncludedInPackage ? 0 : DRIVER_FEE_PER_DAY * driverDays;
   const bookingFee = BOOKING_SERVICE_FEE;
 
   if (callMe) {
     return {
       isCallMe: true,
+      driverIncludedInPackage,
+      hasRouteInfo,
       rentalDays,
       driverDays,
       rentalSubtotal: 0,
       driverSubtotal,
       bookingFee,
       rentalAndDriverTotal: 0,
+      subtotalBeforeFuelTollParking: 0,
       subtotalBeforeTollParking: 0,
       dpAmount: 0,
       initialPayment: 0,
       remainingPayment: 0,
       maxRefundAmount: 0,
+      fuelStatusLabel,
+      fuelDetailLabel,
+      tollStatusLabel,
+      tollDetailLabel,
+      parkingStatusLabel,
+      parkingDetailLabel,
+      totalStatusLabel,
+      dpNoticeLabel,
     };
   }
 
   const rentalSubtotal = params.dailyRate * rentalDays;
   const rentalAndDriverTotal = rentalSubtotal + driverSubtotal;
-  const subtotalBeforeTollParking = rentalAndDriverTotal + bookingFee;
+  const subtotalBeforeFuelTollParking = rentalAndDriverTotal + bookingFee;
   const dpAmount = Math.round(rentalAndDriverTotal * DOWN_PAYMENT_RATE);
   const initialPayment = dpAmount + bookingFee;
   const remainingPayment = rentalAndDriverTotal - dpAmount;
@@ -1049,17 +1179,28 @@ export function calculatePricelistEstimate(params: {
 
   return {
     isCallMe: false,
+    driverIncludedInPackage,
+    hasRouteInfo,
     rentalDays,
     driverDays,
     rentalSubtotal,
     driverSubtotal,
     bookingFee,
     rentalAndDriverTotal,
-    subtotalBeforeTollParking,
+    subtotalBeforeFuelTollParking,
+    subtotalBeforeTollParking: subtotalBeforeFuelTollParking,
     dpAmount,
     initialPayment,
     remainingPayment,
     maxRefundAmount,
+    fuelStatusLabel,
+    fuelDetailLabel,
+    tollStatusLabel,
+    tollDetailLabel,
+    parkingStatusLabel,
+    parkingDetailLabel,
+    totalStatusLabel,
+    dpNoticeLabel,
   };
 }
 
@@ -1070,53 +1211,183 @@ export function formatCompactRupiah(amount: number, locale: Locale = 'id'): stri
   return `Rp${formatted}`;
 }
 
+export interface PricelistInquiryRouteExtras {
+  driverDays?: number;
+  driverIncludedInPackage?: boolean;
+  dailyRate?: number;
+  priceMode?: PriceDisplayMode;
+  pickupLocation?: string;
+  destination?: string;
+  additionalDestinations?: string[];
+  tripDirection?: TripDirection;
+  usageDate?: string;
+  customerName?: string;
+  customerPhone?: string;
+}
+
 export function buildPricelistInquiryMessage(params: {
   vehicleName: string;
   locale: Locale;
   durationDays?: number;
   consentMeta?: WhatsAppConsentMeta;
+  extras?: PricelistInquiryRouteExtras;
 }): string {
-  const durationLine =
-    params.durationDays && params.durationDays > 0
-      ? params.locale === 'en'
-        ? `${params.durationDays} day(s)`
-        : `${params.durationDays} hari`
-      : '';
+  const { locale, vehicleName, extras } = params;
+  const rentalDays = Math.max(1, Math.floor(params.durationDays || 1));
+  const driverDays = Math.max(1, Math.floor(extras?.driverDays || rentalDays));
+  const pickupLocation = extras?.pickupLocation?.trim() || '';
+  const destination = extras?.destination?.trim() || '';
+  const additionalStops = (extras?.additionalDestinations || [])
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const tripDirection: TripDirection = extras?.tripDirection || 'round_trip';
 
-  if (params.locale === 'en') {
+  const hasEstimatorValues = Boolean(extras && (extras.priceMode || typeof extras.dailyRate === 'number'));
+  const est = hasEstimatorValues
+    ? calculatePricelistEstimate({
+        dailyRate: extras?.dailyRate || 0,
+        priceMode: extras?.priceMode || 'call_me',
+        rentalDays,
+        driverDays,
+        driverIncludedInPackage: extras?.driverIncludedInPackage,
+        pickupLocation,
+        destination,
+        additionalStops,
+        tripDirection,
+        locale,
+      })
+    : null;
+
+  if (locale === 'en') {
     const lines = [
-      'Hello Sahabat Holiday, I would like to inquire about booking a vehicle.',
+      'Hello Sahabat Holiday, I would like to inquire and continue booking a vehicle.',
       '',
-      `Vehicle name: ${params.vehicleName}`,
-      `Rental duration:${durationLine ? ` ${durationLine}` : ''}`,
-      'Travel date:',
-      'Pickup location:',
-      'Destination:',
+      'DETAIL PERJALANAN / TRIP DETAILS',
+      ...(extras?.customerName ? [`- Customer Name: ${extras.customerName}`] : []),
+      `- Vehicle Name: ${vehicleName}`,
+      `- Travel Date: ${extras?.usageDate || 'To be confirmed'}`,
+      `- Rental Duration: ${params.durationDays && params.durationDays > 0 ? `${rentalDays} day(s)` : 'To be confirmed'}`,
+      `- Pickup Location: ${pickupLocation || 'Not specified yet'}`,
+      `- Destination: ${destination || 'Not specified yet'}`,
+      ...(additionalStops.length > 0 ? [`- Additional Stops: ${additionalStops.join(' -> ')}`] : []),
+      `- Trip Direction: ${getTripDirectionLabel(tripDirection, 'en')}`,
       '',
-      'Please share the latest vehicle rate, driver fee, booking fee, and estimated additional charges.',
+      'RINCIAN BIAYA / COST BREAKDOWN',
+      `- Vehicle Rental: ${
+        est
+          ? est.isCallMe
+            ? 'Confirm via WhatsApp'
+            : `${formatCompactRupiah(est.rentalSubtotal, 'en')} (${est.rentalDays} day(s))`
+          : 'Starting rate / Confirm via WhatsApp'
+      }`,
+      `- Driver: ${
+        est
+          ? est.driverIncludedInPackage
+            ? 'Included in written package'
+            : `${formatCompactRupiah(est.driverSubtotal, 'en')} (${est.driverDays} day(s))`
+          : 'Rp250,000 / day'
+      }`,
+      `- Fuel (BBM) Estimate: ${est ? est.fuelDetailLabel : 'Awaiting Route and Fuel (BBM) Confirmation'}`,
+      `- Toll Estimate: ${est ? est.tollDetailLabel : 'Awaiting route & toll gate estimate'}`,
+      `- Parking Estimate: ${est ? est.parkingDetailLabel : 'Based on actual location fees'}`,
+      `- Booking Service Fee: From ${formatCompactRupiah(BOOKING_SERVICE_FEE, 'en')}`,
+      `- Total Estimate: ${
+        est && !est.isCallMe
+          ? `${formatCompactRupiah(est.subtotalBeforeFuelTollParking, 'en')} (before BBM/tolls/parking) — ${est.totalStatusLabel}`
+          : 'Final Total Awaiting Confirmation'
+      }`,
+      '',
+      'PEMBAYARAN / PAYMENT SUMMARY',
+      `- Minimum DP (50%): ${
+        est && !est.isCallMe
+          ? `${formatCompactRupiah(est.dpAmount, 'en')} (provisional)`
+          : '50% of agreed total'
+      }`,
+      `- Booking Service Fee: From ${formatCompactRupiah(BOOKING_SERVICE_FEE, 'en')}`,
+      `- Initial Payment: ${
+        est && !est.isCallMe
+          ? `${formatCompactRupiah(est.initialPayment, 'en')} (provisional)`
+          : 'DP + booking service fee'
+      }`,
+      `- Remaining Balance: ${
+        est && !est.isCallMe
+          ? `${formatCompactRupiah(est.remainingPayment, 'en')} + confirmed route costs`
+          : 'Agreed total − DP'
+      }`,
     ];
     if (params.consentMeta) {
       lines.push('', ...formatBookingConsentBlock('en', params.consentMeta));
     }
-    lines.push('', 'Thank you.');
+    lines.push(
+      '',
+      'Please confirm the final price, fuel (BBM) estimate, toll fees, parking, and vehicle availability.',
+    );
     return lines.join('\n');
   }
 
   const lines = [
-    'Halo Sahabat Holiday, saya ingin bertanya mengenai pemesanan kendaraan.',
+    'Halo Sahabat Holiday, saya ingin bertanya dan melanjutkan pemesanan kendaraan.',
     '',
-    `Nama kendaraan: ${params.vehicleName}`,
-    `Durasi rental:${durationLine ? ` ${durationLine}` : ''}`,
-    'Tanggal penggunaan:',
-    'Lokasi penjemputan:',
-    'Lokasi tujuan:',
+    'DETAIL PERJALANAN',
+    ...(extras?.customerName ? [`- Nama pelanggan: ${extras.customerName}`] : []),
+    `- Kendaraan: ${vehicleName}`,
+    `- Tanggal penggunaan: ${extras?.usageDate || 'Menunggu konfirmasi'}`,
+    `- Durasi: ${params.durationDays && params.durationDays > 0 ? `${rentalDays} hari` : 'Menunggu konfirmasi'}`,
+    `- Lokasi penjemputan: ${pickupLocation || 'Belum diisi'}`,
+    `- Lokasi tujuan: ${destination || 'Belum diisi'}`,
+    ...(additionalStops.length > 0 ? [`- Tujuan tambahan: ${additionalStops.join(' -> ')}`] : []),
+    `- Perjalanan: ${getTripDirectionLabel(tripDirection, 'id')}`,
     '',
-    'Mohon informasi harga terbaru, biaya driver, biaya booking, serta estimasi biaya tambahan.',
+    'RINCIAN BIAYA',
+    `- Rental kendaraan: ${
+      est
+        ? est.isCallMe
+          ? 'Konfirmasi WhatsApp'
+          : `${formatCompactRupiah(est.rentalSubtotal, 'id')} (${est.rentalDays} hari)`
+        : 'Harga mulai / Konfirmasi WhatsApp'
+    }`,
+    `- Driver: ${
+      est
+        ? est.driverIncludedInPackage
+          ? 'Sudah termasuk dalam paket tertulis'
+          : `${formatCompactRupiah(est.driverSubtotal, 'id')} (${est.driverDays} hari)`
+        : 'Rp250.000 / hari'
+    }`,
+    `- Estimasi BBM: ${est ? est.fuelDetailLabel : 'Menunggu Konfirmasi Rute dan Biaya BBM'}`,
+    `- Estimasi tol: ${est ? est.tollDetailLabel : 'Menunggu estimasi rute dan ruas tol'}`,
+    `- Estimasi parkir: ${est ? est.parkingDetailLabel : 'Menyesuaikan tarif aktual lokasi'}`,
+    `- Biaya booking: Mulai ${formatCompactRupiah(BOOKING_SERVICE_FEE, 'id')}`,
+    `- Total estimasi: ${
+      est && !est.isCallMe
+        ? `${formatCompactRupiah(est.subtotalBeforeFuelTollParking, 'id')} (sebelum BBM/tol/parkir) — ${est.totalStatusLabel}`
+        : 'Total Final Menunggu Konfirmasi'
+    }`,
+    '',
+    'PEMBAYARAN',
+    `- DP minimum 50%: ${
+      est && !est.isCallMe
+        ? `${formatCompactRupiah(est.dpAmount, 'id')} (sementara sebelum BBM/tol/parkir)`
+        : '50% dari total yang disepakati'
+    }`,
+    `- Biaya layanan: Mulai ${formatCompactRupiah(BOOKING_SERVICE_FEE, 'id')}`,
+    `- Total pembayaran awal: ${
+      est && !est.isCallMe
+        ? `${formatCompactRupiah(est.initialPayment, 'id')} (sementara)`
+        : 'DP + biaya layanan booking'
+    }`,
+    `- Sisa pembayaran: ${
+      est && !est.isCallMe
+        ? `${formatCompactRupiah(est.remainingPayment, 'id')} + biaya rute terkonfirmasi`
+        : 'Total disepakati − DP'
+    }`,
   ];
   if (params.consentMeta) {
     lines.push('', ...formatBookingConsentBlock('id', params.consentMeta));
   }
-  lines.push('', 'Terima kasih.');
+  lines.push(
+    '',
+    'Mohon konfirmasi harga final, estimasi BBM, biaya tol, parkir, dan ketersediaan kendaraan.',
+  );
   return lines.join('\n');
 }
 
@@ -1126,6 +1397,7 @@ export function buildPricelistInquiryWhatsAppUrl(
   locale: Locale,
   durationDays?: number,
   consentMeta?: WhatsAppConsentMeta,
+  extras?: PricelistInquiryRouteExtras,
 ): string {
   const target = normalizeWhatsAppNumber(whatsappNumber);
   const text = buildPricelistInquiryMessage({
@@ -1133,6 +1405,7 @@ export function buildPricelistInquiryWhatsAppUrl(
     locale,
     durationDays,
     consentMeta,
+    extras,
   });
   return `https://wa.me/${target}?text=${encodeURIComponent(text)}`;
 }
