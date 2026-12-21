@@ -3,19 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sahabat Holiday – Rental Mobil Malang Dengan Sopir Profesional</title>
+    <title>Rental Mobil Malang dengan Driver | Sahabat Holiday</title>
     <meta
       name="description"
-      content="Sewa mobil Malang Kota dan Kota Batu dengan sopir profesional. Armada aktif Hiace Premio, Zenix, Reborn, Avanza, Commuter; Alphard &amp; Fortuner segera hadir."
+      content="Sahabat Holiday menyediakan rental mobil Malang dengan driver untuk perjalanan harian, wisata, perjalanan bisnis, dan antar jemput bandara. Booking mudah melalui WhatsApp."
     />
     <meta
       name="keywords"
-      content="Rental Mobil Malang, Sewa Mobil Malang, Rental Mobil Dengan Sopir Malang, Rental Hiace Premio Malang, Rental Avanza Malang, Rental Innova Reborn Malang, Rental Innova Zenix Malang, Rental Hiace Commuter Malang, Rental Alphard Malang, Rental Fortuner Malang, Rental Mobil Kota Batu"
+      content="Rental Mobil Malang, Sewa Mobil Malang, Rental Mobil Malang dengan Driver, Sewa Mobil Malang Harian, Rental Mobil Bandara Malang, Rental Mobil Bandara Juanda ke Malang, Rental Mobil Wisata Malang, Rental Hiace Malang, Sewa Hiace Premio Malang, Rental Innova Zenix Malang, Rental Avanza Malang, Rental Mobil Malang Kota, Transportasi Wisata Malang, Rental Mobil Kota Batu"
     />
-    <!-- Google Search Console HTML Verification: set GOOGLE_SITE_VERIFICATION env var or replace token below -->
+    <!-- Google Search Console HTML Verification: set GOOGLE_SITE_VERIFICATION env var -->
     <!--GOOGLE_SITE_VERIFICATION_META-->
     <link rel="canonical" href="https://sahabatholiday.com/id/" />
-    <link rel="alternate" hreflang="id" href="https://sahabatholiday.com/id/" />
+    <link rel="alternate" hreflang="id-ID" href="https://sahabatholiday.com/id/" />
     <link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/" />
     <link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/" />
     <meta name="robots" content="index, follow" />
@@ -27,29 +27,24 @@
     <meta property="og:locale" content="id_ID" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:url" content="https://sahabatholiday.com/id/" />
-    <meta property="og:title" content="Sahabat Holiday – Rental Mobil Malang Dengan Sopir Profesional" />
+    <meta property="og:title" content="Rental Mobil Malang dengan Driver | Sahabat Holiday" />
     <meta
       property="og:description"
-      content="Armada aktif Hiace Premio, Innova Zenix, Innova Reborn, Avanza, dan Hiace Commuter dengan sopir di Malang Kota dan Kota Batu. Toyota Alphard &amp; Fortuner segera hadir."
+      content="Sahabat Holiday menyediakan rental mobil Malang dengan driver untuk perjalanan harian, wisata, perjalanan bisnis, dan antar jemput bandara. Booking mudah melalui WhatsApp."
     />
     <meta property="og:image" content="https://sahabatholiday.com/src/assets/vehicles/hiace-premio-side.webp" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Sahabat Holiday – Rental Mobil Malang Dengan Sopir Profesional" />
+    <meta name="twitter:title" content="Rental Mobil Malang dengan Driver | Sahabat Holiday" />
     <meta
       name="twitter:description"
-      content="Rental mobil Malang Kota dan Kota Batu dengan sopir profesional. Tanpa lepas kunci, pemesanan melalui WhatsApp."
+      content="Sahabat Holiday menyediakan rental mobil Malang dengan driver untuk perjalanan harian, wisata, perjalanan bisnis, dan antar jemput bandara. Booking mudah melalui WhatsApp."
     />
     <meta name="twitter:image" content="https://sahabatholiday.com/src/assets/vehicles/hiace-premio-side.webp" />
 
-    <!-- LCP Asset Preload (WebP with alpha) -->
-    <link
-      rel="preload"
-      as="image"
-      type="image/webp"
-      href="/src/assets/vehicles/hiace-premio-side.webp"
-    />
+    <!-- Scoped LCP Asset Preload injected on homepage routes only by server.ts -->
+    <!--HOME_LCP_PRELOAD-->
 
     <!-- Fonts: Urbanist (Display) + Manrope (Body) + JetBrains Mono (Tabular Specs) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -59,22 +54,47 @@
       rel="stylesheet"
     />
 
-    <!-- Base Structured Data JSON-LD (Factual LocalBusiness & CarRental only; no invented street address, ratings, reviews, or priceRange) -->
+    <!-- Base Structured Data JSON-LD (Factual Organization, LocalBusiness/CarRental, WebSite & Service only; no invented street address, ratings, reviews, or priceRange) -->
     <script id="sahabat-base-schema" type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@graph": [
           {
+            "@type": "Organization",
+            "@id": "https://sahabatholiday.com/#organization",
+            "name": "Sahabat Holiday",
+            "url": "https://sahabatholiday.com/",
+            "email": "sahabatholidaycareer@gmail.com",
+            "telephone": "+6282343717712",
+            "logo": "https://sahabatholiday.com/src/assets/vehicles/hiace-premio-side.webp",
+            "areaServed": [
+              { "@type": "City", "name": "Malang Kota" },
+              { "@type": "AdministrativeArea", "name": "Malang Raya" },
+              { "@type": "City", "name": "Kota Batu" },
+              { "@type": "AdministrativeArea", "name": "East Java" }
+            ],
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "telephone": "+6282343717712",
+              "email": "sahabatholidaycareer@gmail.com",
+              "contactType": "reservations",
+              "availableLanguage": ["Indonesian", "English"]
+            }
+          },
+          {
             "@type": ["CarRental", "LocalBusiness"],
             "@id": "https://sahabatholiday.com/#business",
             "name": "Sahabat Holiday",
             "url": "https://sahabatholiday.com/id/",
+            "parentOrganization": { "@id": "https://sahabatholiday.com/#organization" },
             "telephone": "+6282343717712",
+            "email": "sahabatholidaycareer@gmail.com",
             "image": "https://sahabatholiday.com/src/assets/vehicles/hiace-premio-side.webp",
-            "description": "Seluruh armada Sahabat Holiday tersedia dengan layanan sopir profesional di Malang Kota dan Kota Batu, Jawa Timur. Tidak tersedia layanan lepas kunci.",
+            "description": "Sahabat Holiday menyediakan rental mobil Malang dengan driver profesional untuk perjalanan harian, wisata Malang dan Batu, perjalanan bisnis, serta antar jemput Bandara Abdul Rachman Saleh Malang dan Bandara Internasional Juanda Surabaya. Tidak melayani lepas kunci.",
             "areaServed": [
-              { "@type": "City", "name": "Malang" },
-              { "@type": "City", "name": "Batu" },
+              { "@type": "City", "name": "Malang Kota" },
+              { "@type": "AdministrativeArea", "name": "Malang Raya" },
+              { "@type": "City", "name": "Kota Batu" },
               { "@type": "AdministrativeArea", "name": "East Java" }
             ],
             "address": {
@@ -89,6 +109,36 @@
               "contactType": "reservations",
               "availableLanguage": ["Indonesian", "English"]
             }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://sahabatholiday.com/#website",
+            "url": "https://sahabatholiday.com/",
+            "name": "Sahabat Holiday",
+            "inLanguage": ["id-ID", "en"],
+            "publisher": { "@id": "https://sahabatholiday.com/#organization" }
+          },
+          {
+            "@type": "Service",
+            "@id": "https://sahabatholiday.com/#service",
+            "name": "Rental Mobil Malang dengan Driver",
+            "serviceType": "Chauffeur-driven car rental and airport transfer",
+            "provider": { "@id": "https://sahabatholiday.com/#business" },
+            "areaServed": [
+              { "@type": "City", "name": "Malang Kota" },
+              { "@type": "AdministrativeArea", "name": "Malang Raya" },
+              { "@type": "City", "name": "Kota Batu" }
+            ],
+            "hasOfferCatalog": {
+              "@type": "OfferCatalog",
+              "name": "Layanan Transportasi Sahabat Holiday",
+              "itemListElement": [
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Rental Mobil Harian dengan Driver" } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Rental Mobil Wisata Malang & Kota Batu" } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Antar Jemput Bandara Abdul Rachman Saleh & Juanda" } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Rental Hiace Rombongan Malang" } }
+              ]
+            }
           }
         ]
       }
@@ -98,32 +148,47 @@
     <div id="root"></div>
     <noscript>
       <main style="max-width:960px;margin:2rem auto;padding:1rem;font-family:sans-serif;line-height:1.6;">
-        <h1>Sahabat Holiday – Rental Mobil Malang Dengan Sopir Profesional</h1>
+        <h1>Rental Mobil Malang dengan Layanan Profesional dan Driver</h1>
         <p>
-          Seluruh armada Sahabat Holiday tersedia dengan layanan sopir profesional di Malang Kota dan Kota Batu, Jawa Timur. Tidak tersedia layanan lepas kunci.
+          Sahabat Holiday menyediakan rental mobil Malang dengan driver profesional untuk perjalanan harian, wisata Malang dan Batu, perjalanan bisnis, serta antar jemput Bandara Abdul Rachman Saleh Malang dan Bandara Internasional Juanda Surabaya. Tidak melayani lepas kunci.
         </p>
-        <p>WhatsApp: +6282343717712 · Website: https://sahabatholiday.com</p>
+        <p>WhatsApp: +6282343717712 · Email: sahabatholidaycareer@gmail.com · Website: https://sahabatholiday.com</p>
         <h2>Navigasi (Bahasa Indonesia)</h2>
         <ul>
           <li><a href="/id/">Beranda</a></li>
           <li><a href="/id/armada/">Armada</a></li>
           <li><a href="/id/pricelist/">Pricelist</a></li>
           <li><a href="/id/booking/">Booking</a></li>
+          <li><a href="/id/artikel/">Artikel &amp; Panduan</a></li>
           <li><a href="/id/tentang-kami/">Tentang Kami</a></li>
           <li><a href="/id/contact/">Kontak</a></li>
           <li><a href="/id/partners/">Our Partners</a></li>
           <li><a href="/id/partners/pickupme-laundry/">PickupMe Laundry</a></li>
           <li><a href="/id/partners/acaravia/">Acaravia</a></li>
+          <li><a href="/id/syarat-ketentuan/">Syarat dan Ketentuan</a></li>
+          <li><a href="/id/mou-pemesanan/">MOU Pemesanan</a></li>
         </ul>
         <h3>Armada (Bahasa Indonesia)</h3>
         <ul>
-          <li><a href="/id/armada/hiace-premio/">Toyota Hiace Premio</a></li>
-          <li><a href="/id/armada/innova-zenix/">Toyota Innova Zenix</a></li>
-          <li><a href="/id/armada/innova-reborn/">Toyota Innova Reborn</a></li>
           <li><a href="/id/armada/avanza/">Toyota Avanza</a></li>
+          <li><a href="/id/armada/innova-reborn/">Toyota Innova Reborn</a></li>
+          <li><a href="/id/armada/innova-zenix/">Toyota Innova Zenix</a></li>
           <li><a href="/id/armada/hiace-commuter/">Toyota Hiace Commuter</a></li>
+          <li><a href="/id/armada/hiace-premio/">Toyota Hiace Premio</a></li>
+          <li><a href="/id/armada/hiace-premio-luxury/">Toyota Hiace Premio Luxury</a></li>
           <li><a href="/id/armada/alphard/">Toyota Alphard (Coming Soon)</a></li>
           <li><a href="/id/armada/fortuner/">Toyota Fortuner (Coming Soon)</a></li>
+          <li><a href="/id/armada/honda-brio/">Honda Brio (Coming Soon)</a></li>
+        </ul>
+        <h3>Artikel (Bahasa Indonesia)</h3>
+        <ul>
+          <li><a href="/id/artikel/panduan-rental-mobil-malang/">Panduan Rental Mobil di Malang untuk Wisatawan</a></li>
+          <li><a href="/id/artikel/wisata-keluarga-malang/">Pilihan Kendaraan untuk Wisata Keluarga di Malang</a></li>
+          <li><a href="/id/artikel/malang-ke-bromo/">Perjalanan Malang ke Bromo dengan Rental Mobil</a></li>
+          <li><a href="/id/artikel/rental-hiace-rombongan-malang/">Rental Hiace untuk Perjalanan Rombongan di Malang</a></li>
+          <li><a href="/id/artikel/antar-jemput-bandara-juanda-malang/">Panduan Antar Jemput Bandara Juanda ke Malang</a></li>
+          <li><a href="/id/artikel/wisata-malang-dan-batu/">Rekomendasi Perjalanan Wisata Malang dan Batu</a></li>
+          <li><a href="/id/artikel/perbedaan-avanza-innova-reborn-zenix/">Perbedaan Avanza, Innova Reborn, dan Innova Zenix</a></li>
         </ul>
         <h2>Navigation (English)</h2>
         <ul>
@@ -131,21 +196,36 @@
           <li><a href="/en/fleet/">Fleet</a></li>
           <li><a href="/en/pricelist/">Pricelist</a></li>
           <li><a href="/en/booking/">Booking</a></li>
+          <li><a href="/en/articles/">Articles &amp; Guides</a></li>
           <li><a href="/en/about-us/">About Us</a></li>
           <li><a href="/en/contact/">Contact</a></li>
           <li><a href="/en/partners/">Our Partners</a></li>
           <li><a href="/en/partners/pickupme-laundry/">PickupMe Laundry</a></li>
           <li><a href="/en/partners/acaravia/">Acaravia</a></li>
+          <li><a href="/en/terms-and-conditions/">Terms and Conditions</a></li>
+          <li><a href="/en/booking-mou/">Booking MOU</a></li>
         </ul>
         <h3>Fleet (English)</h3>
         <ul>
-          <li><a href="/en/fleet/hiace-premio/">Toyota Hiace Premio</a></li>
-          <li><a href="/en/fleet/innova-zenix/">Toyota Innova Zenix</a></li>
-          <li><a href="/en/fleet/innova-reborn/">Toyota Innova Reborn</a></li>
           <li><a href="/en/fleet/avanza/">Toyota Avanza</a></li>
+          <li><a href="/en/fleet/innova-reborn/">Toyota Innova Reborn</a></li>
+          <li><a href="/en/fleet/innova-zenix/">Toyota Innova Zenix</a></li>
           <li><a href="/en/fleet/hiace-commuter/">Toyota Hiace Commuter</a></li>
+          <li><a href="/en/fleet/hiace-premio/">Toyota Hiace Premio</a></li>
+          <li><a href="/en/fleet/hiace-premio-luxury/">Toyota Hiace Premio Luxury</a></li>
           <li><a href="/en/fleet/alphard/">Toyota Alphard (Coming Soon)</a></li>
           <li><a href="/en/fleet/fortuner/">Toyota Fortuner (Coming Soon)</a></li>
+          <li><a href="/en/fleet/honda-brio/">Honda Brio (Coming Soon)</a></li>
+        </ul>
+        <h3>Articles (English)</h3>
+        <ul>
+          <li><a href="/en/articles/panduan-rental-mobil-malang/">Complete Car Rental Guide in Malang for Travelers</a></li>
+          <li><a href="/en/articles/wisata-keluarga-malang/">Best Vehicles for Family Trips in Malang &amp; Batu</a></li>
+          <li><a href="/en/articles/malang-ke-bromo/">Traveling from Malang to Mount Bromo by Private Car</a></li>
+          <li><a href="/en/articles/rental-hiace-rombongan-malang/">Hiring a Toyota Hiace for Group Travel in Malang</a></li>
+          <li><a href="/en/articles/antar-jemput-bandara-juanda-malang/">Surabaya Juanda Airport to Malang Transfer Guide</a></li>
+          <li><a href="/en/articles/wisata-malang-dan-batu/">Suggested Malang &amp; Batu Day-Trip Itineraries</a></li>
+          <li><a href="/en/articles/perbedaan-avanza-innova-reborn-zenix/">Avanza vs. Innova Reborn vs. Innova Zenix</a></li>
         </ul>
       </main>
     </noscript>

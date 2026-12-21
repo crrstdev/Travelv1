@@ -2,14 +2,16 @@ export type Locale = 'id' | 'en';
 
 export type VehicleSlug =
   | 'hiace-premio'
+  | 'hiace-premio-luxury'
   | 'avanza'
   | 'innova-reborn'
   | 'innova-zenix'
   | 'hiace-commuter'
   | 'alphard'
-  | 'fortuner';
+  | 'fortuner'
+  | 'honda-brio';
 
-export type VehicleGroup = 'mpv' | 'van' | 'suv';
+export type VehicleGroup = 'mpv' | 'van' | 'suv' | 'hatchback';
 
 export type VehicleStatus = 'available' | 'coming_soon';
 
@@ -35,7 +37,7 @@ export interface LocalizedText {
 
 export interface VehicleGalleryItem {
   id: string;
-  kind: 'exterior_side' | 'exterior_threequarter' | 'cabin_blueprint';
+  kind: 'exterior_side' | 'exterior_threequarter' | 'exterior_interior' | 'cabin_blueprint';
   imageUrl?: string;
   imageWidth?: number;
   imageHeight?: number;
@@ -52,6 +54,7 @@ export interface CabinSeatRow {
 export interface FleetVehicle {
   slug: VehicleSlug;
   orderNumber: string;
+  brand?: string;
   name: string;
   heroTitlePrimary: string;
   heroTitleSecondary: string;
@@ -140,6 +143,43 @@ export interface PartnerItem {
   };
 }
 
+export type ArticleSlug =
+  | 'panduan-rental-mobil-malang'
+  | 'wisata-keluarga-malang'
+  | 'malang-ke-bromo'
+  | 'rental-hiace-rombongan-malang'
+  | 'antar-jemput-bandara-juanda-malang'
+  | 'wisata-malang-dan-batu'
+  | 'perbedaan-avanza-innova-reborn-zenix';
+
+export interface ArticleSection {
+  heading: LocalizedText;
+  paragraphs?: { id: string[]; en: string[] };
+  bullets?: { id: string[]; en: string[] };
+}
+
+export interface ArticleItem {
+  slug: ArticleSlug;
+  orderNumber: string;
+  category: LocalizedText;
+  datePublished: string;
+  dateModified: string;
+  readMinutes: number;
+  heroImage: string;
+  heroImageWidth: number;
+  heroImageHeight: number;
+  heroImageAlt: LocalizedText;
+  title: LocalizedText;
+  excerpt: LocalizedText;
+  sections: ArticleSection[];
+  relatedVehicleSlugs: VehicleSlug[];
+  seo: {
+    title: LocalizedText;
+    description: LocalizedText;
+    keywords: LocalizedText;
+  };
+}
+
 export type PageView =
   | 'home'
   | 'fleet'
@@ -150,6 +190,8 @@ export type PageView =
   | 'contact'
   | 'partners'
   | 'partner'
+  | 'articles'
+  | 'article'
   | 'terms'
   | 'mou';
 
@@ -158,6 +200,7 @@ export interface AppRoute {
   view: PageView;
   vehicleSlug: VehicleSlug | null;
   partnerSlug?: PartnerSlug | null;
+  articleSlug?: ArticleSlug | null;
 }
 
 export interface SiteConfig {

@@ -11,10 +11,12 @@ import {
   Snowflake,
   Users,
 } from 'lucide-react';
+import { SITE_CONFIG } from '../data/fleetData';
 import { TRANSLATIONS } from '../i18n/translations';
 import type { FleetVehicle, Locale } from '../types/rental';
 import {
   buildAppRoute,
+  buildVehicleInfoInquiryWhatsAppUrl,
   formatVehicleRateLabel,
   isVehicleComingSoon,
 } from '../utils/bookingLogic';
@@ -196,8 +198,10 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                 activeMedia.imageUrl && (
                   <div
                     className={
-                      activeMedia.kind === 'exterior_threequarter' && isComingSoon
-                        ? 'w-full h-full'
+                      activeMedia.kind === 'exterior_interior' ||
+                      (activeMedia.kind === 'exterior_threequarter' &&
+                        (isComingSoon || !vehicle.specsVerified))
+                        ? 'relative w-full h-full'
                         : 'w-full h-full p-6 sm:p-10 flex items-center justify-center'
                     }
                   >
@@ -209,11 +213,20 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                       loading="eager"
                       fetchPriority="high"
                       className={
-                        activeMedia.kind === 'exterior_threequarter' && isComingSoon
+                        activeMedia.kind === 'exterior_interior' ||
+                        (activeMedia.kind === 'exterior_threequarter' &&
+                          (isComingSoon || !vehicle.specsVerified))
                           ? 'w-full h-full object-cover'
                           : 'w-full h-full object-contain drop-shadow-[0_22px_28px_rgba(21,25,29,0.3)]'
                       }
                     />
+                    {activeMedia.kind === 'exterior_interior' && (
+                      <span className="absolute bottom-3 left-3 bg-[#15191D]/85 text-white px-3 py-1.5 text-[10px] tracking-[0.12em] uppercase">
+                        {locale === 'id'
+                          ? 'Referensi visual interior kelas luxury'
+                          : 'Visual reference for luxury class interior'}
+                      </span>
+                    )}
                   </div>
                 )
               )}
@@ -267,7 +280,7 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
             </p>
 
             {/* Quick Key Specs */}
-            {!isComingSoon ? (
+            {!isComingSoon && vehicle.specsVerified ? (
               <div className="mt-6 grid grid-cols-3 gap-4 border-y border-white/15 py-4">
                 <div>
                   <Users className="w-4 h-4 text-[#C9D0D5] mb-1" />
@@ -318,24 +331,60 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
             </div>
 
             {isComingSoon ? (
-              <button
-                type="button"
-                disabled
-                aria-disabled="true"
-                className="mt-6 w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 bg-[#15191D]/65 text-[#C9D0D5] border border-white/20 text-[12px] font-semibold tracking-[0.12em] uppercase cursor-not-allowed"
-              >
-                <Clock className="w-4 h-4" />
-                <span>{dict.comingSoonDisabledCta}</span>
-              </button>
+              <div className="mt-6 space-y-2.5">
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 bg-[#15191D]/65 text-[#C9D0D5] border border-white/20 text-[12px] font-semibold tracking-[0.12em] uppercase cursor-not-allowed"
+                >
+                  <Clock className="w-4 h-4" />
+                  <span>{dict.comingSoonDisabledCta}</span>
+                </button>
+                {vehicle.slug === 'honda-brio' && (
+                  <a
+                    href={buildVehicleInfoInquiryWhatsAppUrl(
+                      SITE_CONFIG.whatsappNumber,
+                      vehicle.name,
+                      locale,
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-vehicle-info-inquiry={vehicle.slug}
+                    className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 bg-white hover:bg-[#E7ECEF] text-[#15191D] text-[12px] font-semibold tracking-[0.12em] uppercase transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>
+                      {locale === 'id'
+                        ? 'Tanyakan Informasi Armada'
+                        : 'Ask Fleet Information'}
+                    </span>
+                  </a>
+                )}
+              </div>
             ) : (
-              <button
-                type="button"
-                onClick={() => onBookVehicle(vehicle)}
-                className="mt-6 w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 bg-white hover:bg-[#E7ECEF] text-[#15191D] text-[12px] font-semibold tracking-[0.12em] uppercase transition-colors cursor-pointer"
-              >
-                <MessageCircle className="w-4 h-4" />
-                <span>{dict.bookVehicleCta}</span>
-              </button>
+              <div className="mt-6 space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() => onBookVehicle(vehicle)}
+                  className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 bg-white hover:bg-[#E7ECEF] text-[#15191D] text-[12px] font-semibold tracking-[0.12em] uppercase transition-colors cursor-pointer"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>
+                    {vehicle.slug === 'hiace-premio-luxury'
+                      ? locale === 'id'
+                        ? 'Tanya Harga & Booking WhatsApp'
+                        : 'Ask Price & Book via WhatsApp'
+                      : dict.bookVehicleCta}
+                  </span>
+                </button>
+                <a
+                  href={buildAppRoute(locale, 'pricelist')}
+                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-6 border border-white/25 hover:border-white text-[#DFE4E8] hover:text-white text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors"
+                >
+                  <span>{locale === 'id' ? 'Lihat Pricelist & Estimasi' : 'View Pricelist & Estimate'}</span>
+                </a>
+              </div>
             )}
           </div>
         </div>

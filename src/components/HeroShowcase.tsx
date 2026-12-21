@@ -246,10 +246,13 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                 </span>
               )}
             </div>
-            <h1 className="font-display font-extralight uppercase text-white drop-shadow-[0_2px_18px_rgba(21,25,29,0.32)] tracking-[0.07em] leading-[0.94] text-[clamp(2.15rem,7vw,6.4rem)] whitespace-nowrap">
+            <p
+              aria-hidden="false"
+              className="font-display font-extralight uppercase text-white drop-shadow-[0_2px_18px_rgba(21,25,29,0.32)] tracking-[0.07em] leading-[0.94] text-[clamp(2.15rem,7vw,6.4rem)] whitespace-nowrap"
+            >
               {currentVehicle.heroTitlePrimary}{' '}
               <span className="font-light">{currentVehicle.heroTitleSecondary}</span>
-            </h1>
+            </p>
           </div>
 
           {/* Transparent AVIF/WebP Vehicle Cutout centered over diagonal split */}
@@ -393,12 +396,16 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
 
           {/* Center-Right Spec Metrics cleanly enclosed in solid #303840 charcoal container */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 bg-[#303840] px-6 sm:px-10 py-6 lg:py-7 lg:min-w-[54%] text-white">
-            {isComingSoon ? (
+            {isComingSoon || !currentVehicle.specsVerified ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-5 sm:gap-10 flex-1">
                 <div className="flex flex-col items-center text-center">
                   <Clock className="w-4 h-4 text-[#C9D0D5] mb-1.5 stroke-[1.5]" />
                   <span className="font-mono-num text-[13px] font-semibold uppercase tracking-[0.08em] whitespace-nowrap text-white">
-                    {dict.comingSoonBadge}
+                    {isComingSoon
+                      ? dict.comingSoonBadge
+                      : locale === 'id'
+                        ? 'Tersedia'
+                        : 'Available'}
                   </span>
                   <span className="text-[10px] tracking-[0.12em] uppercase text-[#C9D0D5] mt-0.5 leading-tight">
                     {dict.specStatus}
@@ -407,7 +414,11 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                 <div className="flex flex-col items-center text-center">
                   <Users className="w-4 h-4 text-[#C9D0D5] mb-1.5 stroke-[1.5]" />
                   <span className="font-mono-num text-[13px] font-semibold whitespace-nowrap text-white">
-                    {dict.specStatusPending}
+                    {isComingSoon
+                      ? dict.specStatusPending
+                      : locale === 'id'
+                        ? 'Konfirmasi WA'
+                        : 'Confirm WA'}
                   </span>
                   <span className="text-[10px] tracking-[0.12em] uppercase text-[#C9D0D5] mt-0.5 leading-tight">
                     {dict.specPassengers}
@@ -416,10 +427,18 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                 <div className="col-span-2 sm:col-span-1 flex flex-col items-center text-center">
                   <Gauge className="w-4 h-4 text-[#C9D0D5] mb-1.5 stroke-[1.5]" />
                   <span className="font-mono-num text-[13px] font-semibold whitespace-nowrap text-white">
-                    {dict.specStatusPending}
+                    {isComingSoon
+                      ? dict.specStatusPending
+                      : locale === 'id'
+                        ? 'Dengan Driver'
+                        : 'With Driver'}
                   </span>
                   <span className="text-[10px] tracking-[0.12em] uppercase text-[#C9D0D5] mt-0.5 leading-tight">
-                    {dict.specTransmission}
+                    {isComingSoon
+                      ? dict.specTransmission
+                      : locale === 'id'
+                        ? 'Skema Layanan'
+                        : 'Service Mode'}
                   </span>
                 </div>
               </div>

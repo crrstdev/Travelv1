@@ -13,6 +13,7 @@ import {
   buildAppRoute,
   buildDriverServiceWhatsAppUrl,
   buildPricelistInquiryWhatsAppUrl,
+  buildVehicleInfoInquiryWhatsAppUrl,
   formatCompactRupiah,
   isVehicleComingSoon,
 } from '../utils/bookingLogic';
@@ -36,8 +37,10 @@ const PRICELIST_ORDER: VehicleSlug[] = [
   'innova-zenix',
   'hiace-commuter',
   'hiace-premio',
+  'hiace-premio-luxury',
   'alphard',
   'fortuner',
+  'honda-brio',
 ];
 
 export const PricelistPage: React.FC<PricelistPageProps> = ({
@@ -312,14 +315,36 @@ export const PricelistPage: React.FC<PricelistPageProps> = ({
                       {/* WhatsApp Action */}
                       <td className="block md:table-cell pt-4 md:pt-5 md:pb-5 align-middle md:text-right">
                         {comingSoon ? (
-                          <button
-                            type="button"
-                            disabled
-                            aria-disabled="true"
-                            className="w-full md:w-auto inline-flex items-center justify-center px-4 py-2.5 bg-[#C9D0D5] text-[#303840] text-[11px] font-semibold tracking-[0.1em] uppercase cursor-not-allowed whitespace-nowrap"
-                          >
-                            {isId ? 'Belum Tersedia' : 'Not Available'}
-                          </button>
+                          <div className="flex flex-col gap-2 md:items-end">
+                            <button
+                              type="button"
+                              disabled
+                              aria-disabled="true"
+                              className="w-full md:w-auto inline-flex items-center justify-center px-4 py-2.5 bg-[#C9D0D5] text-[#303840] text-[11px] font-semibold tracking-[0.1em] uppercase cursor-not-allowed whitespace-nowrap"
+                            >
+                              {isId ? 'Belum Tersedia' : 'Not Available'}
+                            </button>
+                            {vehicle.slug === 'honda-brio' && (
+                              <a
+                                href={buildVehicleInfoInquiryWhatsAppUrl(
+                                  SITE_CONFIG.whatsappNumber,
+                                  vehicle.name,
+                                  locale,
+                                )}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                data-info-inquiry-vehicle={vehicle.slug}
+                                className="w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-1.5 border border-[#303840]/40 hover:border-[#15191D] text-[#15191D] text-[10px] font-semibold tracking-[0.08em] uppercase transition-colors whitespace-nowrap"
+                              >
+                                <MessageCircle className="w-3 h-3" />
+                                <span>
+                                  {isId
+                                    ? 'Tanyakan Informasi Armada'
+                                    : 'Ask Fleet Info'}
+                                </span>
+                              </a>
+                            )}
+                          </div>
                         ) : (
                           <a
                             href={inquiryWaUrl}

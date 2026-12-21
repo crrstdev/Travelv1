@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:xhtml="http://www.w3.org/1999/xhtml"
+>
+  <!-- Articles Index Pages -->
+  <url>
+    <loc>https://sahabatholiday.com/id/artikel/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://sahabatholiday.com/id/artikel/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/articles/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/artikel/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://sahabatholiday.com/en/articles/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://sahabatholiday.com/id/artikel/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/articles/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/artikel/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- 7 Local SEO Travel Articles (ID & EN = 14 URLs) -->
+  <url>
+    <loc>https://sahabatholiday.com/id/artikel/panduan-rental-mobil-malang/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://sahabatholiday.com/id/artikel/panduan-rental-mobil-malang/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/articles/panduan-rental-mobil-malang/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/artikel/panduan-rental-mobil-malang/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://sahabatholiday.com/en/articles/panduan-rental-mobil-malang/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://sahabatholiday.com/id/artikel/panduan-rental-mobil-malang/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/articles/panduan-rental-mobil-malang/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/artikel/panduan-rental-mobil-malang/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+
+  <url>
+    <loc>https://sahabatholiday.com/id/artikel/wisata-keluarga-malang/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://sahabatholiday.com/id/artikel/wisata-keluarga-malang/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/articles/wisata-keluarga-malang/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/artikel/wisata-keluarga-malang/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://sahabatholiday.com/en/articles/wisata-keluarga-malang/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://sahabatholiday.com/id/artikel/wisata-keluarga-malang/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/articles/wisata-keluarga-malang/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/artikel/wisata-keluarga-malang/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+
+  <url>
+    <loc>https://sahabatholiday.com/id/artikel/malang-ke-bromo/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://sahabatholiday.com/id/artikel/malang-ke-bromo/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/articles/malang-ke-bromo/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/artikel/malang-ke-bromo/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://sahabatholiday.com/en/articles/malang-ke-bromo/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://sahabatholiday.com/id/artikel/malang-ke-bromo/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/articles/malang-ke-bromo/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/artikel/malang-ke-bromo/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+
+  <url>
+    <loc>https://sahabatholiday.com/id/artikel/rental-hiace-rombongan-malang/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://sahabatholiday.com/id/artikel/rental-hiace-rombongan-malang/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/articles/rental-hiace-rombongan-malang/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/artikel/rental-hiace-rombongan-malang/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://sahabatholiday.com/en/articles/rental-hiace-rombongan-malang/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://sahabatholiday.com/id/artikel/rental-hiace-rombongan-malang/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/articles/rental-hiace-rombongan-malang/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/artikel/rental-hiace-rombongan-malang/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+
+  <url>
+    <loc>https://sahabatholiday.com/id/artikel/antar-jemput-bandara-juanda-malang/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://sahabatholiday.com/id/artikel/antar-jemput-bandara-juanda-malang/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/articles/antar-jemput-bandara-juanda-malang/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/artikel/antar-jemput-bandara-juanda-malang/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://sahabatholiday.com/en/articles/antar-jemput-bandara-juanda-malang/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://sahabatholiday.com/id/artikel/antar-jemput-bandara-juanda-malang/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/articles/antar-jemput-bandara-juanda-malang/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/artikel/antar-jemput-bandara-juanda-malang/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+
+  <url>
+    <loc>https://sahabatholiday.com/id/artikel/wisata-malang-dan-batu/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://sahabatholiday.com/id/artikel/wisata-malang-dan-batu/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/articles/wisata-malang-dan-batu/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/artikel/wisata-malang-dan-batu/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://sahabatholiday.com/en/articles/wisata-malang-dan-batu/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://sahabatholiday.com/id/artikel/wisata-malang-dan-batu/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/articles/wisata-malang-dan-batu/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/artikel/wisata-malang-dan-batu/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+
+  <url>
+    <loc>https://sahabatholiday.com/id/artikel/perbedaan-avanza-innova-reborn-zenix/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://sahabatholiday.com/id/artikel/perbedaan-avanza-innova-reborn-zenix/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/articles/perbedaan-avanza-innova-reborn-zenix/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/artikel/perbedaan-avanza-innova-reborn-zenix/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://sahabatholiday.com/en/articles/perbedaan-avanza-innova-reborn-zenix/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <xhtml:link rel="alternate" hreflang="id-ID" href="https://sahabatholiday.com/id/artikel/perbedaan-avanza-innova-reborn-zenix/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sahabatholiday.com/en/articles/perbedaan-avanza-innova-reborn-zenix/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sahabatholiday.com/id/artikel/perbedaan-avanza-innova-reborn-zenix/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+</urlset>

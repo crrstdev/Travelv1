@@ -1,7 +1,8 @@
+import { ARTICLES } from '../data/articlesData';
 import { FLEET_VEHICLES, SITE_CONFIG } from '../data/fleetData';
 import { PARTNERS } from '../data/partnersData';
 import { TRANSLATIONS } from '../i18n/translations';
-import type { AppRoute, FleetVehicle, PartnerItem } from '../types/rental';
+import type { AppRoute, ArticleItem, FleetVehicle, PartnerItem } from '../types/rental';
 import { buildAppRoute, isVehicleComingSoon } from './bookingLogic';
 
 export interface RouteSeoData {
@@ -60,7 +61,7 @@ export function buildVehicleJsonLd(
     url: canonicalUrl,
     brand: {
       '@type': 'Brand',
-      name: 'Toyota',
+      name: vehicle.brand || 'Toyota',
     },
   };
 
@@ -107,6 +108,7 @@ export function buildRouteSeoData(
   route: AppRoute,
   vehicle: FleetVehicle | null,
   partner: PartnerItem | null = null,
+  article: ArticleItem | null = null,
 ): RouteSeoData {
   const { lang, view } = route;
   const dict = TRANSLATIONS[lang];
@@ -155,6 +157,25 @@ export function buildRouteSeoData(
     description = partner.seo.description[lang];
     keywords = partner.seo.keywords[lang];
     ogImage = `${SITE_CONFIG.canonicalOrigin}${partner.logoUrl}`;
+  } else if (view === 'articles') {
+    title =
+      lang === 'id'
+        ? 'Artikel & Panduan Perjalanan Malang | Sahabat Holiday'
+        : 'Malang Travel Articles & Guides | Sahabat Holiday';
+    description =
+      lang === 'id'
+        ? 'Kumpulan panduan rental mobil Malang dengan driver, wisata keluarga, rute Bromo, sewa Hiace rombongan, dan transfer Bandara Juanda ke Malang.'
+        : 'Curated guides on Malang chauffeur-driven car rental, family itineraries, Bromo routes, Hiace group charters, and Juanda Airport transfers.';
+    keywords =
+      lang === 'id'
+        ? 'Artikel Rental Mobil Malang, Panduan Wisata Malang Batu, Rute Malang Bromo, Transfer Bandara Juanda'
+        : 'Malang Car Rental Articles, Malang Batu Travel Guide, Juanda Transfer Tips';
+    ogImage = `${SITE_CONFIG.canonicalOrigin}/src/assets/vehicles/hero-bromo-road.webp`;
+  } else if (view === 'article' && article) {
+    title = article.seo.title[lang];
+    description = article.seo.description[lang];
+    keywords = article.seo.keywords[lang];
+    ogImage = `${SITE_CONFIG.canonicalOrigin}${article.heroImage}`;
   } else if (view === 'terms') {
     title =
       lang === 'id'
@@ -188,9 +209,9 @@ export function buildRouteSeoData(
     ogImage = `${SITE_CONFIG.canonicalOrigin}${vehicle.sideImage}`;
   }
 
-  const canonicalPath = buildAppRoute(lang, view, vehicle?.slug, partner?.slug);
-  const idPath = buildAppRoute('id', view, vehicle?.slug, partner?.slug);
-  const enPath = buildAppRoute('en', view, vehicle?.slug, partner?.slug);
+  const canonicalPath = buildAppRoute(lang, view, vehicle?.slug, partner?.slug, article?.slug);
+  const idPath = buildAppRoute('id', view, vehicle?.slug, partner?.slug, article?.slug);
+  const enPath = buildAppRoute('en', view, vehicle?.slug, partner?.slug, article?.slug);
 
   const canonicalUrl = `${SITE_CONFIG.canonicalOrigin}${canonicalPath}`;
   const idUrl = `${SITE_CONFIG.canonicalOrigin}${idPath}`;
@@ -247,6 +268,13 @@ export function buildRouteSeoData(
       name: 'Our Partners',
       item: `${SITE_CONFIG.canonicalOrigin}${buildAppRoute(lang, 'partners')}`,
     });
+  } else if (view === 'articles' || view === 'article') {
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: 2,
+      name: lang === 'id' ? 'Artikel' : 'Articles',
+      item: `${SITE_CONFIG.canonicalOrigin}${buildAppRoute(lang, 'articles')}`,
+    });
   } else if (view === 'terms') {
     breadcrumbItems.push({
       '@type': 'ListItem',
@@ -277,9 +305,41 @@ export function buildRouteSeoData(
       name: partner.name,
       item: canonicalUrl,
     });
+  } else if (view === 'article' && article) {
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: 3,
+      name: article.title[lang],
+      item: canonicalUrl,
+    });
   }
 
+  const primaryImageId = `${canonicalUrl}#primaryimage`;
   const graph: Array<Record<string, unknown>> = [
+    {
+      '@type': 'ImageObject',
+      '@id': primaryImageId,
+      url: ogImage,
+      contentUrl: ogImage,
+      caption: title,
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: title,
+      description,
+      inLanguage: lang === 'id' ? 'id-ID' : 'en',
+      isPartOf: {
+        '@id': `${SITE_CONFIG.canonicalOrigin}/#website`,
+      },
+      about: {
+        '@id': `${SITE_CONFIG.canonicalOrigin}/#business`,
+      },
+      primaryImageOfPage: {
+        '@id': primaryImageId,
+      },
+    },
     {
       '@type': 'BreadcrumbList',
       itemListElement: breadcrumbItems,
@@ -312,6 +372,41 @@ export function buildRouteSeoData(
     });
   }
 
+  if (view === 'articles') {
+    graph.push({
+      '@type': 'ItemList',
+      name: lang === 'id' ? 'Artikel & Panduan Perjalanan Malang' : 'Malang Travel Articles & Guides',
+      itemListElement: ARTICLES.map((a, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: a.title[lang],
+        url: `${SITE_CONFIG.canonicalOrigin}${buildAppRoute(lang, 'article', null, null, a.slug)}`,
+      })),
+    });
+  }
+
+  if (view === 'article' && article) {
+    graph.push({
+      '@type': 'BlogPosting',
+      '@id': `${canonicalUrl}#article`,
+      headline: article.title[lang],
+      description: article.excerpt[lang],
+      image: [ogImage],
+      datePublished: article.datePublished,
+      dateModified: article.dateModified,
+      inLanguage: lang === 'id' ? 'id-ID' : 'en',
+      mainEntityOfPage: {
+        '@id': `${canonicalUrl}#webpage`,
+      },
+      author: {
+        '@id': `${SITE_CONFIG.canonicalOrigin}/#organization`,
+      },
+      publisher: {
+        '@id': `${SITE_CONFIG.canonicalOrigin}/#organization`,
+      },
+    });
+  }
+
   if (view === 'vehicle' && vehicle) {
     graph.push(buildVehicleJsonLd(vehicle, lang, canonicalUrl));
   }
@@ -336,8 +431,9 @@ export function applySeoMetadata(
   route: AppRoute,
   vehicle: FleetVehicle | null,
   partner: PartnerItem | null = null,
+  article: ArticleItem | null = null,
 ): void {
-  const seo = buildRouteSeoData(route, vehicle, partner);
+  const seo = buildRouteSeoData(route, vehicle, partner, article);
   document.documentElement.lang = seo.lang;
 
   document.title = seo.title;
@@ -357,7 +453,7 @@ export function applySeoMetadata(
   upsertMeta('name', 'twitter:image', seo.ogImage);
 
   upsertLink('canonical', seo.canonicalUrl);
-  upsertLink('alternate', seo.idUrl, 'id');
+  upsertLink('alternate', seo.idUrl, 'id-ID');
   upsertLink('alternate', seo.enUrl, 'en');
   upsertLink('alternate', seo.idUrl, 'x-default');
 

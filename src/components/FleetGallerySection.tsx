@@ -62,6 +62,7 @@ export const FleetGallerySection: React.FC<FleetGallerySectionProps> = ({
                 { key: 'mpv', label: dict.filterMpv },
                 { key: 'van', label: dict.filterVan },
                 { key: 'suv', label: dict.filterSuv },
+                { key: 'hatchback', label: locale === 'id' ? 'City Car' : 'Hatchback' },
               ] as const
             ).map((tab) => (
               <button
@@ -144,10 +145,14 @@ export const FleetGallerySection: React.FC<FleetGallerySectionProps> = ({
                     <span>{vehicle.categoryLabel[locale]}</span>
                     {!isComingSoon ? (
                       <>
-                        <span aria-hidden="true">·</span>
-                        <span className="tabular-nums">
-                          {vehicle.specs.passengers} {dict.passengersUnit}
-                        </span>
+                        {vehicle.specsVerified && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="tabular-nums">
+                              {vehicle.specs.passengers} {dict.passengersUnit}
+                            </span>
+                          </>
+                        )}
                         <span aria-hidden="true">·</span>
                         <span>{dict.driverIncluded}</span>
                       </>

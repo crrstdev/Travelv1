@@ -29,6 +29,7 @@ const ESTIMATOR_ORDER: VehicleSlug[] = [
   'innova-zenix',
   'hiace-commuter',
   'hiace-premio',
+  'hiace-premio-luxury',
 ];
 
 export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
@@ -250,8 +251,8 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
               <Info className="w-4 h-4 text-[#15191D] shrink-0 mt-0.5" />
               <p>
                 {isId
-                  ? `Biaya jasa driver dihitung terpisah sebesar ${formatCompactRupiah(DRIVER_FEE_PER_DAY, locale)}/hari. Seluruh armada wajib dengan driver (tanpa lepas kunci). Toyota Alphard dan Toyota Fortuner belum dapat disimulasikan karena berstatus Coming Soon.`
-                  : `Driver service is calculated separately at ${formatCompactRupiah(DRIVER_FEE_PER_DAY, locale)}/day. All vehicles require a driver (no self-drive). Toyota Alphard and Fortuner are excluded while Coming Soon.`}
+                  ? `Biaya jasa driver dihitung terpisah sebesar ${formatCompactRupiah(DRIVER_FEE_PER_DAY, locale)}/hari. Seluruh armada wajib dengan driver (tanpa lepas kunci). Toyota Alphard, Toyota Fortuner, dan Honda Brio belum dapat disimulasikan karena berstatus Coming Soon.`
+                  : `Driver service is calculated separately at ${formatCompactRupiah(DRIVER_FEE_PER_DAY, locale)}/day. All vehicles require a driver (no self-drive). Toyota Alphard, Fortuner, and Honda Brio are excluded while Coming Soon.`}
               </p>
             </div>
           </div>

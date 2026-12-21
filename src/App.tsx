@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AboutPage } from './components/AboutPage';
+import { ArticleDetailPage, ArticlesDirectoryPage } from './components/ArticlesPages';
 import { BackToTopButton } from './components/BackToTopButton';
 import { BookingSection } from './components/BookingSection';
 import { ContactPage } from './components/ContactPage';
@@ -13,11 +14,13 @@ import { PartnersDirectoryPage } from './components/PartnersDirectoryPage';
 import { PricelistPage } from './components/PricelistPage';
 import { SiteFooter } from './components/SiteFooter';
 import { VehicleDetailPage } from './components/VehicleDetailPage';
+import { ARTICLES } from './data/articlesData';
 import { FLEET_VEHICLES } from './data/fleetData';
 import { PARTNERS } from './data/partnersData';
 import { TRANSLATIONS } from './i18n/translations';
 import type {
   AppRoute,
+  ArticleItem,
   FleetVehicle,
   Locale,
   PageView,
@@ -62,15 +65,20 @@ export default function App() {
       ? PARTNERS.find((p) => p.slug === route.partnerSlug) || null
       : null;
 
+  const activeArticle: ArticleItem | null =
+    route.view === 'article' && route.articleSlug
+      ? ARTICLES.find((a) => a.slug === route.articleSlug) || null
+      : null;
+
   // Keep SEO metadata, canonical, hreflang, and JSON-LD synced with current route & locale
   useEffect(() => {
-    applySeoMetadata(route, activeVehicle, activePartner);
+    applySeoMetadata(route, activeVehicle, activePartner, activeArticle);
     try {
       window.localStorage.setItem(LANG_STORAGE_KEY, route.lang);
     } catch {
       // Ignore storage errors
     }
-  }, [route, activeVehicle, activePartner]);
+  }, [route, activeVehicle, activePartner, activeArticle]);
 
   // Normalize initial bare '/' path to '/id/' or '/en/' cleanly for SEO URLs
   useEffect(() => {
@@ -101,6 +109,7 @@ export default function App() {
       nextRoute.view,
       nextRoute.vehicleSlug,
       nextRoute.partnerSlug,
+      nextRoute.articleSlug,
     );
     if (window.location.pathname !== path) {
       window.history.pushState({}, '', path);
@@ -113,7 +122,7 @@ export default function App() {
     if (view === 'booking') {
       setBookingServicePreset(presetService);
     }
-    navigate({ lang: route.lang, view, vehicleSlug: null, partnerSlug: null });
+    navigate({ lang: route.lang, view, vehicleSlug: null, partnerSlug: null, articleSlug: null });
   };
 
   const handleOpenPartner = (partner: PartnerItem) => {
@@ -122,6 +131,17 @@ export default function App() {
       view: 'partner',
       vehicleSlug: null,
       partnerSlug: partner.slug,
+      articleSlug: null,
+    });
+  };
+
+  const handleOpenArticle = (article: ArticleItem) => {
+    navigate({
+      lang: route.lang,
+      view: 'article',
+      vehicleSlug: null,
+      partnerSlug: null,
+      articleSlug: article.slug,
     });
   };
 
@@ -137,12 +157,14 @@ export default function App() {
       view: route.view,
       vehicleSlug: route.vehicleSlug,
       partnerSlug: route.partnerSlug,
+      articleSlug: route.articleSlug,
     };
     const path = buildAppRoute(
       nextRoute.lang,
       nextRoute.view,
       nextRoute.vehicleSlug,
       nextRoute.partnerSlug,
+      nextRoute.articleSlug,
     );
     window.history.pushState({}, '', path);
     setRoute(nextRoute);
@@ -153,7 +175,13 @@ export default function App() {
     if (!isVehicleComingSoon(vehicle)) {
       setBookingSlug(vehicle.slug);
     }
-    navigate({ lang: route.lang, view: 'vehicle', vehicleSlug: vehicle.slug, partnerSlug: null });
+    navigate({
+      lang: route.lang,
+      view: 'vehicle',
+      vehicleSlug: vehicle.slug,
+      partnerSlug: null,
+      articleSlug: null,
+    });
   };
 
   const handleBookVehicle = (vehicle: FleetVehicle) => {
@@ -163,7 +191,13 @@ export default function App() {
     }
     setBookingSlug(vehicle.slug);
     setBookingServicePreset('daily_rental');
-    navigate({ lang: route.lang, view: 'booking', vehicleSlug: null, partnerSlug: null });
+    navigate({
+      lang: route.lang,
+      view: 'booking',
+      vehicleSlug: null,
+      partnerSlug: null,
+      articleSlug: null,
+    });
   };
 
   const dict = TRANSLATIONS[route.lang];
@@ -278,6 +312,24 @@ export default function App() {
             partner={activePartner}
             onNavigateView={handleNavigateView}
             onOpenPartner={handleOpenPartner}
+          />
+        )}
+
+        {route.view === 'articles' && (
+          <ArticlesDirectoryPage
+            locale={route.lang}
+            onNavigateView={handleNavigateView}
+            onOpenArticle={handleOpenArticle}
+          />
+        )}
+
+        {route.view === 'article' && activeArticle && (
+          <ArticleDetailPage
+            locale={route.lang}
+            article={activeArticle}
+            onNavigateView={handleNavigateView}
+            onOpenArticle={handleOpenArticle}
+            onOpenVehicleDetail={handleOpenVehicleDetail}
           />
         )}
 

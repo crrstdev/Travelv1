@@ -514,7 +514,9 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                             selected ? 'text-[#C9D0D5]' : 'text-[#303840]/80'
                           }`}
                         >
-                          {v.specs.passengers} {passengersUnit} · {v.specs.transmission[locale]}
+                          {v.specsVerified
+                            ? `${v.specs.passengers} ${passengersUnit} · ${v.specs.transmission[locale]}`
+                            : `${v.categoryLabel[locale]} · ${locale === 'id' ? 'Wajib dengan driver' : 'Driver required'}`}
                         </p>
                         <p
                           className={`text-[12px] font-semibold mt-1.5 font-mono-num ${

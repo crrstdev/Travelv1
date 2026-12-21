@@ -33,6 +33,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
     { view: 'fleet', label: locale === 'id' ? 'Armada' : 'Fleet' },
     { view: 'pricelist', label: 'Pricelist' },
     { view: 'booking', label: 'Booking' },
+    { view: 'articles', label: locale === 'id' ? 'Artikel' : 'Articles' },
     { view: 'about', label: locale === 'id' ? 'Tentang Kami' : 'About Us' },
     { view: 'contact', label: locale === 'id' ? 'Kontak' : 'Contact' },
     { view: 'terms', label: locale === 'id' ? 'Syarat & Ketentuan' : 'Terms & Conditions' },
@@ -159,7 +160,9 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
                       ? 'fleet'
                       : activeView === 'partner'
                         ? 'partners'
-                        : activeView,
+                        : activeView === 'article'
+                          ? 'articles'
+                          : activeView,
                   )}
                   onClick={(e) => {
                     e.preventDefault();
@@ -180,7 +183,9 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
                       ? 'fleet'
                       : activeView === 'partner'
                         ? 'partners'
-                        : activeView,
+                        : activeView === 'article'
+                          ? 'articles'
+                          : activeView,
                   )}
                   onClick={(e) => {
                     e.preventDefault();

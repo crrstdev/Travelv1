@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { ARTICLES } from '../data/articlesData';
 import { FLEET_VEHICLES } from '../data/fleetData';
 import {
   buildAllInWhatsAppUrl,
   buildAppRoute,
   buildDriverServiceWhatsAppUrl,
   buildPricelistInquiryWhatsAppUrl,
+  buildVehicleInfoInquiryWhatsAppUrl,
   buildWhatsAppDirectBookingMessage,
   buildWhatsAppDirectBookingUrl,
   calculateBookingCostSummary,
@@ -20,9 +22,9 @@ import {
   parseAppRoute,
   resolveEffectiveAreas,
 } from './bookingLogic';
-import { buildVehicleJsonLd } from './seo';
+import { buildRouteSeoData, buildVehicleJsonLd } from './seo';
 
-test('parseAppRoute, buildAppRoute, and isKnownPublicPath resolve all 36 ID and EN multi-page SEO URLs accurately', () => {
+test('parseAppRoute, buildAppRoute, and isKnownPublicPath resolve all 56 ID and EN multi-page SEO URLs accurately', () => {
   assert.deepEqual(parseAppRoute('/id/'), { lang: 'id', view: 'home', vehicleSlug: null });
   assert.deepEqual(parseAppRoute('/en/'), { lang: 'en', view: 'home', vehicleSlug: null });
   assert.deepEqual(parseAppRoute('/id/armada/'), { lang: 'id', view: 'fleet', vehicleSlug: null });
@@ -53,6 +55,18 @@ test('parseAppRoute, buildAppRoute, and isKnownPublicPath resolve all 36 ID and 
     vehicleSlug: null,
     partnerSlug: 'acaravia',
   });
+  assert.deepEqual(parseAppRoute('/id/artikel/'), {
+    lang: 'id',
+    view: 'articles',
+    vehicleSlug: null,
+    articleSlug: null,
+  });
+  assert.deepEqual(parseAppRoute('/en/articles/malang-ke-bromo/'), {
+    lang: 'en',
+    view: 'article',
+    vehicleSlug: null,
+    articleSlug: 'malang-ke-bromo',
+  });
 
   assert.deepEqual(parseAppRoute('/id/armada/alphard/'), {
     lang: 'id',
@@ -63,6 +77,16 @@ test('parseAppRoute, buildAppRoute, and isKnownPublicPath resolve all 36 ID and 
     lang: 'en',
     view: 'vehicle',
     vehicleSlug: 'fortuner',
+  });
+  assert.deepEqual(parseAppRoute('/id/armada/hiace-premio-luxury/'), {
+    lang: 'id',
+    view: 'vehicle',
+    vehicleSlug: 'hiace-premio-luxury',
+  });
+  assert.deepEqual(parseAppRoute('/en/fleet/honda-brio/'), {
+    lang: 'en',
+    view: 'vehicle',
+    vehicleSlug: 'honda-brio',
   });
 
   // Legacy bare-path checks
@@ -86,11 +110,23 @@ test('parseAppRoute, buildAppRoute, and isKnownPublicPath resolve all 36 ID and 
     buildAppRoute('id', 'partner', null, 'pickupme-laundry'),
     '/id/partners/pickupme-laundry/',
   );
+  assert.equal(buildAppRoute('id', 'articles'), '/id/artikel/');
+  assert.equal(buildAppRoute('en', 'articles'), '/en/articles/');
+  assert.equal(
+    buildAppRoute('id', 'article', null, null, 'panduan-rental-mobil-malang'),
+    '/id/artikel/panduan-rental-mobil-malang/',
+  );
+  assert.equal(
+    buildAppRoute('en', 'article', null, null, 'malang-ke-bromo'),
+    '/en/articles/malang-ke-bromo/',
+  );
   assert.equal(buildAppRoute('id', 'vehicle', 'hiace-commuter'), '/id/armada/hiace-commuter/');
+  assert.equal(buildAppRoute('id', 'vehicle', 'hiace-premio-luxury'), '/id/armada/hiace-premio-luxury/');
   assert.equal(buildAppRoute('en', 'vehicle', 'alphard'), '/en/fleet/alphard/');
   assert.equal(buildAppRoute('id', 'vehicle', 'fortuner'), '/id/armada/fortuner/');
+  assert.equal(buildAppRoute('id', 'vehicle', 'honda-brio'), '/id/armada/honda-brio/');
 
-  const all36Paths = [
+  const all56Paths = [
     '/id/',
     '/en/',
     '/id/armada/',
@@ -113,37 +149,52 @@ test('parseAppRoute, buildAppRoute, and isKnownPublicPath resolve all 36 ID and 
     '/en/terms-and-conditions/',
     '/id/mou-pemesanan/',
     '/en/booking-mou/',
+    '/id/artikel/',
+    '/en/articles/',
+    ...ARTICLES.flatMap((a) => [
+      `/id/artikel/${a.slug}/`,
+      `/en/articles/${a.slug}/`,
+    ]),
     ...FLEET_VEHICLES.flatMap((v) => [
       `/id/armada/${v.slug}/`,
       `/en/fleet/${v.slug}/`,
     ]),
   ];
-  assert.equal(all36Paths.length, 36);
-  for (const p of all36Paths) {
+  assert.equal(all56Paths.length, 56);
+  assert.equal(ARTICLES.length, 7);
+  for (const p of all56Paths) {
     assert.equal(isKnownPublicPath(p), true, `Expected known path: ${p}`);
   }
 
   assert.equal(isKnownPublicPath('/id/armada/nonexistent/'), false);
   assert.equal(isKnownPublicPath('/id/partners/nonexistent/'), false);
+  assert.equal(isKnownPublicPath('/id/artikel/nonexistent/'), false);
   assert.equal(isKnownPublicPath('/id/about-us/'), false);
   assert.equal(isKnownPublicPath('/en/tentang-kami/'), false);
   assert.equal(isKnownPublicPath('/unknown-page/'), false);
 });
 
-test('Coming Soon vehicles (Alphard & Fortuner) are excluded from booking and show no prices or InStock schema', () => {
+test('Fleet has 9 vehicles (6 available including Hiace Premio Luxury, 3 Coming Soon including Honda Brio) with truthful schema', () => {
   const alphard = FLEET_VEHICLES.find((v) => v.slug === 'alphard')!;
   const fortuner = FLEET_VEHICLES.find((v) => v.slug === 'fortuner')!;
+  const brio = FLEET_VEHICLES.find((v) => v.slug === 'honda-brio')!;
+  const premioLuxury = FLEET_VEHICLES.find((v) => v.slug === 'hiace-premio-luxury')!;
   const bookable = getBookableVehicles(FLEET_VEHICLES);
 
-  assert.equal(FLEET_VEHICLES.length, 7);
-  assert.equal(bookable.length, 5);
+  assert.equal(FLEET_VEHICLES.length, 9);
+  assert.equal(bookable.length, 6);
+  assert.ok(bookable.some((v) => v.slug === 'hiace-premio-luxury'));
   assert.equal(isVehicleComingSoon(alphard), true);
   assert.equal(isVehicleComingSoon(fortuner), true);
+  assert.equal(isVehicleComingSoon(brio), true);
+  assert.equal(isVehicleComingSoon(premioLuxury), false);
   assert.ok(!bookable.some((v) => v.slug === 'alphard'));
   assert.ok(!bookable.some((v) => v.slug === 'fortuner'));
+  assert.ok(!bookable.some((v) => v.slug === 'honda-brio'));
 
   assert.equal(formatVehicleRateLabel(alphard.pricing, 'id', alphard.status), 'Segera Hadir');
   assert.equal(formatVehicleRateLabel(fortuner.pricing, 'en', fortuner.status), 'Coming Soon');
+  assert.equal(formatVehicleRateLabel(brio.pricing, 'id', brio.status), 'Segera Hadir');
 
   const alphardJsonLd = buildVehicleJsonLd(
     alphard,
@@ -161,6 +212,42 @@ test('Coming Soon vehicles (Alphard & Fortuner) are excluded from booking and sh
   assert.equal('offers' in fortunerJsonLd, false);
   assert.equal('modelDate' in fortunerJsonLd, false);
 
+  const brioJsonLd = buildVehicleJsonLd(
+    brio,
+    'id',
+    'https://sahabatholiday.com/id/armada/honda-brio/',
+  ) as { brand?: { name?: string } };
+  assert.equal(brioJsonLd.brand?.name, 'Honda');
+  assert.equal('offers' in brioJsonLd, false);
+  assert.equal('seatingCapacity' in brioJsonLd, false);
+
+  const premioLuxuryJsonLd = buildVehicleJsonLd(
+    premioLuxury,
+    'id',
+    'https://sahabatholiday.com/id/armada/hiace-premio-luxury/',
+  ) as { brand?: { name?: string }; offers?: unknown };
+  assert.equal(premioLuxuryJsonLd.brand?.name, 'Toyota');
+  assert.equal('seatingCapacity' in premioLuxuryJsonLd, false);
+  assert.equal('modelDate' in premioLuxuryJsonLd, false);
+  assert.ok(premioLuxuryJsonLd.offers);
+
+  const brioInfoUrl = buildVehicleInfoInquiryWhatsAppUrl('6282343717712', brio.name, 'id');
+  assert.ok(brioInfoUrl.startsWith('https://wa.me/6282343717712?text='));
+  const brioInfoMsg = decodeURIComponent(brioInfoUrl.split('text=')[1]);
+  assert.ok(brioInfoMsg.includes('Honda Brio'));
+  assert.ok(brioInfoMsg.includes('bukan pemesanan'));
+
+  const articleSeo = buildRouteSeoData(
+    { lang: 'id', view: 'article', vehicleSlug: null, articleSlug: ARTICLES[0].slug },
+    null,
+    null,
+    ARTICLES[0],
+  );
+  assert.equal(articleSeo.canonicalUrl, 'https://sahabatholiday.com/id/artikel/panduan-rental-mobil-malang/');
+  const graph = articleSeo.jsonLd['@graph'] as Array<{ '@type'?: string }>;
+  assert.ok(graph.some((node) => node['@type'] === 'BlogPosting'));
+  assert.ok(graph.some((node) => node['@type'] === 'WebPage'));
+
   const reborn = FLEET_VEHICLES.find((v) => v.slug === 'innova-reborn')!;
   const rebornJsonLd = buildVehicleJsonLd(
     reborn,
@@ -168,6 +255,16 @@ test('Coming Soon vehicles (Alphard & Fortuner) are excluded from booking and sh
     'https://sahabatholiday.com/id/armada/innova-reborn/',
   ) as { offers?: { priceSpecification?: { minPrice?: number } } };
   assert.equal(rebornJsonLd.offers?.priceSpecification?.minPrice, 1100000);
+
+  // Unpriced Hiace Premio Luxury must not fabricate rental totals in estimator
+  const luxuryEstimate = calculatePricelistEstimate({
+    dailyRate: premioLuxury.pricing.dailyRate,
+    priceMode: premioLuxury.pricing.priceMode,
+    rentalDays: 2,
+    driverDays: 2,
+  });
+  assert.equal(luxuryEstimate.isCallMe, true);
+  assert.equal(luxuryEstimate.subtotalBeforeTollParking, 0);
 });
 
 test('calculateLocationFees enforces Malang Kota Rp 0, Batu Rp 250k one-way, Rp 500k round, and confirmation notice for outside/airport', () => {

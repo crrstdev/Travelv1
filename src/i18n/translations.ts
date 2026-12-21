@@ -272,16 +272,16 @@ export interface TranslationDictionary {
 export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
   id: {
     meta: {
-      homeTitle: 'Sahabat Holiday – Rental Mobil Malang Dengan Sopir Profesional',
+      homeTitle: 'Rental Mobil Malang dengan Driver | Sahabat Holiday',
       homeDescription:
-        'Sewa mobil Malang Kota dan Kota Batu dengan sopir profesional. Layanan rental harian, perjalanan wisata, dan antar jemput bandara tanpa lepas kunci.',
+        'Sahabat Holiday menyediakan rental mobil Malang dengan driver untuk perjalanan harian, wisata, perjalanan bisnis, dan antar jemput bandara. Booking mudah melalui WhatsApp.',
       homeKeywords:
-        'Rental Mobil Malang, Sewa Mobil Malang, Rental Mobil Dengan Sopir Malang, Rental Hiace Premio Malang, Rental Innova Zenix Malang, Rental Mobil Kota Batu',
-      fleetTitle: 'Armada Kami – Sahabat Holiday Rental Mobil Malang',
+        'Rental Mobil Malang, Sewa Mobil Malang, Rental Mobil Malang dengan Driver, Sewa Mobil Malang Harian, Rental Mobil Bandara Malang, Rental Mobil Bandara Juanda ke Malang, Rental Mobil Wisata Malang, Rental Hiace Malang, Sewa Hiace Premio Malang, Rental Innova Zenix Malang, Rental Avanza Malang, Rental Mobil Malang Kota, Transportasi Wisata Malang, Rental Mobil Kota Batu',
+      fleetTitle: 'Armada Kami – 9 Pilihan Mobil Rental Malang | Sahabat Holiday',
       fleetDescription:
-        'Katalog armada Sahabat Holiday di Malang Kota dan Kota Batu: Hiace Premio, Innova Zenix, Innova Reborn, Avanza, Hiace Commuter, serta Alphard & Fortuner segera hadir.',
+        'Katalog armada Sahabat Holiday di Malang Kota dan Kota Batu: Avanza, Innova Reborn, Innova Zenix, Hiace Commuter, Hiace Premio, Hiace Premio Luxury, serta Alphard, Fortuner & Honda Brio segera hadir.',
       fleetKeywords:
-        'Rental Mobil Malang, Rental Hiace Premio Malang, Rental Innova Zenix Malang, Rental Innova Reborn Malang, Rental Avanza Malang, Rental Hiace Commuter Malang, Rental Alphard Malang, Rental Fortuner Malang',
+        'Rental Mobil Malang, Rental Hiace Premio Luxury Malang, Rental Hiace Premio Malang, Rental Innova Zenix Malang, Rental Innova Reborn Malang, Rental Avanza Malang, Rental Hiace Commuter Malang, Rental Alphard Malang, Rental Fortuner Malang, Honda Brio Malang',
       pricelistTitle: 'Pricelist Rental Mobil Malang – Sahabat Holiday',
       pricelistDescription:
         'Daftar harga rental mobil Malang dengan driver Sahabat Holiday: Avanza mulai Rp700.000, Innova Reborn Rp1.100.000, Innova Zenix Rp1.200.000, biaya driver Rp250.000/hari, jasa booking mulai Rp25.000, serta simulasi estimasi biaya.',
@@ -346,7 +346,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       kicker: 'Katalog Armada',
       title: 'Pilihan Armada Dengan Sopir Profesional',
       subtitle:
-        'Lima unit aktif siap dipesan melalui WhatsApp dengan sopir berpengalaman di Malang Kota dan Kota Batu. Toyota Alphard dan Toyota Fortuner sedang dipersiapkan.',
+        'Enam unit aktif siap dipesan melalui WhatsApp dengan driver berpengalaman di Malang Kota dan Kota Batu. Toyota Alphard, Toyota Fortuner, dan Honda Brio berstatus Coming Soon.',
       filterAll: 'Semua Armada',
       filterMpv: 'MPV',
       filterVan: 'Minibus',
@@ -484,7 +484,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       driverNotice:
         'Semua kendaraan wajib menggunakan sopir profesional. Tidak tersedia layanan lepas kunci.',
       comingSoonNote:
-        'Toyota Alphard dan Toyota Fortuner masih berstatus Coming Soon dan belum dapat dipesan.',
+        'Toyota Alphard, Toyota Fortuner, dan Honda Brio berstatus Coming Soon dan belum dapat dipesan.',
       section1Service: '01. Jenis Perjalanan',
       section2Vehicle: '02. Pilih Kendaraan',
       section3Schedule: '03. Jadwal & Lokasi',
@@ -618,16 +618,16 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
   },
   en: {
     meta: {
-      homeTitle: 'Sahabat Holiday – Malang Chauffeur Service & Car Rental',
+      homeTitle: 'Malang Car Rental with Driver | Sahabat Holiday',
       homeDescription:
-        'Private car rental in Malang Kota and Batu with professional drivers. Daily rental, private tours, and airport transfers—strictly chauffeur-driven.',
+        'Sahabat Holiday provides chauffeur-driven car rental in Malang for daily trips, tours, business travel, and airport transfers. Easy WhatsApp booking.',
       homeKeywords:
-        'Malang Car Rental, Car Rental With Driver Malang, Hiace Premio Malang, Innova Zenix Malang, Batu Car Rental, Juanda Malang Airport Transfer',
-      fleetTitle: 'Our Fleet – Sahabat Holiday Malang Car Rental',
+        'Malang Car Rental, Car Rental With Driver Malang, Hiace Premio Malang, Hiace Premio Luxury Malang, Innova Zenix Malang, Batu Car Rental, Juanda Malang Airport Transfer',
+      fleetTitle: 'Our Fleet – 9 Rental Vehicles in Malang | Sahabat Holiday',
       fleetDescription:
-        'Browse our chauffeur-driven fleet in Malang and Batu: Hiace Premio, Innova Zenix, Innova Reborn, Avanza, Hiace Commuter, plus upcoming Alphard & Fortuner.',
+        'Browse our chauffeur-driven fleet in Malang and Batu: Avanza, Innova Reborn, Innova Zenix, Hiace Commuter, Hiace Premio, Hiace Premio Luxury, plus upcoming Alphard, Fortuner & Honda Brio.',
       fleetKeywords:
-        'Toyota Hiace Premio Malang, Toyota Innova Zenix Malang, Toyota Innova Reborn Malang, Toyota Avanza Malang, Toyota Hiace Commuter Malang, Toyota Alphard Malang, Toyota Fortuner Malang',
+        'Toyota Hiace Premio Luxury Malang, Toyota Hiace Premio Malang, Toyota Innova Zenix Malang, Toyota Innova Reborn Malang, Toyota Avanza Malang, Toyota Hiace Commuter Malang, Toyota Alphard Malang, Toyota Fortuner Malang, Honda Brio Malang',
       pricelistTitle: 'Malang Car Rental Pricelist – Sahabat Holiday',
       pricelistDescription:
         'Sahabat Holiday Malang car rental pricelist with driver: Avanza from Rp700,000, Innova Reborn Rp1,100,000, Innova Zenix Rp1,200,000, driver fee Rp250,000/day, booking fee from Rp25,000, and cost estimator.',
@@ -692,7 +692,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       kicker: 'Vehicle Collection',
       title: 'Chauffeur-Driven Fleet Catalog',
       subtitle:
-        'Five active vehicles are open for WhatsApp booking with professional local drivers across Malang Kota and Batu. Toyota Alphard and Toyota Fortuner are currently being prepared.',
+        'Six active vehicles are open for WhatsApp booking with professional local drivers across Malang Kota and Batu. Toyota Alphard, Toyota Fortuner, and Honda Brio are Coming Soon.',
       filterAll: 'All Vehicles',
       filterMpv: 'MPV',
       filterVan: 'Van',
@@ -830,7 +830,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       driverNotice:
         'All vehicles include a professional driver. Self-drive rentals are not available.',
       comingSoonNote:
-        'Toyota Alphard and Toyota Fortuner are currently Coming Soon and not yet open for booking.',
+        'Toyota Alphard, Toyota Fortuner, and Honda Brio are currently Coming Soon and not yet open for booking.',
       section1Service: '01. Trip Type',
       section2Vehicle: '02. Select Vehicle',
       section3Schedule: '03. Schedule & Location',

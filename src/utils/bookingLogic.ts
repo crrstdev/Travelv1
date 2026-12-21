@@ -2,6 +2,7 @@ import type {
   AirportId,
   AirportTransferDirection,
   AppRoute,
+  ArticleSlug,
   FleetVehicle,
   Locale,
   PageView,
@@ -15,15 +16,27 @@ import type {
 
 export const VALID_SLUGS: VehicleSlug[] = [
   'hiace-premio',
+  'hiace-premio-luxury',
   'avanza',
   'innova-reborn',
   'innova-zenix',
   'hiace-commuter',
   'alphard',
   'fortuner',
+  'honda-brio',
 ];
 
 export const VALID_PARTNER_SLUGS: PartnerSlug[] = ['pickupme-laundry', 'acaravia'];
+
+export const VALID_ARTICLE_SLUGS: ArticleSlug[] = [
+  'panduan-rental-mobil-malang',
+  'wisata-keluarga-malang',
+  'malang-ke-bromo',
+  'rental-hiace-rombongan-malang',
+  'antar-jemput-bandara-juanda-malang',
+  'wisata-malang-dan-batu',
+  'perbedaan-avanza-innova-reborn-zenix',
+];
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -33,6 +46,10 @@ export function isValidVehicleSlug(slug: string): slug is VehicleSlug {
 
 export function isValidPartnerSlug(slug: string): slug is PartnerSlug {
   return VALID_PARTNER_SLUGS.includes(slug as PartnerSlug);
+}
+
+export function isValidArticleSlug(slug: string): slug is ArticleSlug {
+  return VALID_ARTICLE_SLUGS.includes(slug as ArticleSlug);
 }
 
 export function isVehicleComingSoon(
@@ -62,6 +79,7 @@ export function isKnownPublicPath(pathname: string): boolean {
         parts[1] === 'tentang-kami' ||
         parts[1] === 'contact' ||
         parts[1] === 'partners' ||
+        parts[1] === 'artikel' ||
         parts[1] === 'syarat-ketentuan' ||
         parts[1] === 'mou-pemesanan'
       );
@@ -74,6 +92,7 @@ export function isKnownPublicPath(pathname: string): boolean {
         parts[1] === 'about-us' ||
         parts[1] === 'contact' ||
         parts[1] === 'partners' ||
+        parts[1] === 'articles' ||
         parts[1] === 'terms-and-conditions' ||
         parts[1] === 'booking-mou'
       );
@@ -91,6 +110,12 @@ export function isKnownPublicPath(pathname: string): boolean {
       parts[1] === 'partners' &&
       isValidPartnerSlug(parts[2])
     ) {
+      return true;
+    }
+    if (parts[0] === 'id' && parts[1] === 'artikel' && isValidArticleSlug(parts[2])) {
+      return true;
+    }
+    if (parts[0] === 'en' && parts[1] === 'articles' && isValidArticleSlug(parts[2])) {
       return true;
     }
   }
@@ -130,6 +155,12 @@ export function parseAppRoute(pathname: string, fallbackLocale: Locale = 'id'): 
       }
       return { lang: 'id', view: 'partners', vehicleSlug: null, partnerSlug: null };
     }
+    if (second === 'artikel') {
+      if (parts[2] && isValidArticleSlug(parts[2])) {
+        return { lang: 'id', view: 'article', vehicleSlug: null, articleSlug: parts[2] };
+      }
+      return { lang: 'id', view: 'articles', vehicleSlug: null, articleSlug: null };
+    }
     if (second === 'syarat-ketentuan') {
       return { lang: 'id', view: 'terms', vehicleSlug: null };
     }
@@ -159,6 +190,12 @@ export function parseAppRoute(pathname: string, fallbackLocale: Locale = 'id'): 
       }
       return { lang: 'en', view: 'partners', vehicleSlug: null, partnerSlug: null };
     }
+    if (second === 'articles') {
+      if (parts[2] && isValidArticleSlug(parts[2])) {
+        return { lang: 'en', view: 'article', vehicleSlug: null, articleSlug: parts[2] };
+      }
+      return { lang: 'en', view: 'articles', vehicleSlug: null, articleSlug: null };
+    }
     if (second === 'terms-and-conditions') {
       return { lang: 'en', view: 'terms', vehicleSlug: null };
     }
@@ -186,6 +223,18 @@ export function parseAppRoute(pathname: string, fallbackLocale: Locale = 'id'): 
       return { lang: fallbackLocale, view: 'partner', vehicleSlug: null, partnerSlug: parts[1] };
     }
     return { lang: fallbackLocale, view: 'partners', vehicleSlug: null, partnerSlug: null };
+  }
+  if (first === 'artikel') {
+    if (parts[1] && isValidArticleSlug(parts[1])) {
+      return { lang: 'id', view: 'article', vehicleSlug: null, articleSlug: parts[1] };
+    }
+    return { lang: 'id', view: 'articles', vehicleSlug: null, articleSlug: null };
+  }
+  if (first === 'articles') {
+    if (parts[1] && isValidArticleSlug(parts[1])) {
+      return { lang: 'en', view: 'article', vehicleSlug: null, articleSlug: parts[1] };
+    }
+    return { lang: 'en', view: 'articles', vehicleSlug: null, articleSlug: null };
   }
   if (first === 'pricelist') {
     return { lang: fallbackLocale, view: 'pricelist', vehicleSlug: null };
@@ -223,8 +272,10 @@ export function buildAppRoute(
   view: PageView,
   vehicleSlug?: VehicleSlug | null,
   partnerSlug?: PartnerSlug | null,
+  articleSlug?: ArticleSlug | null,
 ): string {
   const fleetSegment = lang === 'id' ? 'armada' : 'fleet';
+  const articleSegment = lang === 'id' ? 'artikel' : 'articles';
   if (view === 'vehicle' && vehicleSlug) {
     return `/${lang}/${fleetSegment}/${vehicleSlug}/`;
   }
@@ -248,6 +299,12 @@ export function buildAppRoute(
   }
   if (view === 'partners') {
     return `/${lang}/partners/`;
+  }
+  if (view === 'article' && articleSlug) {
+    return `/${lang}/${articleSegment}/${articleSlug}/`;
+  }
+  if (view === 'articles') {
+    return `/${lang}/${articleSegment}/`;
   }
   if (view === 'terms') {
     return lang === 'id' ? '/id/syarat-ketentuan/' : '/en/terms-and-conditions/';
@@ -1079,4 +1136,18 @@ export function buildPricelistInquiryWhatsAppUrl(
   });
   return `https://wa.me/${target}?text=${encodeURIComponent(text)}`;
 }
+
+export function buildVehicleInfoInquiryWhatsAppUrl(
+  whatsappNumber: string,
+  vehicleName: string,
+  locale: Locale,
+): string {
+  const target = normalizeWhatsAppNumber(whatsappNumber);
+  const text =
+    locale === 'en'
+      ? `Hello Sahabat Holiday, I would like to ask for the latest fleet information regarding ${vehicleName} (Coming Soon). Please note this is an information inquiry, not a booking request.`
+      : `Halo Sahabat Holiday, saya ingin menanyakan informasi terbaru mengenai armada ${vehicleName} yang berstatus Coming Soon (pertanyaan informasi, bukan pemesanan).`;
+  return `https://wa.me/${target}?text=${encodeURIComponent(text)}`;
+}
+
 

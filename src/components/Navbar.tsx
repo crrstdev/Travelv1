@@ -35,6 +35,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const isActive = (view: PageView) => {
     if (view === 'fleet') return activeView === 'fleet' || activeView === 'vehicle';
+    if (view === 'articles') return activeView === 'articles' || activeView === 'article';
     return activeView === view;
   };
 
@@ -43,6 +44,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     { view: 'fleet', label: locale === 'id' ? 'Armada' : 'Fleet' },
     { view: 'pricelist', label: 'Pricelist' },
     { view: 'booking', label: dict.booking },
+    { view: 'articles', label: locale === 'id' ? 'Artikel' : 'Articles' },
     { view: 'about', label: locale === 'id' ? 'Tentang Kami' : 'About Us' },
     { view: 'contact', label: locale === 'id' ? 'Kontak' : 'Contact' },
   ];
@@ -55,7 +57,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
         solid
           ? 'bg-white/96 backdrop-blur-md border-b border-[#C9D0D5]/70 shadow-[0_1px_16px_rgba(21,25,29,0.06)]'
-          : 'bg-transparent border-b border-transparent'
+          : 'bg-white/90 backdrop-blur-md border-b border-[#C9D0D5]/60'
       }`}
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 lg:h-20 flex items-center justify-between gap-4 lg:gap-8">
@@ -74,7 +76,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </a>
 
         {/* Multi-page navigation links with active indicator */}
-        <nav aria-label={locale === 'id' ? 'Navigasi Utama' : 'Primary Navigation'} className="hidden lg:flex items-center gap-7">
+        <nav aria-label={locale === 'id' ? 'Navigasi Utama' : 'Primary Navigation'} className="hidden lg:flex items-center gap-4 xl:gap-6">
           {navItems.map((item) => {
             const active = isActive(item.view);
             const href = buildAppRoute(locale, item.view);

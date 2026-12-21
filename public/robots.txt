@@ -4,5 +4,7 @@ Allow: /id/
 Allow: /en/
 Allow: /id/armada/
 Allow: /en/fleet/
+Allow: /id/artikel/
+Allow: /en/articles/
 
 Sitemap: https://sahabatholiday.com/sitemap.xml

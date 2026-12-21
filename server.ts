@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { ARTICLES } from './src/data/articlesData.ts';
 import type { PartnerSlug, VehicleSlug } from './src/types/rental.ts';
 import {
   buildAppRoute,
@@ -19,6 +20,7 @@ interface ServerSeoMeta {
 
 interface ServerVehicleMeta {
   name: string;
+  brand?: string;
   sideImage: string;
   status: 'available' | 'coming_soon';
   categoryLabel: { id: string; en: string };
@@ -39,25 +41,34 @@ interface ServerVehicleMeta {
 const SERVER_PAGE_META: Record<
   'id' | 'en',
   Record<
-    'home' | 'fleet' | 'pricelist' | 'booking' | 'about' | 'contact' | 'partners' | 'terms' | 'mou',
+    | 'home'
+    | 'fleet'
+    | 'pricelist'
+    | 'booking'
+    | 'about'
+    | 'contact'
+    | 'partners'
+    | 'articles'
+    | 'terms'
+    | 'mou',
     ServerSeoMeta
   >
 > = {
   id: {
     home: {
-      title: 'Sahabat Holiday – Rental Mobil Malang Dengan Sopir Profesional',
+      title: 'Rental Mobil Malang dengan Driver | Sahabat Holiday',
       description:
-        'Sewa mobil Malang Kota dan Kota Batu dengan sopir profesional. Layanan rental harian, perjalanan wisata, dan antar jemput bandara tanpa lepas kunci.',
+        'Sahabat Holiday menyediakan rental mobil Malang dengan driver untuk perjalanan harian, wisata, perjalanan bisnis, dan antar jemput bandara. Booking mudah melalui WhatsApp.',
       keywords:
-        'Rental Mobil Malang, Sewa Mobil Malang, Rental Mobil Dengan Sopir Malang, Rental Hiace Premio Malang, Rental Innova Zenix Malang, Rental Mobil Kota Batu',
+        'Rental Mobil Malang, Sewa Mobil Malang, Rental Mobil Malang dengan Driver, Sewa Mobil Malang Harian, Rental Mobil Bandara Malang, Rental Mobil Bandara Juanda ke Malang, Rental Mobil Wisata Malang, Rental Hiace Malang, Sewa Hiace Premio Malang, Rental Innova Zenix Malang, Rental Avanza Malang, Rental Mobil Malang Kota, Transportasi Wisata Malang, Rental Mobil Kota Batu',
       ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
     },
     fleet: {
-      title: 'Armada Kami – Sahabat Holiday Rental Mobil Malang',
+      title: 'Armada Kami – 9 Pilihan Mobil Rental Malang | Sahabat Holiday',
       description:
-        'Katalog armada Sahabat Holiday di Malang Kota dan Kota Batu: Hiace Premio, Innova Zenix, Innova Reborn, Avanza, Hiace Commuter, serta Alphard & Fortuner segera hadir.',
+        'Katalog armada Sahabat Holiday di Malang Kota dan Kota Batu: Avanza, Innova Reborn, Innova Zenix, Hiace Commuter, Hiace Premio, Hiace Premio Luxury, serta Alphard, Fortuner & Honda Brio segera hadir.',
       keywords:
-        'Rental Mobil Malang, Rental Hiace Premio Malang, Rental Innova Zenix Malang, Rental Innova Reborn Malang, Rental Avanza Malang, Rental Hiace Commuter Malang, Rental Alphard Malang, Rental Fortuner Malang',
+        'Rental Mobil Malang, Rental Hiace Premio Luxury Malang, Rental Hiace Premio Malang, Rental Innova Zenix Malang, Rental Innova Reborn Malang, Rental Avanza Malang, Rental Hiace Commuter Malang, Rental Alphard Malang, Rental Fortuner Malang, Honda Brio Malang',
       ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
     },
     pricelist: {
@@ -100,6 +111,14 @@ const SERVER_PAGE_META: Record<
         'Our Partners Sahabat Holiday, Partner Malang, PickupMe Laundry, Acaravia',
       ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
     },
+    articles: {
+      title: 'Artikel & Panduan Perjalanan Malang | Sahabat Holiday',
+      description:
+        'Kumpulan panduan rental mobil Malang dengan driver, wisata keluarga, rute Bromo, sewa Hiace rombongan, dan transfer Bandara Juanda ke Malang.',
+      keywords:
+        'Artikel Rental Mobil Malang, Panduan Wisata Malang Batu, Rute Malang Bromo, Transfer Bandara Juanda',
+      ogImage: `${ORIGIN}/src/assets/vehicles/hero-bromo-road.webp`,
+    },
     terms: {
       title: 'Syarat dan Ketentuan Layanan Sahabat Holiday',
       description:
@@ -119,19 +138,19 @@ const SERVER_PAGE_META: Record<
   },
   en: {
     home: {
-      title: 'Sahabat Holiday – Malang Chauffeur Service & Car Rental',
+      title: 'Malang Car Rental with Driver | Sahabat Holiday',
       description:
-        'Private car rental in Malang Kota and Batu with professional drivers. Daily rental, private tours, and airport transfers—strictly chauffeur-driven.',
+        'Sahabat Holiday provides chauffeur-driven car rental in Malang for daily trips, tours, business travel, and airport transfers. Easy WhatsApp booking.',
       keywords:
-        'Malang Car Rental, Car Rental With Driver Malang, Hiace Premio Malang, Innova Zenix Malang, Batu Car Rental, Juanda Malang Airport Transfer',
+        'Malang Car Rental, Car Rental With Driver Malang, Hiace Premio Malang, Hiace Premio Luxury Malang, Innova Zenix Malang, Batu Car Rental, Juanda Malang Airport Transfer',
       ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
     },
     fleet: {
-      title: 'Our Fleet – Sahabat Holiday Malang Car Rental',
+      title: 'Our Fleet – 9 Rental Vehicles in Malang | Sahabat Holiday',
       description:
-        'Browse our chauffeur-driven fleet in Malang and Batu: Hiace Premio, Innova Zenix, Innova Reborn, Avanza, Hiace Commuter, plus upcoming Alphard & Fortuner.',
+        'Browse our chauffeur-driven fleet in Malang and Batu: Avanza, Innova Reborn, Innova Zenix, Hiace Commuter, Hiace Premio, Hiace Premio Luxury, plus upcoming Alphard, Fortuner & Honda Brio.',
       keywords:
-        'Toyota Hiace Premio Malang, Toyota Innova Zenix Malang, Toyota Innova Reborn Malang, Toyota Avanza Malang, Toyota Hiace Commuter Malang, Toyota Alphard Malang, Toyota Fortuner Malang',
+        'Toyota Hiace Premio Luxury Malang, Toyota Hiace Premio Malang, Toyota Innova Zenix Malang, Toyota Innova Reborn Malang, Toyota Avanza Malang, Toyota Hiace Commuter Malang, Toyota Alphard Malang, Toyota Fortuner Malang, Honda Brio Malang',
       ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
     },
     pricelist: {
@@ -173,6 +192,14 @@ const SERVER_PAGE_META: Record<
       keywords:
         'Sahabat Holiday Partners, Malang Partner Directory, PickupMe Laundry, Acaravia',
       ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
+    },
+    articles: {
+      title: 'Malang Travel Articles & Guides | Sahabat Holiday',
+      description:
+        'Curated guides on Malang chauffeur-driven car rental, family itineraries, Bromo routes, Hiace group charters, and Juanda Airport transfers.',
+      keywords:
+        'Malang Car Rental Articles, Malang Batu Travel Guide, Juanda Transfer Tips',
+      ogImage: `${ORIGIN}/src/assets/vehicles/hero-bromo-road.webp`,
     },
     terms: {
       title: 'Sahabat Holiday Service Terms and Conditions',
@@ -456,6 +483,66 @@ const SERVER_VEHICLES: Record<VehicleSlug, ServerVehicleMeta> = {
       },
     },
   },
+  'hiace-premio-luxury': {
+    name: 'Toyota Hiace Premio Luxury',
+    brand: 'Toyota',
+    sideImage: '/src/assets/vehicles/hiace-premio-luxury-side.webp',
+    status: 'available',
+    categoryLabel: { id: 'Minibus Eksekutif Luxury', en: 'Luxury Executive Van' },
+    description: {
+      id: 'Toyota Hiace Premio Luxury tersedia di Sahabat Holiday untuk kebutuhan perjalanan rombongan, tamu korporasi, kunjungan keluarga besar, serta wisata Malang Raya dan Kota Batu bersama driver profesional.',
+      en: 'Toyota Hiace Premio Luxury is available through Sahabat Holiday for group trips, corporate guests, extended families, and private Malang & Batu itineraries with a professional driver.',
+    },
+    dailyRate: 0,
+    priceMode: 'call_me',
+    specsVerified: false,
+    seo: {
+      id: {
+        title: 'Rental Hiace Premio Luxury Malang dengan Driver | Sahabat Holiday',
+        description:
+          'Nikmati perjalanan rombongan dengan Toyota Hiace Premio Luxury dari Sahabat Holiday. Tanyakan harga dan ketersediaan untuk perjalanan Malang dan sekitarnya melalui WhatsApp.',
+        keywords:
+          'Rental Hiace Premio Luxury Malang, Sewa Hiace Premio Luxury Malang, Rental Hiace Malang, Transportasi Rombongan Malang',
+      },
+      en: {
+        title: 'Toyota Hiace Premio Luxury Rental Malang with Driver | Sahabat Holiday',
+        description:
+          'Travel with your group in the Toyota Hiace Premio Luxury from Sahabat Holiday. Inquire about pricing and availability for Malang and surrounding routes via WhatsApp.',
+        keywords:
+          'Hiace Premio Luxury Malang, Luxury Executive Van Malang, Malang Group Charter',
+      },
+    },
+  },
+  'honda-brio': {
+    name: 'Honda Brio',
+    brand: 'Honda',
+    sideImage: '/src/assets/vehicles/honda-brio-side.webp',
+    status: 'coming_soon',
+    categoryLabel: { id: 'City Car Kompak', en: 'Compact City Car' },
+    description: {
+      id: 'Honda Brio segera hadir sebagai bagian dari rencana pengembangan armada Sahabat Holiday untuk kebutuhan mobilitas di Malang Kota dan sekitarnya. Belum tersedia untuk pemesanan.',
+      en: 'Honda Brio is coming soon as part of the Sahabat Holiday fleet expansion for convenient travel across Malang Kota and surrounding areas. Currently unavailable for booking.',
+    },
+    dailyRate: 0,
+    priceMode: 'coming_soon',
+    specsVerified: false,
+    seo: {
+      id: {
+        title: 'Honda Brio Rental Malang – Segera Hadir | Sahabat Holiday',
+        description:
+          'Honda Brio segera hadir sebagai pilihan armada Sahabat Holiday untuk kebutuhan perjalanan di Malang. Hubungi WhatsApp untuk informasi ketersediaan terbaru.',
+        keywords:
+          'Honda Brio Rental Malang, Sewa Honda Brio Malang, Armada Coming Soon Sahabat Holiday, Rental Mobil Malang',
+      },
+      en: {
+        title: 'Honda Brio Rental Malang – Coming Soon | Sahabat Holiday',
+        description:
+          'Honda Brio is coming soon to the Sahabat Holiday fleet for travel needs in Malang. Contact WhatsApp for the latest availability updates.',
+        keywords:
+          'Honda Brio Rental Malang, Upcoming Fleet Sahabat Holiday, Malang Car Rental',
+      },
+    },
+  },
 };
 
 const SERVER_VEHICLE_SLUGS = Object.keys(SERVER_VEHICLES) as VehicleSlug[];
@@ -510,16 +597,33 @@ function injectGoogleVerification(html: string): string {
 }
 
 function injectRouteSeo(html: string, pathname: string, isNotFound: boolean): string {
+  const withNoPreload = html.replace('<!--HOME_LCP_PRELOAD-->', '');
+
   if (isNotFound) {
-    return html
-      .replace(/<meta name="robots" content="[^"]*"\s*\/>/i, '<meta name="robots" content="noindex, nofollow" />')
-      .replace(/<title>[\s\S]*?<\/title>/i, '<title>Halaman Tidak Ditemukan – Sahabat Holiday</title>');
+    return withNoPreload
+      .replace(
+        /<meta name="robots" content="[^"]*"\s*\/>/i,
+        '<meta name="robots" content="noindex, nofollow" />',
+      )
+      .replace(
+        /<title>[\s\S]*?<\/title>/i,
+        '<title>Halaman Tidak Ditemukan – Sahabat Holiday</title>',
+      );
   }
 
   const route = parseAppRoute(pathname);
-  const { lang, view, vehicleSlug, partnerSlug } = route;
+  const { lang, view, vehicleSlug, partnerSlug, articleSlug } = route;
   const vehicle = vehicleSlug ? SERVER_VEHICLES[vehicleSlug] || null : null;
   const partner = partnerSlug ? SERVER_PARTNERS[partnerSlug] || null : null;
+  const article = articleSlug ? ARTICLES.find((a) => a.slug === articleSlug) || null : null;
+
+  const isHomeRoute = view === 'home';
+  const htmlWithPreload = isHomeRoute
+    ? html.replace(
+        '<!--HOME_LCP_PRELOAD-->',
+        '<link rel="preload" as="image" type="image/webp" href="/src/assets/vehicles/hiace-premio-side.webp" />',
+      )
+    : withNoPreload;
 
   const baseMeta =
     view === 'vehicle' && vehicle
@@ -529,27 +633,43 @@ function injectRouteSeo(html: string, pathname: string, isNotFound: boolean): st
         }
       : view === 'partner' && partner
         ? partner[lang]
-        : SERVER_PAGE_META[lang][
-            view === 'vehicle' ? 'fleet' : view === 'partner' ? 'partners' : view
-          ];
+        : view === 'article' && article
+          ? {
+              title: article.seo.title[lang],
+              description: article.seo.description[lang],
+              keywords: article.seo.keywords[lang],
+              ogImage: `${ORIGIN}${article.heroImage}`,
+            }
+          : SERVER_PAGE_META[lang][
+              view === 'vehicle'
+                ? 'fleet'
+                : view === 'partner'
+                  ? 'partners'
+                  : view === 'article'
+                    ? 'articles'
+                    : view
+            ];
 
   const canonicalPath = buildAppRoute(
     lang,
     view,
     vehicle ? vehicleSlug : null,
     partner ? partnerSlug : null,
+    article ? article.slug : null,
   );
   const idPath = buildAppRoute(
     'id',
     view,
     vehicle ? vehicleSlug : null,
     partner ? partnerSlug : null,
+    article ? article.slug : null,
   );
   const enPath = buildAppRoute(
     'en',
     view,
     vehicle ? vehicleSlug : null,
     partner ? partnerSlug : null,
+    article ? article.slug : null,
   );
   const canonicalUrl = `${ORIGIN}${canonicalPath}`;
   const idUrl = `${ORIGIN}${idPath}`;
@@ -605,6 +725,13 @@ function injectRouteSeo(html: string, pathname: string, isNotFound: boolean): st
       name: 'Our Partners',
       item: `${ORIGIN}${buildAppRoute(lang, 'partners')}`,
     });
+  } else if (view === 'articles' || view === 'article') {
+    breadcrumbs.push({
+      '@type': 'ListItem',
+      position: 2,
+      name: lang === 'id' ? 'Artikel' : 'Articles',
+      item: `${ORIGIN}${buildAppRoute(lang, 'articles')}`,
+    });
   } else if (view === 'terms') {
     breadcrumbs.push({
       '@type': 'ListItem',
@@ -634,9 +761,35 @@ function injectRouteSeo(html: string, pathname: string, isNotFound: boolean): st
       name: partner.name,
       item: canonicalUrl,
     });
+  } else if (view === 'article' && article) {
+    breadcrumbs.push({
+      '@type': 'ListItem',
+      position: 3,
+      name: article.title[lang],
+      item: canonicalUrl,
+    });
   }
 
+  const primaryImageId = `${canonicalUrl}#primaryimage`;
   const graph: Array<Record<string, unknown>> = [
+    {
+      '@type': 'ImageObject',
+      '@id': primaryImageId,
+      url: baseMeta.ogImage,
+      contentUrl: baseMeta.ogImage,
+      caption: baseMeta.title,
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${canonicalUrl}#webpage`,
+      url: canonicalUrl,
+      name: baseMeta.title,
+      description: baseMeta.description,
+      inLanguage: lang === 'id' ? 'id-ID' : 'en',
+      isPartOf: { '@id': `${ORIGIN}/#website` },
+      about: { '@id': `${ORIGIN}/#business` },
+      primaryImageOfPage: { '@id': primaryImageId },
+    },
     {
       '@type': 'BreadcrumbList',
       itemListElement: breadcrumbs,
@@ -669,6 +822,35 @@ function injectRouteSeo(html: string, pathname: string, isNotFound: boolean): st
     });
   }
 
+  if (view === 'articles') {
+    graph.push({
+      '@type': 'ItemList',
+      name: lang === 'id' ? 'Artikel & Panduan Perjalanan Malang' : 'Malang Travel Articles & Guides',
+      itemListElement: ARTICLES.map((a, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: a.title[lang],
+        url: `${ORIGIN}${buildAppRoute(lang, 'article', null, null, a.slug)}`,
+      })),
+    });
+  }
+
+  if (view === 'article' && article) {
+    graph.push({
+      '@type': 'BlogPosting',
+      '@id': `${canonicalUrl}#article`,
+      headline: article.title[lang],
+      description: article.excerpt[lang],
+      image: [baseMeta.ogImage],
+      datePublished: article.datePublished,
+      dateModified: article.dateModified,
+      inLanguage: lang === 'id' ? 'id-ID' : 'en',
+      mainEntityOfPage: { '@id': `${canonicalUrl}#webpage` },
+      author: { '@id': `${ORIGIN}/#organization` },
+      publisher: { '@id': `${ORIGIN}/#organization` },
+    });
+  }
+
   if (view === 'vehicle' && vehicle) {
     const vehicleSchema: Record<string, unknown> = {
       '@type': 'Vehicle',
@@ -678,7 +860,7 @@ function injectRouteSeo(html: string, pathname: string, isNotFound: boolean): st
       description: vehicle.description[lang],
       image: `${ORIGIN}${vehicle.sideImage}`,
       url: canonicalUrl,
-      brand: { '@type': 'Brand', name: 'Toyota' },
+      brand: { '@type': 'Brand', name: vehicle.brand || 'Toyota' },
     };
     if (vehicle.specsVerified) {
       if (vehicle.year) vehicleSchema.modelDate = vehicle.year;
@@ -724,7 +906,7 @@ function injectRouteSeo(html: string, pathname: string, isNotFound: boolean): st
   const safeIdUrl = escapeHtmlAttr(idUrl);
   const safeEnUrl = escapeHtmlAttr(enUrl);
 
-  return html
+  return htmlWithPreload
     .replace(/<html lang="[^"]*"/i, `<html lang="${lang}"`)
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`)
     .replace(
@@ -740,8 +922,8 @@ function injectRouteSeo(html: string, pathname: string, isNotFound: boolean): st
       `<link rel="canonical" href="${safeCanonical}" />`,
     )
     .replace(
-      /<link rel="alternate" hreflang="id" href="[^"]*"\s*\/>/i,
-      `<link rel="alternate" hreflang="id" href="${safeIdUrl}" />`,
+      /<link rel="alternate" hreflang="id(?:-ID)?" href="[^"]*"\s*\/>/i,
+      `<link rel="alternate" hreflang="id-ID" href="${safeIdUrl}" />`,
     )
     .replace(
       /<link rel="alternate" hreflang="en" href="[^"]*"\s*\/>/i,
@@ -823,6 +1005,16 @@ function serveStaticDist(
     if (hasFileExt) {
       res.statusCode = 404;
       res.end('Not Found');
+      return;
+    }
+    if (
+      decodedPath !== '/' &&
+      !decodedPath.endsWith('/') &&
+      isKnownPublicPath(decodedPath)
+    ) {
+      res.statusCode = 301;
+      res.setHeader('Location', `${decodedPath}/${reqUrl.search}`);
+      res.end();
       return;
     }
     fileToServe = path.resolve(distDir, 'index.html');

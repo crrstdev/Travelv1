@@ -670,8 +670,133 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
     },
   },
   {
-    slug: 'alphard',
+    slug: 'hiace-premio-luxury',
     orderNumber: '06',
+    brand: 'Toyota',
+    name: 'Toyota Hiace Premio Luxury',
+    heroTitlePrimary: 'PREMIO',
+    heroTitleSecondary: 'LUXURY',
+    group: 'van',
+    status: 'available',
+    categoryLabel: {
+      id: 'Minibus Eksekutif Luxury',
+      en: 'Luxury Executive Van',
+    },
+    tagline: {
+      id: 'Pilihan perjalanan rombongan nyaman dengan driver profesional untuk rute Malang dan sekitarnya.',
+      en: 'Executive group travel with a professional driver across Malang and surrounding destinations.',
+    },
+    description: {
+      id: 'Toyota Hiace Premio Luxury tersedia di Sahabat Holiday untuk kebutuhan perjalanan rombongan, tamu korporasi, kunjungan keluarga besar, serta wisata Malang Raya dan Kota Batu bersama driver profesional. Detail konfigurasi kabin, fasilitas unit, serta tarif final dikonfirmasi langsung melalui WhatsApp sesuai rute dan jadwal perjalanan Anda.',
+      en: 'Toyota Hiace Premio Luxury is available through Sahabat Holiday for group trips, corporate guests, extended families, and private Malang & Batu itineraries with a professional driver. Specific cabin layout, onboard features, and final pricing are confirmed directly via WhatsApp based on your route and schedule.',
+    },
+    preparationNotice: {
+      id: 'Spesifikasi interior, jumlah kursi, dan fitur rinci unit dapat berbeda tergantung konfigurasi kendaraan yang tersedia. Silakan konfirmasi detail lengkap serta tarif terbaru melalui WhatsApp.',
+      en: 'Exact interior specifications, seating capacity, and onboard amenities vary by assigned unit configuration. Please confirm full details and latest pricing via WhatsApp.',
+    },
+    sideImage: '/src/assets/vehicles/hiace-premio-luxury-side.webp',
+    sideImageWidth: 1280,
+    sideImageHeight: 714,
+    sideImageAlt: {
+      id: 'Toyota Hiace Premio Luxury silver tampak samping – Rental Hiace Premio Luxury Malang Sahabat Holiday',
+      en: 'Silver Toyota Hiace Premio Luxury side profile – Malang executive van rental with driver',
+    },
+    gallery: [
+      {
+        id: 'hpl-side',
+        kind: 'exterior_side',
+        imageUrl: '/src/assets/vehicles/hiace-premio-luxury-side.webp',
+        imageWidth: 1280,
+        imageHeight: 714,
+        alt: {
+          id: 'Eksterior samping Toyota Hiace Premio Luxury untuk rental rombongan Malang',
+          en: 'Exterior side profile of Toyota Hiace Premio Luxury for Malang group charter',
+        },
+        caption: {
+          id: 'Eksterior Profil Samping',
+          en: 'Exterior Side Profile',
+        },
+      },
+      {
+        id: 'hpl-34',
+        kind: 'exterior_threequarter',
+        imageUrl: '/src/assets/vehicles/hiace-premio-luxury-threequarter.webp',
+        imageWidth: 1280,
+        imageHeight: 714,
+        alt: {
+          id: 'Eksterior sudut tiga perempat Toyota Hiace Premio Luxury Sahabat Holiday Malang',
+          en: 'Three-quarter exterior view of Toyota Hiace Premio Luxury in Malang',
+        },
+        caption: {
+          id: 'Eksterior Sudut 3/4',
+          en: 'Exterior 3/4 Angle',
+        },
+      },
+      {
+        id: 'hpl-interior',
+        kind: 'exterior_interior',
+        imageUrl: '/src/assets/vehicles/hiace-premio-luxury-interior.webp',
+        imageWidth: 1280,
+        imageHeight: 714,
+        alt: {
+          id: 'Referensi visual kabin interior Toyota Hiace Premio Luxury Sahabat Holiday Malang',
+          en: 'Visual interior reference of Toyota Hiace Premio Luxury cabin in Malang',
+        },
+        caption: {
+          id: 'Referensi Interior',
+          en: 'Interior Reference',
+        },
+      },
+    ],
+    specsVerified: false,
+    specs: {
+      passengers: 'TBA',
+      passengersMax: null,
+      transmission: { id: 'Konfirmasi WhatsApp', en: 'Confirm via WhatsApp' },
+      airConditioning: { id: 'Konfirmasi WhatsApp', en: 'Confirm via WhatsApp' },
+      luggage: { id: 'Konfirmasi WhatsApp', en: 'Confirm via WhatsApp' },
+      year: 'TBA',
+      fuelType: { id: 'Konfirmasi WhatsApp', en: 'Confirm via WhatsApp' },
+      driverIncluded: true,
+    },
+    facilities: {
+      id: [
+        'Tersedia khusus layanan wajib dengan driver profesional (tidak melayani lepas kunci).',
+        'Rincian konfigurasi kursi, fasilitas interior, dan kapasitas bagasi dikonfirmasi melalui WhatsApp sesuai unit yang dijadwalkan.',
+        'Foto interior pada galeri merupakan referensi visual kelas luxury; konfirmasi detail unit dilakukan sebelum pembayaran.',
+      ],
+      en: [
+        'Available strictly with a professional driver (no self-drive service).',
+        'Exact seating configuration, cabin amenities, and luggage capacity are confirmed via WhatsApp for the assigned unit.',
+        'Interior imagery serves as a visual reference for the luxury class; full unit details are confirmed prior to payment.',
+      ],
+    },
+    pricing: {
+      priceMode: 'call_me',
+      dailyRate: 0,
+      note: {
+        id: 'Konfirmasi harga melalui WhatsApp. Harga rental belum termasuk biaya driver (Rp250.000/hari), jasa booking (mulai Rp25.000), tol, dan parkir.',
+        en: 'Confirm pricing via WhatsApp. Rental rate excludes driver fee (Rp250,000/day), booking service fee (from Rp25,000), tolls, and parking.',
+      },
+    },
+    seo: {
+      title: {
+        id: 'Rental Hiace Premio Luxury Malang dengan Driver | Sahabat Holiday',
+        en: 'Toyota Hiace Premio Luxury Rental Malang with Driver | Sahabat Holiday',
+      },
+      description: {
+        id: 'Nikmati perjalanan rombongan dengan Toyota Hiace Premio Luxury dari Sahabat Holiday. Tanyakan harga dan ketersediaan untuk perjalanan Malang dan sekitarnya melalui WhatsApp.',
+        en: 'Travel with your group in the Toyota Hiace Premio Luxury from Sahabat Holiday. Inquire about pricing and availability for Malang and surrounding routes via WhatsApp.',
+      },
+      keywords: {
+        id: 'Rental Hiace Premio Luxury Malang, Sewa Hiace Premio Luxury Malang, Rental Hiace Malang, Transportasi Rombongan Malang',
+        en: 'Hiace Premio Luxury Rental Malang, Executive Van Malang, Group Charter Malang',
+      },
+    },
+  },
+  {
+    slug: 'alphard',
+    orderNumber: '07',
     name: 'Toyota Alphard',
     heroTitlePrimary: 'TOYOTA',
     heroTitleSecondary: 'ALPHARD',
@@ -778,7 +903,7 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
   },
   {
     slug: 'fortuner',
-    orderNumber: '07',
+    orderNumber: '08',
     name: 'Toyota Fortuner',
     heroTitlePrimary: 'TOYOTA',
     heroTitleSecondary: 'FORTUNER',
@@ -883,6 +1008,114 @@ export const FLEET_VEHICLES: FleetVehicle[] = [
       },
     },
   },
+  {
+    slug: 'honda-brio',
+    orderNumber: '09',
+    brand: 'Honda',
+    name: 'Honda Brio',
+    heroTitlePrimary: 'HONDA',
+    heroTitleSecondary: 'BRIO',
+    group: 'hatchback',
+    status: 'coming_soon',
+    categoryLabel: {
+      id: 'City Car Kompak',
+      en: 'Compact City Car',
+    },
+    tagline: {
+      id: 'Segera hadir sebagai pilihan armada praktis untuk perjalanan di area Malang.',
+      en: 'Coming soon as a compact addition for convenient travel across Malang.',
+    },
+    description: {
+      id: 'Honda Brio segera hadir sebagai bagian dari rencana pengembangan armada Sahabat Holiday untuk kebutuhan mobilitas di Malang Kota dan sekitarnya. Saat ini unit masih berstatus Coming Soon sehingga belum tersedia untuk pemesanan dan tarif resmi belum ditetapkan. Hubungi WhatsApp kami untuk menanyakan informasi terbaru mengenai armada ini.',
+      en: 'Honda Brio is coming soon as part of the Sahabat Holiday fleet expansion for convenient travel across Malang Kota and surrounding areas. This vehicle is currently unavailable for booking and official pricing has not yet been set. Reach out via WhatsApp to ask for the latest fleet information.',
+    },
+    preparationNotice: {
+      id: 'Unit ini berstatus Coming Soon dan belum dapat dipesan. Belum ada jadwal peluncuran maupun tarif resmi yang diumumkan.',
+      en: 'This vehicle is currently marked Coming Soon and cannot be booked yet. No launch date or official rate has been announced.',
+    },
+    sideImage: '/src/assets/vehicles/honda-brio-side.webp',
+    sideImageWidth: 1280,
+    sideImageHeight: 714,
+    sideImageAlt: {
+      id: 'Honda Brio silver tampak samping – Coming Soon Rental Mobil Malang Sahabat Holiday',
+      en: 'Silver Honda Brio side profile – Coming Soon Malang car rental',
+    },
+    gallery: [
+      {
+        id: 'hb-side',
+        kind: 'exterior_side',
+        imageUrl: '/src/assets/vehicles/honda-brio-side.webp',
+        imageWidth: 1280,
+        imageHeight: 714,
+        alt: {
+          id: 'Honda Brio silver tampak samping profil eksterior – Segera Hadir di Sahabat Holiday Malang',
+          en: 'Silver Honda Brio side exterior profile – Coming soon to Sahabat Holiday Malang',
+        },
+        caption: {
+          id: 'Eksterior Profil Samping',
+          en: 'Exterior Side Profile',
+        },
+      },
+      {
+        id: 'hb-34',
+        kind: 'exterior_threequarter',
+        imageUrl: '/src/assets/vehicles/honda-brio-threequarter.webp',
+        imageWidth: 1280,
+        imageHeight: 714,
+        alt: {
+          id: 'Honda Brio silver sudut tiga perempat di studio – Segera Hadir di Sahabat Holiday Malang',
+          en: 'Silver Honda Brio three-quarter studio view – Coming soon to Sahabat Holiday Malang',
+        },
+        caption: {
+          id: 'Galeri Studio 3/4',
+          en: 'Studio 3/4 Gallery',
+        },
+      },
+    ],
+    specsVerified: false,
+    specs: {
+      passengers: 'TBA',
+      passengersMax: null,
+      transmission: { id: 'Menunggu verifikasi unit', en: 'Pending unit verification' },
+      airConditioning: { id: 'Menunggu verifikasi unit', en: 'Pending unit verification' },
+      luggage: { id: 'Menunggu verifikasi unit', en: 'Pending unit verification' },
+      year: 'TBA',
+      fuelType: { id: 'Menunggu verifikasi unit', en: 'Pending unit verification' },
+      driverIncluded: true,
+    },
+    facilities: {
+      id: [
+        'Direncanakan untuk layanan wajib dengan sopir profesional (tanpa lepas kunci).',
+        'Rincian spesifikasi unit dan fasilitas akan diumumkan setelah kendaraan siap beroperasi.',
+      ],
+      en: [
+        'Planned exclusively for professional chauffeur-driven service (no self-drive).',
+        'Verified specifications and features will be announced once the unit enters service.',
+      ],
+    },
+    pricing: {
+      priceMode: 'coming_soon',
+      dailyRate: 0,
+      note: {
+        id: 'Harga belum ditetapkan karena unit berstatus Coming Soon.',
+        en: 'Pricing is not yet available while this vehicle is Coming Soon.',
+      },
+    },
+    seo: {
+      title: {
+        id: 'Honda Brio Rental Malang – Segera Hadir | Sahabat Holiday',
+        en: 'Honda Brio Rental Malang – Coming Soon | Sahabat Holiday',
+      },
+      description: {
+        id: 'Honda Brio segera hadir sebagai pilihan armada Sahabat Holiday untuk kebutuhan perjalanan di Malang. Hubungi WhatsApp untuk informasi ketersediaan terbaru.',
+        en: 'Honda Brio is coming soon to the Sahabat Holiday fleet for travel needs in Malang. Contact WhatsApp for the latest availability updates.',
+      },
+      keywords: {
+        id: 'Honda Brio Rental Malang, Sewa Honda Brio Malang, Armada Coming Soon Sahabat Holiday, Rental Mobil Malang',
+        en: 'Honda Brio Rental Malang, Upcoming Fleet Sahabat Holiday, Malang Car Rental',
+      },
+    },
+  },
 ];
 
 export const DESTINATIONS: DestinationItem[] = [
@@ -969,8 +1202,8 @@ export const SERVICE_STANDARDS: ServiceStandardItem[] = [
       en: 'Upcoming Fleet Additions',
     },
     description: {
-      id: 'Toyota Alphard dan Toyota Fortuner sedang dipersiapkan untuk melengkapi pilihan perjalanan premium dan belum menerima pemesanan.',
-      en: 'Toyota Alphard and Toyota Fortuner are currently being prepared for future service and are not yet open for booking.',
+      id: 'Toyota Alphard, Toyota Fortuner, dan Honda Brio sedang dipersiapkan untuk melengkapi pilihan armada Sahabat Holiday dan belum menerima pemesanan.',
+      en: 'Toyota Alphard, Toyota Fortuner, and Honda Brio are currently being prepared for future service and are not yet open for booking.',
     },
   },
 ];

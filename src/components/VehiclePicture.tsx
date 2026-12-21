@@ -12,6 +12,15 @@ interface VehiclePictureProps {
   sizes?: string;
 }
 
+const AVIF_AVAILABLE_SOURCES = new Set([
+  '/src/assets/vehicles/alphard-threequarter.webp',
+  '/src/assets/vehicles/avanza-threequarter.webp',
+  '/src/assets/vehicles/fortuner-threequarter.webp',
+  '/src/assets/vehicles/hero-bromo-road.webp',
+  '/src/assets/vehicles/hiace-premio-threequarter.webp',
+  '/src/assets/vehicles/innova-reborn-threequarter.webp',
+]);
+
 /**
  * Renders AVIF + WebP <picture> markup for any /src/assets/vehicles/*.webp asset
  * with explicit dimensions and safe fallback for Core Web Vitals optimization.
@@ -27,12 +36,9 @@ export const VehiclePicture: React.FC<VehiclePictureProps> = ({
   fetchPriority,
   sizes,
 }) => {
-  // Transparent side-profile cutouts use WebP directly to preserve alpha cleanly across browsers;
-  // opaque 3/4 studio and landscape images serve AVIF with WebP fallback.
-  const avifSrc =
-    src.endsWith('.webp') && !src.includes('-side.webp')
-      ? src.replace(/\.webp$/, '.avif')
-      : null;
+  const avifSrc = AVIF_AVAILABLE_SOURCES.has(src)
+    ? src.replace(/\.webp$/, '.avif')
+    : null;
 
   return (
     <picture className="contents">
