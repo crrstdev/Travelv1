@@ -198,10 +198,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                     className={`protected-media relative aspect-[16/9] rounded-sm flex items-center justify-center overflow-hidden ${
                       vehicle.photoStyle === 'editorial'
                         ? 'bg-[#15191D]'
-                        : 'bg-gradient-to-br from-[#DFE4E8] via-[#C9D0D5] to-[#B7C1C8] p-5'
+                        : vehicle.photoStyle === 'studio'
+                          ? 'bg-[#C1C9CF]'
+                          : 'bg-gradient-to-br from-[#DFE4E8] via-[#C9D0D5] to-[#B7C1C8] p-5'
                     }`}
                   >
-                    {vehicle.photoStyle !== 'editorial' && (
+                    {vehicle.photoStyle !== 'editorial' && vehicle.photoStyle !== 'studio' && (
                       <div
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-y-0 right-0 w-[34%] bg-[#303840]/12"
@@ -212,7 +214,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       className={`absolute top-3.5 left-4 z-20 font-mono-num text-[11px] tracking-[0.14em] ${
                         vehicle.photoStyle === 'editorial'
                           ? 'text-white/95 drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)]'
-                          : 'text-[#303840]/80'
+                          : 'text-[#303840]/85'
                       }`}
                     >
                       {vehicle.orderNumber}
@@ -227,7 +229,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                       className={
                         vehicle.photoStyle === 'editorial'
                           ? `w-full h-full object-cover ${vehicle.photoObjectPosition || 'object-center'} transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none`
-                          : 'relative z-10 w-full h-full object-contain drop-shadow-[0_14px_20px_rgba(21,25,29,0.28)] transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none'
+                          : vehicle.photoStyle === 'studio'
+                            ? 'w-full h-full object-contain object-center transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none'
+                            : 'relative z-10 w-full h-full object-contain drop-shadow-[0_14px_20px_rgba(21,25,29,0.28)] transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none'
                       }
                     />
                     {vehicle.photoStyle === 'editorial' && (

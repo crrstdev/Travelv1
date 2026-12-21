@@ -68,7 +68,7 @@ export interface FleetVehicle {
   sideImageWidth: number;
   sideImageHeight: number;
   sideImageAlt: LocalizedText;
-  photoStyle?: 'editorial' | 'cutout';
+  photoStyle?: 'studio' | 'editorial' | 'cutout';
   photoObjectPosition?: string;
   assetStatusNote?: LocalizedText;
   gallery: VehicleGalleryItem[];

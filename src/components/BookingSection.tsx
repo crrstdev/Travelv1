@@ -492,9 +492,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                         className={`protected-media w-24 aspect-[16/9] rounded-sm shrink-0 flex items-center justify-center overflow-hidden ${
                           v.photoStyle === 'editorial'
                             ? 'bg-[#15191D]'
-                            : selected
-                              ? 'bg-[#303840] p-1.5'
-                              : 'bg-[#F4F6F7] p-1.5'
+                            : v.photoStyle === 'studio'
+                              ? 'bg-[#C1C9CF]'
+                              : selected
+                                ? 'bg-[#303840] p-1.5'
+                                : 'bg-[#F4F6F7] p-1.5'
                         }`}
                       >
                         <VehiclePicture
@@ -506,7 +508,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                           className={
                             v.photoStyle === 'editorial'
                               ? `w-full h-full object-cover ${v.photoObjectPosition || 'object-center'}`
-                              : 'w-full h-full object-contain'
+                              : 'w-full h-full object-contain object-center'
                           }
                         />
                       </div>
@@ -1035,7 +1037,9 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 className={`protected-media aspect-[16/9] rounded-sm overflow-hidden flex items-center justify-center mb-5 ${
                   activeVehicle.photoStyle === 'editorial'
                     ? 'bg-[#15191D]'
-                    : 'bg-[#303840]/60 p-4'
+                    : activeVehicle.photoStyle === 'studio'
+                      ? 'bg-[#C1C9CF]'
+                      : 'bg-[#303840]/60 p-4'
                 }`}
               >
                 <VehiclePicture
@@ -1047,7 +1051,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   className={
                     activeVehicle.photoStyle === 'editorial'
                       ? `w-full h-full object-cover ${activeVehicle.photoObjectPosition || 'object-center'}`
-                      : 'w-full h-full object-contain'
+                      : 'w-full h-full object-contain object-center'
                   }
                 />
               </div>

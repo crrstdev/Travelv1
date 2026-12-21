@@ -12,6 +12,7 @@ import { VehiclePicture } from './VehiclePicture';
 interface FleetGallerySectionProps {
   locale: Locale;
   vehicles: FleetVehicle[];
+  showHeader?: boolean;
   onOpenDetail: (vehicle: FleetVehicle) => void;
   onBookVehicle: (vehicle: FleetVehicle) => void;
 }
@@ -19,6 +20,7 @@ interface FleetGallerySectionProps {
 export const FleetGallerySection: React.FC<FleetGallerySectionProps> = ({
   locale,
   vehicles,
+  showHeader = true,
   onOpenDetail,
   onBookVehicle,
 }) => {
@@ -30,58 +32,70 @@ export const FleetGallerySection: React.FC<FleetGallerySectionProps> = ({
     return vehicles.filter((v) => v.group === filter);
   }, [vehicles, filter]);
 
+  const tabs = (
+    <div
+      role="tablist"
+      aria-label={dict.kicker}
+      className="flex flex-wrap items-center gap-1 bg-[#F1F3F5] p-1 self-start lg:self-end"
+    >
+      {(
+        [
+          { key: 'all', label: dict.filterAll },
+          { key: 'mpv', label: dict.filterMpv },
+          { key: 'van', label: dict.filterVan },
+          { key: 'suv', label: dict.filterSuv },
+          { key: 'hatchback', label: locale === 'id' ? 'City Car' : 'Hatchback' },
+        ] as const
+      ).map((tab) => (
+        <button
+          key={tab.key}
+          type="button"
+          role="tab"
+          aria-selected={filter === tab.key}
+          onClick={() => setFilter(tab.key)}
+          className={`px-4 py-2 text-[11px] font-semibold tracking-[0.08em] uppercase transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15191D] ${
+            filter === tab.key
+              ? 'bg-[#15191D] text-white'
+              : 'text-[#303840] hover:text-[#15191D]'
+          }`}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <section
       id="fleet"
-      className="bg-white py-20 lg:py-28 border-b border-[#C9D0D5]/60"
+      className={`bg-white border-b border-[#C9D0D5]/60 ${
+        showHeader ? 'py-20 lg:py-28' : 'py-12 lg:py-16'
+      }`}
     >
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14">
-        {/* Editorial Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-[#C9D0D5]">
-          <div className="max-w-2xl">
-            <p className="text-[11px] font-medium tracking-[0.2em] uppercase text-[#303840] mb-3">
-              {dict.kicker}
-            </p>
-            <h2 className="font-display text-[clamp(1.9rem,3.4vw,3rem)] font-light tracking-[-0.01em] leading-[1.1] text-[#15191D] text-balance">
-              {dict.title}
-            </h2>
-            <p className="mt-4 text-[15px] leading-relaxed text-[#303840]/85 max-w-xl">
-              {dict.subtitle}
-            </p>
+        {showHeader ? (
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-[#C9D0D5]">
+            <div className="max-w-2xl">
+              <p className="text-[11px] font-medium tracking-[0.2em] uppercase text-[#303840] mb-3">
+                {dict.kicker}
+              </p>
+              <h2 className="font-display text-[clamp(1.9rem,3.4vw,3rem)] font-light tracking-[-0.01em] leading-[1.1] text-[#15191D] text-balance">
+                {dict.title}
+              </h2>
+              <p className="mt-4 text-[15px] leading-relaxed text-[#303840]/85 max-w-xl">
+                {dict.subtitle}
+              </p>
+            </div>
+            {tabs}
           </div>
-
-          {/* Interactive Category Filter Tabs */}
-          <div
-            role="tablist"
-            aria-label={dict.kicker}
-            className="flex flex-wrap items-center gap-1 bg-[#F1F3F5] p-1 self-start lg:self-end"
-          >
-            {(
-              [
-                { key: 'all', label: dict.filterAll },
-                { key: 'mpv', label: dict.filterMpv },
-                { key: 'van', label: dict.filterVan },
-                { key: 'suv', label: dict.filterSuv },
-                { key: 'hatchback', label: locale === 'id' ? 'City Car' : 'Hatchback' },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.key}
-                type="button"
-                role="tab"
-                aria-selected={filter === tab.key}
-                onClick={() => setFilter(tab.key)}
-                className={`px-4 py-2 text-[11px] font-semibold tracking-[0.08em] uppercase transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15191D] ${
-                  filter === tab.key
-                    ? 'bg-[#15191D] text-white'
-                    : 'text-[#303840] hover:text-[#15191D]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+        ) : (
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-8 border-b border-[#C9D0D5]">
+            <p className="text-[12px] font-mono-num tracking-[0.14em] uppercase text-[#303840]">
+              {filtered.length} {locale === 'id' ? 'Unit Armada Ditampilkan' : 'Vehicles Shown'}
+            </p>
+            {tabs}
           </div>
-        </div>
+        )}
 
         {/* Asymmetric Showroom Vehicle Grid */}
         <div className="mt-12 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-12">
@@ -110,11 +124,13 @@ export const FleetGallerySection: React.FC<FleetGallerySectionProps> = ({
                   className={`protected-media relative w-full aspect-[16/9] rounded-sm overflow-hidden flex items-center justify-center text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15191D] ${
                     vehicle.photoStyle === 'editorial'
                       ? 'bg-[#15191D]'
-                      : 'bg-gradient-to-br from-[#DFE4E8] via-[#C9D0D5] to-[#B7C1C8] p-5'
+                      : vehicle.photoStyle === 'studio'
+                        ? 'bg-[#C1C9CF]'
+                        : 'bg-gradient-to-br from-[#DFE4E8] via-[#C9D0D5] to-[#B7C1C8] p-5'
                   }`}
                   aria-label={`${dict.viewDetails} ${vehicle.name}`}
                 >
-                  {vehicle.photoStyle !== 'editorial' && (
+                  {vehicle.photoStyle !== 'editorial' && vehicle.photoStyle !== 'studio' && (
                     <div
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-y-0 right-0 w-[34%] bg-[#303840]/12"
@@ -125,7 +141,7 @@ export const FleetGallerySection: React.FC<FleetGallerySectionProps> = ({
                     className={`absolute top-3.5 left-3.5 z-20 font-mono-num text-[11px] tracking-[0.14em] ${
                       vehicle.photoStyle === 'editorial'
                         ? 'text-white/95 drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)]'
-                        : 'text-[#303840]/80'
+                        : 'text-[#303840]/85'
                     }`}
                   >
                     {vehicle.orderNumber}
@@ -144,14 +160,18 @@ export const FleetGallerySection: React.FC<FleetGallerySectionProps> = ({
                     alt={vehicle.sideImageAlt[locale]}
                     width={vehicle.sideImageWidth}
                     height={vehicle.sideImageHeight}
-                    loading="lazy"
+                    loading="eager"
                     sizes="(min-width: 1280px) 30vw, (min-width: 768px) 46vw, 94vw"
                     className={
                       vehicle.photoStyle === 'editorial'
                         ? `w-full h-full object-cover ${vehicle.photoObjectPosition || 'object-center'} transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none`
-                        : `relative z-10 w-full h-full object-contain drop-shadow-[0_14px_20px_rgba(21,25,29,0.28)] transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none ${
-                            isComingSoon ? 'opacity-92' : ''
-                          }`
+                        : vehicle.photoStyle === 'studio'
+                          ? `w-full h-full object-contain object-center transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none ${
+                              isComingSoon ? 'opacity-95' : ''
+                            }`
+                          : `relative z-10 w-full h-full object-contain drop-shadow-[0_14px_20px_rgba(21,25,29,0.28)] transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none ${
+                              isComingSoon ? 'opacity-92' : ''
+                            }`
                     }
                   />
 

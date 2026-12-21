@@ -202,7 +202,10 @@ export default function App() {
 
   const dict = TRANSLATIONS[route.lang];
   const heroSurface: 'dark' | 'light' =
-    route.view === 'booking' || route.view === 'contact' || route.view === 'mou'
+    route.view === 'home' ||
+    route.view === 'booking' ||
+    route.view === 'contact' ||
+    route.view === 'mou'
       ? 'dark'
       : 'light';
 
@@ -244,6 +247,7 @@ export default function App() {
             <FleetGallerySection
               locale={route.lang}
               vehicles={FLEET_VEHICLES}
+              showHeader={false}
               onOpenDetail={handleOpenVehicleDetail}
               onBookVehicle={handleBookVehicle}
             />

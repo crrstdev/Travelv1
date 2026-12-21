@@ -333,7 +333,9 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
                       className={`protected-media aspect-[16/9] rounded-sm flex items-center justify-center overflow-hidden ${
                         v.photoStyle === 'editorial'
                           ? 'bg-[#15191D]'
-                          : 'bg-[#DFE4E8] p-3'
+                          : v.photoStyle === 'studio'
+                            ? 'bg-[#C1C9CF]'
+                            : 'bg-[#DFE4E8] p-3'
                       }`}
                     >
                       <VehiclePicture
@@ -345,7 +347,7 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
                         className={
                           v.photoStyle === 'editorial'
                             ? `w-full h-full object-cover ${v.photoObjectPosition || 'object-center'} group-hover:scale-[1.04] transition-transform duration-500 motion-reduce:transition-none`
-                            : 'w-full h-full object-contain group-hover:scale-105 transition-transform motion-reduce:transition-none'
+                            : 'w-full h-full object-contain object-center group-hover:scale-[1.03] transition-transform duration-300 motion-reduce:transition-none'
                         }
                       />
                     </div>

@@ -234,7 +234,9 @@ export const PricelistPage: React.FC<PricelistPageProps> = ({
                             className={`protected-media w-24 sm:w-28 aspect-[16/9] rounded-sm shrink-0 flex items-center justify-center overflow-hidden ${
                               vehicle.photoStyle === 'editorial'
                                 ? 'bg-[#15191D]'
-                                : 'bg-gradient-to-br from-[#DFE4E8] via-[#C9D0D5] to-[#B7C1C8] p-2'
+                                : vehicle.photoStyle === 'studio'
+                                  ? 'bg-[#C1C9CF]'
+                                  : 'bg-gradient-to-br from-[#DFE4E8] via-[#C9D0D5] to-[#B7C1C8] p-2'
                             }`}
                           >
                             <VehiclePicture
@@ -248,8 +250,8 @@ export const PricelistPage: React.FC<PricelistPageProps> = ({
                                   ? `w-full h-full object-cover ${vehicle.photoObjectPosition || 'object-center'} ${
                                       comingSoon ? 'opacity-90' : ''
                                     }`
-                                  : `w-full h-full object-contain ${
-                                      comingSoon ? 'opacity-80' : ''
+                                  : `w-full h-full object-contain object-center ${
+                                      comingSoon ? 'opacity-90' : ''
                                     }`
                               }
                             />

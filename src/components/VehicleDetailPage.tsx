@@ -110,16 +110,16 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
       </div>
 
       {/* Showroom Stage Header */}
-      <section className="relative bg-[#C9D0D5] overflow-hidden">
+      <section className="relative bg-[#15191D] text-white overflow-hidden">
         <div
           aria-hidden="true"
-          className="hidden lg:block absolute inset-y-0 right-0 w-[36%] bg-[#303840]"
+          className="hidden lg:block absolute inset-y-0 right-0 w-[36%] bg-[#303840]/65"
         />
 
         <div className="relative max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           {/* Active Gallery Frame */}
           <div className="lg:col-span-8 flex flex-col gap-4">
-            <div className="protected-media relative aspect-[16/9] rounded-sm bg-gradient-to-br from-[#DCE1E5] via-[#C9D0D5] to-[#B7C1C8] border border-white/40 overflow-hidden flex items-center justify-center">
+            <div className="protected-media relative aspect-[16/9] rounded-sm bg-[#15191D] border border-white/15 overflow-hidden flex items-center justify-center shadow-[0_24px_48px_rgba(0,0,0,0.45)]">
               {isComingSoon && (
                 <span className="absolute top-4 right-4 z-20 inline-flex items-center px-3 py-1 bg-[#15191D]/90 backdrop-blur-sm text-white border border-white/25 rounded-[2px] text-[10px] font-semibold tracking-[0.2em] uppercase">
                   {dict.comingSoonBadge}
@@ -198,12 +198,14 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                 activeMedia.imageUrl && (
                   <div
                     className={
-                      vehicle.photoStyle === 'editorial' ||
                       activeMedia.kind === 'exterior_interior' ||
+                      vehicle.photoStyle === 'editorial' ||
                       (activeMedia.kind === 'exterior_threequarter' &&
                         (isComingSoon || !vehicle.specsVerified))
                         ? 'relative w-full h-full bg-[#15191D]'
-                        : 'w-full h-full p-6 sm:p-10 flex items-center justify-center'
+                        : vehicle.photoStyle === 'studio' && activeMedia.kind === 'exterior_side'
+                          ? 'relative w-full h-full bg-[#C1C9CF] flex items-center justify-center'
+                          : 'w-full h-full p-6 sm:p-10 flex items-center justify-center'
                     }
                   >
                     <VehiclePicture
@@ -215,8 +217,8 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                       fetchPriority="high"
                       sizes="(min-width: 1024px) 64vw, 96vw"
                       className={
-                        vehicle.photoStyle === 'editorial' ||
                         activeMedia.kind === 'exterior_interior' ||
+                        vehicle.photoStyle === 'editorial' ||
                         (activeMedia.kind === 'exterior_threequarter' &&
                           (isComingSoon || !vehicle.specsVerified))
                           ? `w-full h-full object-cover ${
@@ -224,11 +226,12 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                                 ? 'object-center'
                                 : vehicle.photoObjectPosition || 'object-center'
                             }`
-                          : 'w-full h-full object-contain drop-shadow-[0_22px_28px_rgba(21,25,29,0.3)]'
+                          : vehicle.photoStyle === 'studio' && activeMedia.kind === 'exterior_side'
+                            ? 'w-full h-full object-contain object-center'
+                            : 'w-full h-full object-contain drop-shadow-[0_22px_28px_rgba(21,25,29,0.3)]'
                       }
                     />
-                    {(vehicle.photoStyle === 'editorial' ||
-                      activeMedia.kind === 'exterior_interior') && (
+                    {activeMedia.kind === 'exterior_interior' && (
                       <div
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#15191D]/45 via-transparent to-[#15191D]/15"
@@ -271,8 +274,8 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                     onClick={() => setActiveGalleryId(item.id)}
                     className={`px-4 py-2.5 text-[11px] font-semibold tracking-[0.1em] uppercase transition-colors cursor-pointer ${
                       selected
-                        ? 'bg-[#15191D] text-white'
-                        : 'bg-white/85 text-[#303840] hover:bg-white'
+                        ? 'bg-white text-[#15191D]'
+                        : 'bg-[#303840] text-[#DFE4E8] hover:bg-[#303840]/80 hover:text-white'
                     }`}
                   >
                     {item.caption[locale]}
@@ -281,7 +284,7 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
               })}
             </div>
             {vehicle.assetStatusNote && (
-              <p className="text-[12px] text-[#303840]/85 leading-relaxed">
+              <p className="text-[12px] text-[#C9D0D5]/90 leading-relaxed">
                 {vehicle.assetStatusNote[locale]}
               </p>
             )}
@@ -522,7 +525,9 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                     className={`protected-media relative aspect-[16/9] rounded-sm flex items-center justify-center overflow-hidden ${
                       item.photoStyle === 'editorial'
                         ? 'bg-[#15191D]'
-                        : 'bg-[#DFE4E8] p-3'
+                        : item.photoStyle === 'studio'
+                          ? 'bg-[#C1C9CF]'
+                          : 'bg-[#DFE4E8] p-3'
                     }`}
                   >
                     {itemSoon && (
@@ -540,7 +545,7 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                       className={
                         item.photoStyle === 'editorial'
                           ? `w-full h-full object-cover ${item.photoObjectPosition || 'object-center'} transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none`
-                          : 'w-full h-full object-contain transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none'
+                          : 'w-full h-full object-contain object-center transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none'
                       }
                     />
                     {item.photoStyle === 'editorial' && (

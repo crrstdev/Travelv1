@@ -13,16 +13,22 @@ interface VehiclePictureProps {
 }
 
 const AVIF_AVAILABLE_SOURCES = new Set([
+  '/src/assets/vehicles/alphard-malang.webp',
   '/src/assets/vehicles/alphard-threequarter.webp',
+  '/src/assets/vehicles/avanza-malang.webp',
   '/src/assets/vehicles/avanza-threequarter.webp',
   '/src/assets/vehicles/fortuner-threequarter.webp',
   '/src/assets/vehicles/hero-bromo-road.webp',
+  '/src/assets/vehicles/hiace-commuter-malang.webp',
   '/src/assets/vehicles/hiace-premio-luxury-side.webp',
   '/src/assets/vehicles/hiace-premio-luxury-threequarter.webp',
+  '/src/assets/vehicles/hiace-premio-malang.webp',
   '/src/assets/vehicles/hiace-premio-threequarter.webp',
   '/src/assets/vehicles/honda-brio-side.webp',
   '/src/assets/vehicles/honda-brio-threequarter.webp',
+  '/src/assets/vehicles/innova-reborn-malang.webp',
   '/src/assets/vehicles/innova-reborn-threequarter.webp',
+  '/src/assets/vehicles/innova-zenix-malang.webp',
 ]);
 
 /**
@@ -43,13 +49,15 @@ export const VehiclePicture: React.FC<VehiclePictureProps> = ({
   const avifSrc = AVIF_AVAILABLE_SOURCES.has(src)
     ? src.replace(/\.webp$/, '.avif')
     : null;
+  const isStudioSide = src.endsWith('-studio-side.webp');
+  const fallbackSrc = isStudioSide ? src.replace(/\.webp$/, '.jpg') : src;
 
   return (
     <picture className="contents">
       {avifSrc && <source type="image/avif" srcSet={avifSrc} sizes={sizes} />}
       {src.endsWith('.webp') && <source type="image/webp" srcSet={src} sizes={sizes} />}
       <img
-        src={src}
+        src={fallbackSrc}
         alt={alt}
         width={width}
         height={height}
