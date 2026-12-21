@@ -100,28 +100,40 @@ export const FleetGallerySection: React.FC<FleetGallerySectionProps> = ({
                 data-vehicle-status={vehicle.status}
                 className="group flex flex-col border-b border-[#C9D0D5] pb-7 transition-colors"
               >
-                {/* Studio Silver Showcase Stage (crawlable <a> for Google internal links) */}
+                {/* Standardized 16:9 Vehicle Media Stage (crawlable <a> for Google internal links) */}
                 <a
                   href={detailHref}
                   onClick={(e) => {
                     e.preventDefault();
                     onOpenDetail(vehicle);
                   }}
-                  className="relative w-full aspect-[16/10] bg-gradient-to-br from-[#DFE4E8] via-[#C9D0D5] to-[#B7C1C8] overflow-hidden flex items-center justify-center p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15191D]"
+                  className={`protected-media relative w-full aspect-[16/9] rounded-sm overflow-hidden flex items-center justify-center text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15191D] ${
+                    vehicle.photoStyle === 'editorial'
+                      ? 'bg-[#15191D]'
+                      : 'bg-gradient-to-br from-[#DFE4E8] via-[#C9D0D5] to-[#B7C1C8] p-5'
+                  }`}
                   aria-label={`${dict.viewDetails} ${vehicle.name}`}
                 >
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 right-0 w-[34%] bg-[#303840]/12"
-                    style={{ clipPath: 'polygon(40% 0%, 100% 0%, 100% 100%, 0% 100%)' }}
-                  />
-                  <span className="absolute top-4 left-4 font-mono-num text-[11px] tracking-[0.14em] text-[#303840]/80">
+                  {vehicle.photoStyle !== 'editorial' && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-0 right-0 w-[34%] bg-[#303840]/12"
+                      style={{ clipPath: 'polygon(40% 0%, 100% 0%, 100% 100%, 0% 100%)' }}
+                    />
+                  )}
+                  <span
+                    className={`absolute top-3.5 left-3.5 z-20 font-mono-num text-[11px] tracking-[0.14em] ${
+                      vehicle.photoStyle === 'editorial'
+                        ? 'text-white/95 drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)]'
+                        : 'text-[#303840]/80'
+                    }`}
+                  >
                     {vehicle.orderNumber}
                   </span>
 
                   {isComingSoon && (
                     <span
-                      className="absolute top-4 right-4 z-20 inline-flex items-center px-3 py-1 bg-[#15191D] text-white border border-white/25 text-[10px] font-semibold tracking-[0.2em] uppercase"
+                      className="absolute top-3.5 right-3.5 z-20 inline-flex items-center px-2.5 py-1 bg-[#15191D]/90 backdrop-blur-sm text-white border border-white/25 rounded-[2px] text-[10px] font-semibold tracking-[0.18em] uppercase"
                     >
                       {dict.comingSoonBadge}
                     </span>
@@ -133,10 +145,22 @@ export const FleetGallerySection: React.FC<FleetGallerySectionProps> = ({
                     width={vehicle.sideImageWidth}
                     height={vehicle.sideImageHeight}
                     loading="lazy"
-                    className={`relative z-10 w-full h-full object-contain drop-shadow-[0_14px_20px_rgba(21,25,29,0.28)] transition-transform duration-300 group-hover:scale-[1.03] ${
-                      isComingSoon ? 'opacity-92' : ''
-                    }`}
+                    sizes="(min-width: 1280px) 30vw, (min-width: 768px) 46vw, 94vw"
+                    className={
+                      vehicle.photoStyle === 'editorial'
+                        ? `w-full h-full object-cover ${vehicle.photoObjectPosition || 'object-center'} transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none`
+                        : `relative z-10 w-full h-full object-contain drop-shadow-[0_14px_20px_rgba(21,25,29,0.28)] transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none ${
+                            isComingSoon ? 'opacity-92' : ''
+                          }`
+                    }
                   />
+
+                  {vehicle.photoStyle === 'editorial' && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-[#15191D]/35 via-transparent to-[#15191D]/30"
+                    />
+                  )}
                 </a>
 
                 {/* Unboxed Typographic Metadata */}

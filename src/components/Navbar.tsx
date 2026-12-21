@@ -8,7 +8,7 @@ import { BrandMark } from './BrandMark';
 interface NavbarProps {
   locale: Locale;
   activeView: PageView;
-  isHeroOverlay: boolean;
+  heroSurface?: 'dark' | 'light';
   onChangeLocale: (next: Locale) => void;
   onNavigateView: (view: PageView) => void;
 }
@@ -16,7 +16,7 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({
   locale,
   activeView,
-  isHeroOverlay,
+  heroSurface = 'light',
   onChangeLocale,
   onNavigateView,
 }) => {
@@ -25,13 +25,30 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 50);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const solid = scrolled || !isHeroOverlay || mobileOpen;
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [activeView]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
+
+  const isDarkSurface = scrolled || mobileOpen;
+  const useLightInk = isDarkSurface || heroSurface === 'dark';
 
   const isActive = (view: PageView) => {
     if (view === 'fleet') return activeView === 'fleet' || activeView === 'vehicle';
@@ -54,13 +71,15 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
-        solid
-          ? 'bg-white/96 backdrop-blur-md border-b border-[#C9D0D5]/70 shadow-[0_1px_16px_rgba(21,25,29,0.06)]'
-          : 'bg-white/90 backdrop-blur-md border-b border-[#C9D0D5]/60'
+      data-navbar-scrolled={scrolled ? 'true' : 'false'}
+      data-navbar-surface={useLightInk ? 'light-ink' : 'dark-ink'}
+      className={`fixed top-0 left-0 right-0 z-50 w-full border-b transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ease-in-out motion-reduce:transition-none ${
+        isDarkSurface
+          ? 'bg-[#15191D]/88 backdrop-blur-xl border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.28)]'
+          : 'bg-transparent border-transparent shadow-none'
       }`}
     >
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 lg:h-20 flex items-center justify-between gap-4 lg:gap-8">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 lg:h-20 flex items-center justify-between gap-4 xl:gap-6">
         {/* Brand Emblem */}
         <a
           href={buildAppRoute(locale, 'home')}
@@ -69,14 +88,19 @@ export const Navbar: React.FC<NavbarProps> = ({
             setMobileOpen(false);
             onNavigateView('home');
           }}
-          className="shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#303840]"
+          className={`shrink-0 focus-visible:outline-none focus-visible:ring-2 ${
+            useLightInk ? 'focus-visible:ring-white/70' : 'focus-visible:ring-[#303840]'
+          }`}
           aria-label="Sahabat Holiday"
         >
-          <BrandMark variant="dark" />
+          <BrandMark variant={useLightInk ? 'light' : 'dark'} />
         </a>
 
-        {/* Multi-page navigation links with active indicator */}
-        <nav aria-label={locale === 'id' ? 'Navigasi Utama' : 'Primary Navigation'} className="hidden lg:flex items-center gap-4 xl:gap-6">
+        {/* Multi-page navigation links grouped cleanly after logo so homepage diagonal backdrop stays clear */}
+        <nav
+          aria-label={locale === 'id' ? 'Navigasi Utama' : 'Primary Navigation'}
+          className="hidden xl:flex items-center gap-4 2xl:gap-5 mr-auto"
+        >
           {navItems.map((item) => {
             const active = isActive(item.view);
             const href = buildAppRoute(locale, item.view);
@@ -89,10 +113,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   e.preventDefault();
                   onNavigateView(item.view);
                 }}
-                className={`text-[12px] font-medium tracking-[0.12em] uppercase whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#303840] ${
-                  active
-                    ? 'border-[#15191D] text-[#15191D] font-semibold'
-                    : 'border-transparent text-[#303840] hover:text-[#15191D] hover:border-[#303840]/40'
+                className={`text-[11px] 2xl:text-[12px] font-medium tracking-[0.08em] 2xl:tracking-[0.1em] uppercase whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors duration-300 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${
+                  useLightInk
+                    ? active
+                      ? 'border-white text-white font-semibold focus-visible:ring-white/70'
+                      : 'border-transparent text-white/80 hover:text-white hover:border-white/45 focus-visible:ring-white/70'
+                    : active
+                      ? 'border-[#15191D] text-[#15191D] font-semibold focus-visible:ring-[#303840]'
+                      : 'border-transparent text-[#303840] hover:text-[#15191D] hover:border-[#303840]/40 focus-visible:ring-[#303840]'
                 }`}
               >
                 {item.label}
@@ -102,11 +130,15 @@ export const Navbar: React.FC<NavbarProps> = ({
         </nav>
 
         {/* Right Controls: Language Switcher + Booking CTA */}
-        <div className="hidden lg:flex items-center gap-4 shrink-0">
+        <div className="hidden xl:flex items-center gap-3 2xl:gap-4 shrink-0">
           <div
             role="group"
             aria-label={dict.languageLabel}
-            className="flex items-center border border-[#303840]/30 bg-white/80 backdrop-blur-sm"
+            className={`flex items-center border backdrop-blur-sm transition-colors duration-300 motion-reduce:transition-none ${
+              useLightInk
+                ? 'border-white/30 bg-white/10'
+                : 'border-[#303840]/30 bg-white/70'
+            }`}
           >
             {(['id', 'en'] as const).map((langOption) => (
               <button
@@ -115,10 +147,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                 data-lang-switch={langOption}
                 onClick={() => onChangeLocale(langOption)}
                 aria-pressed={locale === langOption}
-                className={`px-2.5 py-1.5 text-[11px] font-semibold tracking-[0.1em] uppercase transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#303840] ${
-                  locale === langOption
-                    ? 'bg-[#15191D] text-white'
-                    : 'text-[#303840] hover:bg-[#C9D0D5]/50'
+                className={`px-2.5 py-1.5 text-[11px] font-semibold tracking-[0.1em] uppercase transition-colors duration-200 motion-reduce:transition-none cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 ${
+                  useLightInk
+                    ? locale === langOption
+                      ? 'bg-white text-[#15191D] focus-visible:ring-white/70'
+                      : 'text-white/85 hover:bg-white/15 focus-visible:ring-white/70'
+                    : locale === langOption
+                      ? 'bg-[#15191D] text-white focus-visible:ring-[#303840]'
+                      : 'text-[#303840] hover:bg-[#C9D0D5]/50 focus-visible:ring-[#303840]'
                 }`}
               >
                 {langOption.toUpperCase()}
@@ -132,7 +168,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               e.preventDefault();
               onNavigateView('booking');
             }}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#15191D] hover:bg-[#303840] text-white text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#303840]"
+            className={`inline-flex items-center gap-2 px-4 py-2.5 text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors duration-300 motion-reduce:transition-none whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 ${
+              useLightInk
+                ? 'bg-white text-[#15191D] hover:bg-[#DFE4E8] focus-visible:ring-white/70'
+                : 'bg-[#15191D] text-white hover:bg-[#303840] focus-visible:ring-[#303840]'
+            }`}
           >
             <MessageCircle className="w-3.5 h-3.5 shrink-0" />
             <span>{bookingLabel}</span>
@@ -140,11 +180,15 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Mobile Controls */}
-        <div className="flex lg:hidden items-center gap-2 shrink-0">
+        <div className="flex xl:hidden items-center gap-2 shrink-0">
           <div
             role="group"
             aria-label={dict.languageLabel}
-            className="flex items-center border border-[#303840]/30 bg-white/90"
+            className={`flex items-center border backdrop-blur-sm transition-colors duration-300 motion-reduce:transition-none ${
+              useLightInk
+                ? 'border-white/30 bg-white/10'
+                : 'border-[#303840]/30 bg-white/70'
+            }`}
           >
             {(['id', 'en'] as const).map((langOption) => (
               <button
@@ -153,8 +197,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                 data-lang-switch-mobile={langOption}
                 onClick={() => onChangeLocale(langOption)}
                 aria-pressed={locale === langOption}
-                className={`px-2 py-1.5 text-[11px] font-semibold tracking-[0.08em] uppercase cursor-pointer ${
-                  locale === langOption ? 'bg-[#15191D] text-white' : 'text-[#303840]'
+                className={`px-2 py-1.5 text-[11px] font-semibold tracking-[0.08em] uppercase cursor-pointer transition-colors duration-200 motion-reduce:transition-none ${
+                  useLightInk
+                    ? locale === langOption
+                      ? 'bg-white text-[#15191D]'
+                      : 'text-white/85'
+                    : locale === langOption
+                      ? 'bg-[#15191D] text-white'
+                      : 'text-[#303840]'
                 }`}
               >
                 {langOption.toUpperCase()}
@@ -166,17 +216,27 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? dict.closeMenu : dict.openMenu}
             aria-expanded={mobileOpen}
-            className="w-10 h-10 inline-flex items-center justify-center bg-white/90 border border-[#303840]/20 text-[#15191D] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#303840]"
+            className={`w-10 h-10 inline-flex items-center justify-center border backdrop-blur-sm cursor-pointer transition-colors duration-300 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${
+              useLightInk
+                ? 'bg-white/10 border-white/25 text-white hover:bg-white/20 focus-visible:ring-white/70'
+                : 'bg-white/70 border-[#303840]/25 text-[#15191D] hover:bg-white focus-visible:ring-[#303840]'
+            }`}
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Drawer (Dark semi-transparent glassmorphic overlay for guaranteed readability) */}
       {mobileOpen && (
-        <div className="lg:hidden bg-white border-t border-[#C9D0D5]/70 px-5 py-5 space-y-4">
-          <nav className="flex flex-col divide-y divide-[#C9D0D5]/50">
+        <div
+          data-mobile-drawer="open"
+          className="xl:hidden bg-[#15191D]/95 backdrop-blur-xl border-t border-white/10 px-5 py-5 space-y-4 shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
+        >
+          <nav
+            aria-label={locale === 'id' ? 'Navigasi Mobile' : 'Mobile Navigation'}
+            className="flex flex-col divide-y divide-white/10"
+          >
             {navItems.map((item) => {
               const active = isActive(item.view);
               return (
@@ -189,12 +249,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                     setMobileOpen(false);
                     onNavigateView(item.view);
                   }}
-                  className={`py-3.5 text-left text-[13px] tracking-[0.12em] uppercase flex items-center justify-between ${
-                    active ? 'font-bold text-[#15191D]' : 'font-medium text-[#303840]'
+                  className={`py-3.5 text-left text-[13px] tracking-[0.12em] uppercase flex items-center justify-between transition-colors motion-reduce:transition-none ${
+                    active ? 'font-semibold text-white' : 'font-medium text-white/80 hover:text-white'
                   }`}
                 >
                   <span>{item.label}</span>
-                  {active && <span className="w-1.5 h-1.5 bg-[#15191D]" />}
+                  {active && <span className="w-1.5 h-1.5 bg-white" />}
                 </a>
               );
             })}
@@ -206,7 +266,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               setMobileOpen(false);
               onNavigateView('booking');
             }}
-            className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 bg-[#15191D] text-white text-[12px] font-semibold tracking-[0.12em] uppercase"
+            className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 bg-white hover:bg-[#DFE4E8] text-[#15191D] text-[12px] font-semibold tracking-[0.12em] uppercase transition-colors motion-reduce:transition-none"
           >
             <MessageCircle className="w-4 h-4" />
             <span>{bookingLabel}</span>

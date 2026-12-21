@@ -280,7 +280,7 @@ export const ARTICLES: ArticleItem[] = [
     readMinutes: 4,
     heroImage: '/src/assets/vehicles/hiace-premio-luxury-threequarter.webp',
     heroImageWidth: 1280,
-    heroImageHeight: 714,
+    heroImageHeight: 720,
     heroImageAlt: {
       id: 'Toyota Hiace Premio Luxury untuk perjalanan rombongan di Malang',
       en: 'Toyota Hiace Premio Luxury for executive group transport in Malang',

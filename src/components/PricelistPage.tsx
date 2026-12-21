@@ -231,7 +231,11 @@ export const PricelistPage: React.FC<PricelistPageProps> = ({
                               e.preventDefault();
                               onOpenVehicleDetail(vehicle);
                             }}
-                            className="w-24 sm:w-28 aspect-[16/10] bg-gradient-to-br from-[#DFE4E8] via-[#C9D0D5] to-[#B7C1C8] p-2 shrink-0 flex items-center justify-center overflow-hidden"
+                            className={`protected-media w-24 sm:w-28 aspect-[16/9] rounded-sm shrink-0 flex items-center justify-center overflow-hidden ${
+                              vehicle.photoStyle === 'editorial'
+                                ? 'bg-[#15191D]'
+                                : 'bg-gradient-to-br from-[#DFE4E8] via-[#C9D0D5] to-[#B7C1C8] p-2'
+                            }`}
                           >
                             <VehiclePicture
                               src={vehicle.sideImage}
@@ -239,9 +243,15 @@ export const PricelistPage: React.FC<PricelistPageProps> = ({
                               width={vehicle.sideImageWidth}
                               height={vehicle.sideImageHeight}
                               loading="lazy"
-                              className={`w-full h-full object-contain ${
-                                comingSoon ? 'opacity-80' : ''
-                              }`}
+                              className={
+                                vehicle.photoStyle === 'editorial'
+                                  ? `w-full h-full object-cover ${vehicle.photoObjectPosition || 'object-center'} ${
+                                      comingSoon ? 'opacity-90' : ''
+                                    }`
+                                  : `w-full h-full object-contain ${
+                                      comingSoon ? 'opacity-80' : ''
+                                    }`
+                              }
                             />
                           </a>
                           <div className="min-w-0">

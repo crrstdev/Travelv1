@@ -195,14 +195,26 @@ export const HomePage: React.FC<HomePageProps> = ({
                       e.preventDefault();
                       onOpenVehicleDetail(vehicle);
                     }}
-                    className="relative aspect-[16/10] bg-gradient-to-br from-[#DFE4E8] via-[#C9D0D5] to-[#B7C1C8] p-5 flex items-center justify-center overflow-hidden"
+                    className={`protected-media relative aspect-[16/9] rounded-sm flex items-center justify-center overflow-hidden ${
+                      vehicle.photoStyle === 'editorial'
+                        ? 'bg-[#15191D]'
+                        : 'bg-gradient-to-br from-[#DFE4E8] via-[#C9D0D5] to-[#B7C1C8] p-5'
+                    }`}
                   >
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-y-0 right-0 w-[34%] bg-[#303840]/12"
-                      style={{ clipPath: 'polygon(40% 0%, 100% 0%, 100% 100%, 0% 100%)' }}
-                    />
-                    <span className="absolute top-3.5 left-4 font-mono-num text-[11px] tracking-[0.14em] text-[#303840]/80">
+                    {vehicle.photoStyle !== 'editorial' && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-y-0 right-0 w-[34%] bg-[#303840]/12"
+                        style={{ clipPath: 'polygon(40% 0%, 100% 0%, 100% 100%, 0% 100%)' }}
+                      />
+                    )}
+                    <span
+                      className={`absolute top-3.5 left-4 z-20 font-mono-num text-[11px] tracking-[0.14em] ${
+                        vehicle.photoStyle === 'editorial'
+                          ? 'text-white/95 drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)]'
+                          : 'text-[#303840]/80'
+                      }`}
+                    >
                       {vehicle.orderNumber}
                     </span>
                     <VehiclePicture
@@ -211,8 +223,19 @@ export const HomePage: React.FC<HomePageProps> = ({
                       width={vehicle.sideImageWidth}
                       height={vehicle.sideImageHeight}
                       loading="lazy"
-                      className="relative z-10 w-full h-full object-contain drop-shadow-[0_14px_20px_rgba(21,25,29,0.28)] transition-transform duration-300 group-hover:scale-[1.03]"
+                      sizes="(min-width: 768px) 31vw, 94vw"
+                      className={
+                        vehicle.photoStyle === 'editorial'
+                          ? `w-full h-full object-cover ${vehicle.photoObjectPosition || 'object-center'} transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none`
+                          : 'relative z-10 w-full h-full object-contain drop-shadow-[0_14px_20px_rgba(21,25,29,0.28)] transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none'
+                      }
                     />
+                    {vehicle.photoStyle === 'editorial' && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-[#15191D]/30 via-transparent to-[#15191D]/25"
+                      />
+                    )}
                   </a>
 
                   <p className="mt-4 text-[11px] tracking-[0.12em] uppercase text-[#303840]/80">

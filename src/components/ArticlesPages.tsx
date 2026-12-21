@@ -57,7 +57,7 @@ export const ArticlesDirectoryPage: React.FC<ArticlesDirectoryPageProps> = ({
                       e.preventDefault();
                       onOpenArticle(article);
                     }}
-                    className="relative aspect-[16/10] bg-[#DFE4E8] overflow-hidden block"
+                    className="protected-media relative aspect-[16/9] rounded-sm bg-[#DFE4E8] overflow-hidden block"
                   >
                     <VehiclePicture
                       src={article.heroImage}
@@ -65,7 +65,7 @@ export const ArticlesDirectoryPage: React.FC<ArticlesDirectoryPageProps> = ({
                       width={article.heroImageWidth}
                       height={article.heroImageHeight}
                       loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
                     />
                   </a>
 
@@ -329,14 +329,24 @@ export const ArticleDetailPage: React.FC<ArticleDetailPageProps> = ({
                     }}
                     className="group bg-white border border-[#C9D0D5] p-4 flex flex-col hover:border-[#15191D] transition-colors"
                   >
-                    <div className="aspect-[16/10] bg-[#DFE4E8] p-3 flex items-center justify-center overflow-hidden">
+                    <div
+                      className={`protected-media aspect-[16/9] rounded-sm flex items-center justify-center overflow-hidden ${
+                        v.photoStyle === 'editorial'
+                          ? 'bg-[#15191D]'
+                          : 'bg-[#DFE4E8] p-3'
+                      }`}
+                    >
                       <VehiclePicture
                         src={v.sideImage}
                         alt={v.sideImageAlt[locale]}
                         width={v.sideImageWidth}
                         height={v.sideImageHeight}
                         loading="lazy"
-                        className="w-full h-full object-contain group-hover:scale-105 transition-transform"
+                        className={
+                          v.photoStyle === 'editorial'
+                            ? `w-full h-full object-cover ${v.photoObjectPosition || 'object-center'} group-hover:scale-[1.04] transition-transform duration-500 motion-reduce:transition-none`
+                            : 'w-full h-full object-contain group-hover:scale-105 transition-transform motion-reduce:transition-none'
+                        }
                       />
                     </div>
                     <p className="mt-3 text-[10px] uppercase tracking-[0.12em] text-[#303840]/80">

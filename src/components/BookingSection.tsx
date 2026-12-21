@@ -489,8 +489,12 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                       }`}
                     >
                       <div
-                        className={`w-24 h-16 shrink-0 flex items-center justify-center p-1.5 ${
-                          selected ? 'bg-[#303840]' : 'bg-[#F4F6F7]'
+                        className={`protected-media w-24 aspect-[16/9] rounded-sm shrink-0 flex items-center justify-center overflow-hidden ${
+                          v.photoStyle === 'editorial'
+                            ? 'bg-[#15191D]'
+                            : selected
+                              ? 'bg-[#303840] p-1.5'
+                              : 'bg-[#F4F6F7] p-1.5'
                         }`}
                       >
                         <VehiclePicture
@@ -499,7 +503,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                           width={v.sideImageWidth}
                           height={v.sideImageHeight}
                           loading="lazy"
-                          className="w-full h-full object-contain"
+                          className={
+                            v.photoStyle === 'editorial'
+                              ? `w-full h-full object-cover ${v.photoObjectPosition || 'object-center'}`
+                              : 'w-full h-full object-contain'
+                          }
                         />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -1023,14 +1031,24 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           {/* Right Sticky Summary & Big Book Now Button */}
           <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-5">
             <div className="bg-[#15191D] text-white p-6 sm:p-7">
-              <div className="aspect-[16/9] bg-[#303840]/60 p-4 flex items-center justify-center mb-5">
+              <div
+                className={`protected-media aspect-[16/9] rounded-sm overflow-hidden flex items-center justify-center mb-5 ${
+                  activeVehicle.photoStyle === 'editorial'
+                    ? 'bg-[#15191D]'
+                    : 'bg-[#303840]/60 p-4'
+                }`}
+              >
                 <VehiclePicture
                   src={activeVehicle.sideImage}
                   alt={activeVehicle.sideImageAlt[locale]}
                   width={activeVehicle.sideImageWidth}
                   height={activeVehicle.sideImageHeight}
                   loading="lazy"
-                  className="w-full h-full object-contain"
+                  className={
+                    activeVehicle.photoStyle === 'editorial'
+                      ? `w-full h-full object-cover ${activeVehicle.photoObjectPosition || 'object-center'}`
+                      : 'w-full h-full object-contain'
+                  }
                 />
               </div>
 

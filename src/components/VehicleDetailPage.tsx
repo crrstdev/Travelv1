@@ -119,9 +119,9 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
         <div className="relative max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           {/* Active Gallery Frame */}
           <div className="lg:col-span-8 flex flex-col gap-4">
-            <div className="protected-media relative aspect-[16/9] bg-gradient-to-br from-[#DCE1E5] via-[#C9D0D5] to-[#B7C1C8] border border-white/40 overflow-hidden flex items-center justify-center">
+            <div className="protected-media relative aspect-[16/9] rounded-sm bg-gradient-to-br from-[#DCE1E5] via-[#C9D0D5] to-[#B7C1C8] border border-white/40 overflow-hidden flex items-center justify-center">
               {isComingSoon && (
-                <span className="absolute top-4 left-4 z-20 inline-flex items-center px-3.5 py-1.5 bg-[#15191D] text-white border border-white/25 text-[10px] font-semibold tracking-[0.22em] uppercase">
+                <span className="absolute top-4 right-4 z-20 inline-flex items-center px-3 py-1 bg-[#15191D]/90 backdrop-blur-sm text-white border border-white/25 rounded-[2px] text-[10px] font-semibold tracking-[0.2em] uppercase">
                   {dict.comingSoonBadge}
                 </span>
               )}
@@ -198,10 +198,11 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                 activeMedia.imageUrl && (
                   <div
                     className={
+                      vehicle.photoStyle === 'editorial' ||
                       activeMedia.kind === 'exterior_interior' ||
                       (activeMedia.kind === 'exterior_threequarter' &&
                         (isComingSoon || !vehicle.specsVerified))
-                        ? 'relative w-full h-full'
+                        ? 'relative w-full h-full bg-[#15191D]'
                         : 'w-full h-full p-6 sm:p-10 flex items-center justify-center'
                     }
                   >
@@ -212,21 +213,42 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                       height={activeMedia.imageHeight}
                       loading="eager"
                       fetchPriority="high"
+                      sizes="(min-width: 1024px) 64vw, 96vw"
                       className={
+                        vehicle.photoStyle === 'editorial' ||
                         activeMedia.kind === 'exterior_interior' ||
                         (activeMedia.kind === 'exterior_threequarter' &&
                           (isComingSoon || !vehicle.specsVerified))
-                          ? 'w-full h-full object-cover'
+                          ? `w-full h-full object-cover ${
+                              activeMedia.kind === 'exterior_interior'
+                                ? 'object-center'
+                                : vehicle.photoObjectPosition || 'object-center'
+                            }`
                           : 'w-full h-full object-contain drop-shadow-[0_22px_28px_rgba(21,25,29,0.3)]'
                       }
                     />
+                    {(vehicle.photoStyle === 'editorial' ||
+                      activeMedia.kind === 'exterior_interior') && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#15191D]/45 via-transparent to-[#15191D]/15"
+                      />
+                    )}
                     {activeMedia.kind === 'exterior_interior' && (
-                      <span className="absolute bottom-3 left-3 bg-[#15191D]/85 text-white px-3 py-1.5 text-[10px] tracking-[0.12em] uppercase">
+                      <span className="absolute bottom-3 left-3 z-10 bg-[#15191D]/85 backdrop-blur-sm text-white px-3 py-1.5 rounded-[2px] text-[10px] tracking-[0.12em] uppercase">
                         {locale === 'id'
                           ? 'Referensi visual interior kelas luxury'
                           : 'Visual reference for luxury class interior'}
                       </span>
                     )}
+                    {activeMedia.kind !== 'exterior_interior' &&
+                      vehicle.assetStatusNote && (
+                        <span className="absolute bottom-3 left-3 z-10 bg-[#15191D]/80 backdrop-blur-sm text-white/95 px-3 py-1 rounded-[2px] text-[10px] tracking-[0.06em]">
+                          {locale === 'id'
+                            ? 'Foto referensi visual sementara'
+                            : 'Temporary visual reference photo'}
+                        </span>
+                      )}
                   </div>
                 )
               )}
@@ -258,6 +280,11 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                 );
               })}
             </div>
+            {vehicle.assetStatusNote && (
+              <p className="text-[12px] text-[#303840]/85 leading-relaxed">
+                {vehicle.assetStatusNote[locale]}
+              </p>
+            )}
           </div>
 
           {/* Vehicle Hero Info Panel (Solid #303840 for high contrast) */}
@@ -491,9 +518,15 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                   }}
                   className="group block text-left border-b border-[#C9D0D5] pb-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15191D]"
                 >
-                  <div className="relative aspect-[16/10] bg-[#DFE4E8] p-3 flex items-center justify-center overflow-hidden">
+                  <div
+                    className={`protected-media relative aspect-[16/9] rounded-sm flex items-center justify-center overflow-hidden ${
+                      item.photoStyle === 'editorial'
+                        ? 'bg-[#15191D]'
+                        : 'bg-[#DFE4E8] p-3'
+                    }`}
+                  >
                     {itemSoon && (
-                      <span className="absolute top-3 right-3 z-10 inline-flex items-center px-2.5 py-0.5 bg-[#15191D] text-white border border-white/25 text-[9px] font-semibold tracking-[0.18em] uppercase">
+                      <span className="absolute top-3 right-3 z-20 inline-flex items-center px-2.5 py-0.5 bg-[#15191D]/90 backdrop-blur-sm text-white border border-white/25 rounded-[2px] text-[9px] font-semibold tracking-[0.18em] uppercase">
                         {dict.comingSoonBadge}
                       </span>
                     )}
@@ -503,8 +536,19 @@ export const VehicleDetailPage: React.FC<VehicleDetailPageProps> = ({
                       width={item.sideImageWidth}
                       height={item.sideImageHeight}
                       loading="lazy"
-                      className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
+                      sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 94vw"
+                      className={
+                        item.photoStyle === 'editorial'
+                          ? `w-full h-full object-cover ${item.photoObjectPosition || 'object-center'} transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none`
+                          : 'w-full h-full object-contain transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none'
+                      }
                     />
+                    {item.photoStyle === 'editorial' && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-[#15191D]/25 via-transparent to-[#15191D]/20"
+                      />
+                    )}
                   </div>
                   <p className="mt-3 text-[11px] uppercase tracking-[0.1em] text-[#303840]/80">
                     {item.categoryLabel[locale]}

@@ -199,18 +199,30 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                 aria-current={active ? 'true' : undefined}
                 className="group flex items-center gap-3 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15191D]"
               >
-                <span className="w-[70px] h-[30px] flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+                <span
+                  className={`w-[70px] h-[39px] flex items-center justify-center transition-transform duration-200 group-hover:scale-105 ${
+                    vehicle.photoStyle === 'editorial'
+                      ? 'rounded-[2px] overflow-hidden ring-1 ring-[#15191D]/20 bg-[#15191D]'
+                      : ''
+                  }`}
+                >
                   <VehiclePicture
                     src={vehicle.sideImage}
                     alt={vehicle.name}
                     width={vehicle.sideImageWidth}
                     height={vehicle.sideImageHeight}
                     loading="eager"
-                    className={`w-full h-full object-contain transition-opacity duration-200 ${
-                      active
-                        ? 'opacity-100 drop-shadow-[0_4px_6px_rgba(21,25,29,0.28)]'
-                        : 'opacity-55 group-hover:opacity-90'
-                    }`}
+                    className={
+                      vehicle.photoStyle === 'editorial'
+                        ? `w-full h-full object-cover ${vehicle.photoObjectPosition || 'object-center'} transition-opacity duration-200 ${
+                            active ? 'opacity-100 ring-1 ring-white/40' : 'opacity-70 group-hover:opacity-100'
+                          }`
+                        : `w-full h-full object-contain transition-opacity duration-200 ${
+                            active
+                              ? 'opacity-100 drop-shadow-[0_4px_6px_rgba(21,25,29,0.28)]'
+                              : 'opacity-55 group-hover:opacity-90'
+                          }`
+                    }
                   />
                 </span>
                 <span
@@ -234,7 +246,11 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
           {/* Oversized Thin Display Model Typography */}
           <div
             key={`title-${currentVehicle.slug}`}
-            className="animate-title-in w-full text-center pointer-events-none select-none z-0 -mb-5 sm:-mb-10 lg:-mb-14"
+            className={`animate-title-in w-full text-center pointer-events-none select-none z-0 ${
+              currentVehicle.photoStyle === 'editorial'
+                ? 'mb-3 sm:mb-4 lg:mb-4'
+                : '-mb-5 sm:-mb-10 lg:-mb-14'
+            }`}
           >
             <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 mb-2">
               <p className="text-[10px] sm:text-[11px] font-medium tracking-[0.2em] uppercase text-[#303840]">
@@ -255,18 +271,49 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
             </p>
           </div>
 
-          {/* Transparent AVIF/WebP Vehicle Cutout centered over diagonal split */}
-          <div className="relative z-10 w-full max-w-[920px] flex items-center justify-center">
-            <VehiclePicture
-              key={currentVehicle.slug}
-              src={currentVehicle.sideImage}
-              alt={currentVehicle.sideImageAlt[locale]}
-              width={currentVehicle.sideImageWidth}
-              height={currentVehicle.sideImageHeight}
-              loading="eager"
-              fetchPriority="high"
-              className="animate-vehicle-in w-full h-auto max-h-[34vh] sm:max-h-[44vh] lg:max-h-[48vh] object-contain drop-shadow-[0_22px_28px_rgba(21,25,29,0.34)]"
-            />
+          {/* Active Hero Vehicle Visual: Framed 16:9 editorial photo or floating side cutout */}
+          <div
+            className={`relative z-10 w-full flex items-center justify-center ${
+              currentVehicle.photoStyle === 'editorial' ? 'mt-0' : 'mt-2'
+            }`}
+          >
+            {currentVehicle.photoStyle === 'editorial' ? (
+              <div className="protected-media animate-vehicle-in relative w-full max-w-[640px] lg:max-w-[660px] aspect-[16/9] rounded-sm overflow-hidden shadow-[0_28px_60px_rgba(21,25,29,0.42)] ring-1 ring-white/25 bg-[#15191D]">
+                <VehiclePicture
+                  key={currentVehicle.slug}
+                  src={currentVehicle.sideImage}
+                  alt={currentVehicle.sideImageAlt[locale]}
+                  width={currentVehicle.sideImageWidth}
+                  height={currentVehicle.sideImageHeight}
+                  loading="eager"
+                  fetchPriority="high"
+                  sizes="(min-width: 1024px) 660px, 92vw"
+                  className={`w-full h-full object-cover ${currentVehicle.photoObjectPosition || 'object-center'}`}
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#15191D]/30 via-transparent to-[#15191D]/15"
+                />
+                {isComingSoon && (
+                  <span className="absolute top-3.5 right-3.5 z-20 inline-flex items-center px-3 py-1 bg-[#15191D]/90 backdrop-blur-sm text-white border border-white/25 rounded-[2px] text-[10px] font-semibold tracking-[0.2em] uppercase">
+                    {dict.comingSoonBadge}
+                  </span>
+                )}
+              </div>
+            ) : (
+              <div className="w-full max-w-[920px] flex items-center justify-center">
+                <VehiclePicture
+                  key={currentVehicle.slug}
+                  src={currentVehicle.sideImage}
+                  alt={currentVehicle.sideImageAlt[locale]}
+                  width={currentVehicle.sideImageWidth}
+                  height={currentVehicle.sideImageHeight}
+                  loading="eager"
+                  fetchPriority="high"
+                  className="animate-vehicle-in w-full h-auto max-h-[34vh] sm:max-h-[44vh] lg:max-h-[48vh] object-contain drop-shadow-[0_22px_28px_rgba(21,25,29,0.34)]"
+                />
+              </div>
+            )}
           </div>
 
           {/* Slim Prev / Next Arrows */}

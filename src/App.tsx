@@ -201,14 +201,17 @@ export default function App() {
   };
 
   const dict = TRANSLATIONS[route.lang];
-  const isHeroOverlay = route.view === 'home';
+  const heroSurface: 'dark' | 'light' =
+    route.view === 'booking' || route.view === 'contact' || route.view === 'mou'
+      ? 'dark'
+      : 'light';
 
   return (
     <div className="min-h-screen bg-white text-[#15191D] flex flex-col overflow-x-hidden">
       <Navbar
         locale={route.lang}
         activeView={route.view}
-        isHeroOverlay={isHeroOverlay}
+        heroSurface={heroSurface}
         onChangeLocale={handleChangeLocale}
         onNavigateView={handleNavigateView}
       />

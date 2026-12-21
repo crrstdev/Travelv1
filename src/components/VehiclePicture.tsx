@@ -17,7 +17,11 @@ const AVIF_AVAILABLE_SOURCES = new Set([
   '/src/assets/vehicles/avanza-threequarter.webp',
   '/src/assets/vehicles/fortuner-threequarter.webp',
   '/src/assets/vehicles/hero-bromo-road.webp',
+  '/src/assets/vehicles/hiace-premio-luxury-side.webp',
+  '/src/assets/vehicles/hiace-premio-luxury-threequarter.webp',
   '/src/assets/vehicles/hiace-premio-threequarter.webp',
+  '/src/assets/vehicles/honda-brio-side.webp',
+  '/src/assets/vehicles/honda-brio-threequarter.webp',
   '/src/assets/vehicles/innova-reborn-threequarter.webp',
 ]);
 
