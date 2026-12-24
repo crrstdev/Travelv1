@@ -202,6 +202,19 @@ export function buildRouteSeoData(
       lang === 'id'
         ? 'MOU Pemesanan Sahabat Holiday, Kesepakatan Rental Mobil Malang, Klausul BBM Tol Parkir, Ketentuan DP dan Refund'
         : 'Sahabat Holiday Booking MOU, Car Rental Agreement Malang, Fuel Tolls Parking Clause, DP and Refund Summary';
+  } else if (view === 'estimator') {
+    title =
+      lang === 'id'
+        ? 'Estimasi Otomatis BBM & Tarif Tol Rental Mobil Malang | Sahabat Holiday'
+        : 'Automated Fuel & Toll Car Rental Estimator Malang | Sahabat Holiday';
+    description =
+      lang === 'id'
+        ? 'Kalkulasi otomatis estimasi biaya BBM, tarif tol Jawa Timur, jasa driver, dan perkiraan total rental mobil Malang berdasarkan rute jalan aktual serta referensi resmi Pertamina & BPJT.'
+        : 'Calculate automated fuel (BBM) and East Java toll estimates for Malang car rental based on real road-network routes and official Pertamina & BPJT reference rates.';
+    keywords =
+      lang === 'id'
+        ? 'Estimasi BBM Rental Mobil Malang, Hitung Tarif Tol Malang Surabaya, Kalkulator Sewa Mobil Malang, Estimasi Rental Mobil Sahabat Holiday'
+        : 'Malang Car Rental Estimator, Fuel Cost Calculator Malang, Malang Surabaya Toll Tariff, Sahabat Holiday Estimator';
   } else if (view === 'vehicle' && vehicle) {
     title = vehicle.seo.title[lang];
     description = vehicle.seo.description[lang];
@@ -287,6 +300,13 @@ export function buildRouteSeoData(
       '@type': 'ListItem',
       position: 2,
       name: lang === 'id' ? 'MOU Pemesanan' : 'Booking MOU',
+      item: canonicalUrl,
+    });
+  } else if (view === 'estimator') {
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: 2,
+      name: lang === 'id' ? 'Estimasi Rental' : 'Rental Estimator',
       item: canonicalUrl,
     });
   }

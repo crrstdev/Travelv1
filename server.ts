@@ -8,6 +8,13 @@ import {
   isKnownPublicPath,
   parseAppRoute,
 } from './src/utils/bookingLogic.ts';
+import {
+  computeRoadRouteServer,
+  getFuelPricesDataset,
+  getTollRatesDataset,
+  searchLocationsServer,
+  startDailyReferenceScheduler,
+} from './server/estimatorService.ts';
 
 const ORIGIN = 'https://sahabatholiday.com';
 
@@ -50,7 +57,8 @@ const SERVER_PAGE_META: Record<
     | 'partners'
     | 'articles'
     | 'terms'
-    | 'mou',
+    | 'mou'
+    | 'estimator',
     ServerSeoMeta
   >
 > = {
@@ -135,6 +143,14 @@ const SERVER_PAGE_META: Record<
         'MOU Pemesanan Sahabat Holiday, Kesepakatan Rental Mobil Malang, Ketentuan DP dan Refund',
       ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
     },
+    estimator: {
+      title: 'Estimasi Otomatis BBM & Tarif Tol Rental Mobil Malang | Sahabat Holiday',
+      description:
+        'Kalkulasi otomatis estimasi biaya BBM, tarif tol Jawa Timur, jasa driver, dan perkiraan total rental mobil Malang berdasarkan rute jalan aktual serta referensi resmi Pertamina & BPJT.',
+      keywords:
+        'Estimasi BBM Rental Mobil Malang, Hitung Tarif Tol Malang Surabaya, Kalkulator Sewa Mobil Malang, Estimasi Rental Mobil Sahabat Holiday',
+      ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
+    },
   },
   en: {
     home: {
@@ -215,6 +231,14 @@ const SERVER_PAGE_META: Record<
         'Booking agreement summary (MOU) for Sahabat Holiday car rental services covering booking terms, 50% DP, booking fee, cancellation, and refund.',
       keywords:
         'Sahabat Holiday Booking MOU, Car Rental Agreement Malang, DP and Refund Summary',
+      ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
+    },
+    estimator: {
+      title: 'Automated Fuel & Toll Car Rental Estimator Malang | Sahabat Holiday',
+      description:
+        'Calculate automated fuel (BBM) and East Java toll estimates for Malang car rental based on real road-network routes and official Pertamina & BPJT reference rates.',
+      keywords:
+        'Malang Car Rental Estimator, Fuel Cost Calculator Malang, Malang Surabaya Toll Tariff, Sahabat Holiday Estimator',
       ogImage: `${ORIGIN}/src/assets/vehicles/hiace-premio-side.webp`,
     },
   },
@@ -746,6 +770,13 @@ function injectRouteSeo(html: string, pathname: string, isNotFound: boolean): st
       name: lang === 'id' ? 'MOU Pemesanan' : 'Booking MOU',
       item: canonicalUrl,
     });
+  } else if (view === 'estimator') {
+    breadcrumbs.push({
+      '@type': 'ListItem',
+      position: 2,
+      name: lang === 'id' ? 'Estimasi Rental' : 'Rental Estimator',
+      item: canonicalUrl,
+    });
   }
   if (view === 'vehicle' && vehicle && vehicleSlug) {
     breadcrumbs.push({
@@ -1046,9 +1077,114 @@ function serveStaticDist(
   fs.createReadStream(fileToServe).pipe(res);
 }
 
+const MAX_JSON_BODY_BYTES = 16 * 1024;
+
+function sendJson(res: http.ServerResponse, statusCode: number, data: unknown): void {
+  res.statusCode = statusCode;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.end(JSON.stringify(data));
+}
+
+function readJsonBody(req: http.IncomingMessage): Promise<unknown> {
+  return new Promise((resolve, reject) => {
+    const contentType = String(req.headers['content-type'] || '').toLowerCase();
+    if (!contentType.includes('application/json')) {
+      reject(new Error('Content-Type must be application/json'));
+      return;
+    }
+    let received = 0;
+    const chunks: Buffer[] = [];
+    req.on('data', (chunk: Buffer) => {
+      received += chunk.length;
+      if (received > MAX_JSON_BODY_BYTES) {
+        req.destroy();
+        reject(new Error('Request body too large'));
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      try {
+        const text = Buffer.concat(chunks).toString('utf-8');
+        resolve(JSON.parse(text));
+      } catch {
+        reject(new Error('Invalid JSON payload'));
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+async function handleApiRequest(
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+): Promise<boolean> {
+  const reqUrl = new URL(req.url || '/', 'http://localhost');
+  const { pathname } = reqUrl;
+
+  if (!pathname.startsWith('/api/')) {
+    return false;
+  }
+
+  try {
+    if (pathname === '/api/fuel-prices' && req.method === 'GET') {
+      const province = (reqUrl.searchParams.get('province') || 'Jawa Timur').slice(0, 60);
+      const dataset = await getFuelPricesDataset(province);
+      sendJson(res, 200, dataset);
+      return true;
+    }
+
+    if (pathname === '/api/toll-rates' && req.method === 'GET') {
+      const dataset = await getTollRatesDataset();
+      sendJson(res, 200, dataset);
+      return true;
+    }
+
+    if (pathname === '/api/geocode' && req.method === 'GET') {
+      const q = (reqUrl.searchParams.get('q') || '').trim();
+      if (q.length < 2 || q.length > 120) {
+        sendJson(res, 400, { error: 'Query must be between 2 and 120 characters.' });
+        return true;
+      }
+      const results = await searchLocationsServer(q);
+      sendJson(res, 200, { results });
+      return true;
+    }
+
+    if (pathname === '/api/route-estimate' && req.method === 'POST') {
+      const body = (await readJsonBody(req)) as { waypoints?: unknown };
+      if (!body || !Array.isArray(body.waypoints)) {
+        sendJson(res, 400, { error: 'Field "waypoints" must be an array.' });
+        return true;
+      }
+      const sanitized = body.waypoints.slice(0, 8).map((wp) => {
+        const obj = wp as { lat?: unknown; lng?: unknown };
+        return { lat: Number(obj?.lat), lng: Number(obj?.lng) };
+      });
+      const result = await computeRoadRouteServer(sanitized);
+      sendJson(res, 200, result);
+      return true;
+    }
+
+    sendJson(res, 404, { error: 'API endpoint not found' });
+    return true;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Server error';
+    const isClientError =
+      msg.includes('JSON') || msg.includes('Content-Type') || msg.includes('too large');
+    sendJson(res, isClientError ? 400 : 502, {
+      error: isClientError ? msg : 'External reference service temporarily unavailable.',
+    });
+    return true;
+  }
+}
+
 async function startServer() {
   const port = Number(process.env.PORT || 3000);
   const isProd = process.env.NODE_ENV === 'production';
+
+  startDailyReferenceScheduler();
 
   let viteMiddlewares:
     | ((
@@ -1076,17 +1212,21 @@ async function startServer() {
   const server = http.createServer((req, res) => {
     applySecurityHeaders(res);
 
-    if (viteMiddlewares) {
-      viteMiddlewares(req, res, () => {
-        if (!res.headersSent) {
-          res.statusCode = 404;
-          res.end('Not Found');
-        }
-      });
-      return;
-    }
+    void handleApiRequest(req, res).then((handled) => {
+      if (handled) return;
 
-    serveStaticDist(req, res, distDir);
+      if (viteMiddlewares) {
+        viteMiddlewares(req, res, () => {
+          if (!res.headersSent) {
+            res.statusCode = 404;
+            res.end('Not Found');
+          }
+        });
+        return;
+      }
+
+      serveStaticDist(req, res, distDir);
+    });
   });
 
   server.listen(port, '0.0.0.0', () => {

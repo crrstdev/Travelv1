@@ -82,7 +82,8 @@ export function isKnownPublicPath(pathname: string): boolean {
         parts[1] === 'partners' ||
         parts[1] === 'artikel' ||
         parts[1] === 'syarat-ketentuan' ||
-        parts[1] === 'mou-pemesanan'
+        parts[1] === 'mou-pemesanan' ||
+        parts[1] === 'estimasi-rental'
       );
     }
     if (parts[0] === 'en') {
@@ -95,7 +96,8 @@ export function isKnownPublicPath(pathname: string): boolean {
         parts[1] === 'partners' ||
         parts[1] === 'articles' ||
         parts[1] === 'terms-and-conditions' ||
-        parts[1] === 'booking-mou'
+        parts[1] === 'booking-mou' ||
+        parts[1] === 'rental-estimator'
       );
     }
   }
@@ -168,6 +170,9 @@ export function parseAppRoute(pathname: string, fallbackLocale: Locale = 'id'): 
     if (second === 'mou-pemesanan') {
       return { lang: 'id', view: 'mou', vehicleSlug: null };
     }
+    if (second === 'estimasi-rental') {
+      return { lang: 'id', view: 'estimator', vehicleSlug: null };
+    }
     return { lang: 'id', view: 'home', vehicleSlug: null };
   }
 
@@ -202,6 +207,9 @@ export function parseAppRoute(pathname: string, fallbackLocale: Locale = 'id'): 
     }
     if (second === 'booking-mou') {
       return { lang: 'en', view: 'mou', vehicleSlug: null };
+    }
+    if (second === 'rental-estimator') {
+      return { lang: 'en', view: 'estimator', vehicleSlug: null };
     }
     return { lang: 'en', view: 'home', vehicleSlug: null };
   }
@@ -264,6 +272,12 @@ export function parseAppRoute(pathname: string, fallbackLocale: Locale = 'id'): 
   if (first === 'booking-mou') {
     return { lang: 'en', view: 'mou', vehicleSlug: null };
   }
+  if (first === 'estimasi-rental') {
+    return { lang: 'id', view: 'estimator', vehicleSlug: null };
+  }
+  if (first === 'rental-estimator') {
+    return { lang: 'en', view: 'estimator', vehicleSlug: null };
+  }
 
   return { lang: fallbackLocale, view: 'home', vehicleSlug: null };
 }
@@ -312,6 +326,9 @@ export function buildAppRoute(
   }
   if (view === 'mou') {
     return lang === 'id' ? '/id/mou-pemesanan/' : '/en/booking-mou/';
+  }
+  if (view === 'estimator') {
+    return lang === 'id' ? '/id/estimasi-rental/' : '/en/rental-estimator/';
   }
   return `/${lang}/`;
 }

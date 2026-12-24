@@ -32,6 +32,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
     { view: 'home', label: locale === 'id' ? 'Beranda' : 'Home' },
     { view: 'fleet', label: locale === 'id' ? 'Armada' : 'Fleet' },
     { view: 'pricelist', label: 'Pricelist' },
+    { view: 'estimator', label: locale === 'id' ? 'Estimasi Rental' : 'Rental Estimator' },
     { view: 'booking', label: 'Booking' },
     { view: 'articles', label: locale === 'id' ? 'Artikel' : 'Articles' },
     { view: 'about', label: locale === 'id' ? 'Tentang Kami' : 'About Us' },

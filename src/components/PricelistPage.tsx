@@ -562,6 +562,17 @@ export const PricelistPage: React.FC<PricelistPageProps> = ({
               <span>{isId ? 'Lanjut ke Halaman Booking' : 'Go to Booking Page'}</span>
             </a>
             <a
+              href={buildAppRoute(locale, 'estimator')}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigateView('estimator');
+              }}
+              className="inline-flex items-center gap-2 px-6 py-3.5 bg-white border border-[#15191D] text-[#15191D] hover:bg-[#15191D] hover:text-white text-[12px] font-semibold tracking-[0.12em] uppercase transition-colors"
+            >
+              <span>{isId ? 'Hitung Estimasi BBM & Tol' : 'Auto Fuel & Toll Estimator'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
+            <a
               href={buildAppRoute(locale, 'terms')}
               onClick={(e) => {
                 e.preventDefault();

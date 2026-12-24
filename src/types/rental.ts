@@ -198,7 +198,8 @@ export type PageView =
   | 'articles'
   | 'article'
   | 'terms'
-  | 'mou';
+  | 'mou'
+  | 'estimator';
 
 export interface AppRoute {
   lang: Locale;

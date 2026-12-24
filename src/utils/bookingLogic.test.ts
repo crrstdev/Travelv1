@@ -25,7 +25,7 @@ import {
 } from './bookingLogic';
 import { buildRouteSeoData, buildVehicleJsonLd } from './seo';
 
-test('parseAppRoute, buildAppRoute, and isKnownPublicPath resolve all 56 ID and EN multi-page SEO URLs accurately', () => {
+test('parseAppRoute, buildAppRoute, and isKnownPublicPath resolve all 58 ID and EN multi-page SEO URLs accurately', () => {
   assert.deepEqual(parseAppRoute('/id/'), { lang: 'id', view: 'home', vehicleSlug: null });
   assert.deepEqual(parseAppRoute('/en/'), { lang: 'en', view: 'home', vehicleSlug: null });
   assert.deepEqual(parseAppRoute('/id/armada/'), { lang: 'id', view: 'fleet', vehicleSlug: null });
@@ -127,13 +127,20 @@ test('parseAppRoute, buildAppRoute, and isKnownPublicPath resolve all 56 ID and 
   assert.equal(buildAppRoute('id', 'vehicle', 'fortuner'), '/id/armada/fortuner/');
   assert.equal(buildAppRoute('id', 'vehicle', 'honda-brio'), '/id/armada/honda-brio/');
 
-  const all56Paths = [
+  assert.deepEqual(parseAppRoute('/id/estimasi-rental/'), { lang: 'id', view: 'estimator', vehicleSlug: null });
+  assert.deepEqual(parseAppRoute('/en/rental-estimator/'), { lang: 'en', view: 'estimator', vehicleSlug: null });
+  assert.equal(buildAppRoute('id', 'estimator'), '/id/estimasi-rental/');
+  assert.equal(buildAppRoute('en', 'estimator'), '/en/rental-estimator/');
+
+  const all58Paths = [
     '/id/',
     '/en/',
     '/id/armada/',
     '/en/fleet/',
     '/id/pricelist/',
     '/en/pricelist/',
+    '/id/estimasi-rental/',
+    '/en/rental-estimator/',
     '/id/booking/',
     '/en/booking/',
     '/id/tentang-kami/',
@@ -161,9 +168,9 @@ test('parseAppRoute, buildAppRoute, and isKnownPublicPath resolve all 56 ID and 
       `/en/fleet/${v.slug}/`,
     ]),
   ];
-  assert.equal(all56Paths.length, 56);
+  assert.equal(all58Paths.length, 58);
   assert.equal(ARTICLES.length, 7);
-  for (const p of all56Paths) {
+  for (const p of all58Paths) {
     assert.equal(isKnownPublicPath(p), true, `Expected known path: ${p}`);
   }
 

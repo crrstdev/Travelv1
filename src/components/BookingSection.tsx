@@ -31,6 +31,7 @@ import type {
 import {
   BOOKING_SERVICE_FEE,
   DRIVER_FEE_PER_DAY,
+  buildAppRoute,
   buildWhatsAppDirectBookingMessage,
   buildWhatsAppDirectBookingUrl,
   calculateBookingCostSummary,
@@ -1369,6 +1370,17 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>{dict.resetForm}</span>
                 </button>
+                <a
+                  href={buildAppRoute(locale, 'estimator')}
+                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[11px] font-semibold tracking-[0.08em] uppercase transition-colors"
+                >
+                  <Compass className="w-3.5 h-3.5" />
+                  <span>
+                    {locale === 'id'
+                      ? 'Simulasi BBM & Tarif Tol Rute'
+                      : 'Estimate Route Fuel & Tolls'}
+                  </span>
+                </a>
               </div>
             </div>
 

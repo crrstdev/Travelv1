@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { Calculator, Info, MessageCircle, Minus, Plus, Trash2 } from 'lucide-react';
+import { ArrowRight, Calculator, Info, MessageCircle, Minus, Plus, Trash2 } from 'lucide-react';
 import { SITE_CONFIG } from '../data/fleetData';
 import type { FleetVehicle, Locale, TripDirection, VehicleSlug } from '../types/rental';
 import {
   DRIVER_FEE_PER_DAY,
+  buildAppRoute,
   buildPricelistInquiryWhatsAppUrl,
   calculatePricelistEstimate,
   formatCompactRupiah,
@@ -192,6 +193,17 @@ export const CostEstimatorSection: React.FC<CostEstimatorSectionProps> = ({
               ? 'Masukkan kendaraan, durasi, serta rute perjalanan Anda. Biaya BBM, tol, dan parkir dihitung terpisah berdasarkan rute dan dikonfirmasi langsung via WhatsApp sebelum pembayaran.'
               : 'Select your vehicle, duration, and travel route. Fuel (BBM), tolls, and parking are calculated separately by route and confirmed via WhatsApp before payment.'}
           </p>
+          <a
+            href={buildAppRoute(locale, 'estimator')}
+            className="mt-4 inline-flex items-center gap-2 px-4 py-2.5 bg-[#15191D] hover:bg-[#303840] text-white text-[11px] font-semibold tracking-[0.12em] uppercase transition-colors"
+          >
+            <span>
+              {isId
+                ? 'Buka Kalkulator Otomatis BBM & Tol'
+                : 'Open Auto Fuel & Toll Estimator'}
+            </span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </a>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

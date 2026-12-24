@@ -12,6 +12,7 @@ import { PageHeader } from './components/PageHeader';
 import { PartnerDetailPage } from './components/PartnerDetailPage';
 import { PartnersDirectoryPage } from './components/PartnersDirectoryPage';
 import { PricelistPage } from './components/PricelistPage';
+import { RentalEstimatorPage } from './components/RentalEstimatorPage';
 import { SiteFooter } from './components/SiteFooter';
 import { VehicleDetailPage } from './components/VehicleDetailPage';
 import { ARTICLES } from './data/articlesData';
@@ -205,7 +206,8 @@ export default function App() {
     route.view === 'home' ||
     route.view === 'booking' ||
     route.view === 'contact' ||
-    route.view === 'mou'
+    route.view === 'mou' ||
+    route.view === 'estimator'
       ? 'dark'
       : 'light';
 
@@ -346,6 +348,14 @@ export default function App() {
 
         {route.view === 'mou' && (
           <MouPage locale={route.lang} onNavigateView={handleNavigateView} />
+        )}
+
+        {route.view === 'estimator' && (
+          <RentalEstimatorPage
+            locale={route.lang}
+            vehicles={FLEET_VEHICLES}
+            onNavigateView={handleNavigateView}
+          />
         )}
       </main>
 
